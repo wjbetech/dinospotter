@@ -20,7 +20,7 @@ export function createSearchControls() {
       <option value="trace">Tracks and traces</option>
       <option value="other">Other / unclassified</option>
     </select>
-      <p id="category-help" class="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted">Categories are estimated from fossil names; some records may be unclassified.</p>
+      <p id="category-help" class="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted">Categories use PBDB taxonomy when available and fall back to names; broad groups may be unclassified.</p>
       <p class="results-summary mt-3 text-[length:var(--text-caption)] leading-relaxed text-muted" role="status"></p>
   `;
   return {

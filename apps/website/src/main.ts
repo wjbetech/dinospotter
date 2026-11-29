@@ -161,9 +161,20 @@ if (!isHome) {
         if (badge) {
           drawer.append(badge);
         }
-        if (payload) workspace.render(payload.cards);
+        if (payload)
+          workspace.render(
+            payload.cards,
+            payload.records ?? payload.cards,
+            payload.recordsTotal ?? payload.records?.length ?? payload.cards.length,
+            payload.recordsCapped ?? false,
+          );
       } else if (payload) {
-        workspace.render(payload.cards);
+        workspace.render(
+          payload.cards,
+          payload.records ?? payload.cards,
+          payload.recordsTotal ?? payload.records?.length ?? payload.cards.length,
+          payload.recordsCapped ?? false,
+        );
       }
 
       drawer.querySelectorAll('[role="radio"]').forEach((btn) => {
@@ -191,7 +202,9 @@ if (!isHome) {
       const txn = parseUrl(location.search).txn;
 
       if (txn && payload) {
-        const hit = payload.cards.find((c) => c.tid === txn || c.tid === `txn:${txn}`);
+        const hit = [...(payload.records ?? []), ...payload.cards].find(
+          (c) => c.tid === txn || c.tid === `txn:${txn}`,
+        );
         if (hit) void openCardModal(hit, document.body);
       }
     });

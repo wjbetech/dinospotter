@@ -132,6 +132,13 @@ export function renderCard(card: TaxonCard): HTMLElement {
   age.className = "record-age mt-1 block text-xs text-muted";
   age.textContent = `${card.eag}–${card.lag} million years ago`;
   caption.append(age);
+  const siteCount = card.siteCount ?? card.sites.length;
+  if (siteCount) {
+    const sites = document.createElement("small");
+    sites.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
+    sites.textContent = `${siteCount} recorded ${siteCount === 1 ? "site" : "sites"}`;
+    caption.append(sites);
+  }
   el.append(figure, caption);
   return el;
 }

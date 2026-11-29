@@ -72,7 +72,7 @@ export function openTaxon(
   for (const [label, value] of [
     ["Age", `${card.eag}–${card.lag} million years ago`],
     ["Formation", card.sfm || "Not recorded"],
-    ["Recorded sites", String(card.sites.length)],
+    ["Recorded sites", String(card.siteCount ?? card.sites.length)],
     ["Era", context.era],
   ]) {
     const term = document.createElement("dt");
@@ -81,7 +81,7 @@ export function openTaxon(
     description.textContent = value;
     facts.append(term, description);
   }
-  summary.textContent = "One of the featured fossil groups recorded in this country and era.";
+  summary.textContent = "A fossil taxon recorded in this country and era.";
   link.textContent = "View this record in the Paleobiology Database";
   dialog.append(close, title);
   if (scientificName) dialog.append(scientificName);

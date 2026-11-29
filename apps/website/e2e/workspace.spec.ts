@@ -37,7 +37,7 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(page.locator(".callout")).toHaveCount(2);
   const category = page.getByLabel("Fossil category");
   await expect(category).toHaveAttribute("aria-describedby", "category-help");
-  await expect(page.locator("#category-help")).toContainText("estimated from fossil names");
+  await expect(page.locator("#category-help")).toContainText("PBDB taxonomy when available");
   const search = page.getByRole("searchbox", { name: "Find ancient life" });
   await search.fill("ammon");
   await expect(page.locator(".card")).toHaveCount(1);
@@ -47,7 +47,9 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(page.locator('.callout[data-tid="txn:1"]')).toHaveClass(/is-selected/);
   await expect(page.locator('.card[data-tid="txn:1"]')).toHaveAttribute("aria-current", "true");
   await search.fill("no match");
-  await expect(page.getByText("No featured fossil groups match.", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("No fossil groups in this sample match.", { exact: false }),
+  ).toBeVisible();
   await expect(page.locator(".is-selected")).toHaveCount(0);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByLabel("Fossil category").selectOption("dinosaur");

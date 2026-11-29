@@ -116,7 +116,9 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Map PBDB angiosperm, cycad, lycophyte and fern class labels to existing plant art; keep broad Saurischia unclassified at silhouette level.
   - [x] Enlarge callout artwork and restore distinct fossil-group colors. Review Germany, Denmark, South Korea and the United States.
   - [ ] Extend classification coverage for groups that PBDB does not resolve at these ranks and review misleading generic artwork.
-- [ ] Separate a small featured map selection from a paginated or virtualized view of the broader record where data supports it.
+- [x] Separate the twelve map-featured taxa from a broader PBDB record sample; return compact taxon summaries with a representative findspot and lazy-render the drawer in 48-row batches.
+  - [x] Keep all occurrence sites on the twelve featured map cards; retain the actual recorded-site count on broader list rows and specimen dialogs.
+  - [x] Cap the compact broader sample at 500 taxa and label it as a PBDB sample, not a complete country inventory; verify the payload stays below the 250 KB response budget.
 - [ ] Add evidence-backed category, formation and geological interval filters with counts and shareable state. Label unverified classification honestly.
 - [ ] Make country and era changes predictable in loading, cached, stale, empty, rate-limited and failed states.
 

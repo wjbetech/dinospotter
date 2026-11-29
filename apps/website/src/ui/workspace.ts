@@ -9,12 +9,26 @@ export function mountWorkspace(drawer: HTMLElement) {
   const { controls, input, category, reset, summary } = createSearchControls();
   const results = document.createElement("div");
   results.className = "workspace-results";
-  drawer.append(controls, results);
-  let cards: TaxonCard[] = [];
-  const render = (next = cards) => {
-    cards = next;
+  const listHeading = document.createElement("h2");
+  listHeading.className = "mb-2 mt-5 text-base font-semibold text-ink";
+  listHeading.textContent = "Fossil records in this sample";
+  drawer.append(controls, listHeading, results);
+  let featured: TaxonCard[] = [];
+  let records: TaxonCard[] = [];
+  let recordsTotal = 0;
+  let recordsCapped = false;
+  const render = (
+    nextFeatured = featured,
+    nextRecords = records,
+    nextRecordsTotal = recordsTotal,
+    nextRecordsCapped = recordsCapped,
+  ) => {
+    featured = nextFeatured;
+    records = nextRecords;
+    recordsTotal = nextRecordsTotal;
+    recordsCapped = nextRecordsCapped;
     const query = input.value.trim().toLowerCase();
-    const filtered = cards.filter((card) => {
+    const filtered = records.filter((card) => {
       const kind = artworkFor(card.tna, card);
       const dinosaur = ["theropod", "sauropod", "ornithischian"].includes(kind);
       const plant = ["plant", "fern", "leaf"].includes(kind);
@@ -36,12 +50,14 @@ export function mountWorkspace(drawer: HTMLElement) {
     const selected = selectedFind();
     if (selected && !filtered.some((card) => card.tid === selected)) selectFind(null);
     results.replaceChildren();
-    summary.textContent = `${filtered.length} of ${cards.length} featured fossil groups · ranked by recorded sites, not a complete inventory`;
+    summary.textContent = recordsCapped
+      ? `${filtered.length} matching · showing ${records.length} of ${recordsTotal} fossil groups in this PBDB sample · ${featured.length} featured on map`
+      : `${filtered.length} of ${records.length} fossil groups in this PBDB sample · ${featured.length} featured on map`;
     if (filtered.length) renderCards(results, filtered);
-    else if (cards.length) {
+    else if (records.length) {
       const empty = document.createElement("p");
       empty.textContent =
-        "No featured fossil groups match. Try another search or reset your filters.";
+        "No fossil groups in this sample match. Try another search or reset your filters.";
       results.append(empty);
     }
   };
@@ -57,7 +73,7 @@ export function mountWorkspace(drawer: HTMLElement) {
   const library = document.createElement("section");
   library.id = "field-guide";
   library.className = "atlas-library";
-  library.innerHTML = `<div><p class="eyebrow">The field guide</p><h2>Read the landscape through time</h2><p>DinoSpotter explores dinosaurs and other ancient life. Marine shells, plants and fossil tracks tell different parts of the story.</p><dl><dt>Paleozoic · 539–252 million years ago</dt><dd>Early animal diversity, ancient seas and the spread of life onto land.</dd><dt>Mesozoic · 252–66 million years ago</dt><dd>Dinosaurs on land, alongside diverse marine life and changing plant communities.</dd><dt>Cenozoic · 66 million years ago–present</dt><dd>The diversification of mammals and birds, and the development of modern ecosystems.</dd></dl><p class="source-note">Map sites use present-day coordinates. Featured fossil groups are a limited selection, not a complete country inventory. Category labels are inferred from names; some groups are unclassified. Records and evidence come from the Paleobiology Database.</p></div><div id="saved-finds"><p class="eyebrow">Your collection</p><h2>Saved finds</h2><p>Saved in this browser. Open a fossil record to save it.</p><div class="saved-list"></div><p class="saved-context" role="status"></p></div>`;
+  library.innerHTML = `<div><p class="eyebrow">The field guide</p><h2>Read the landscape through time</h2><p>DinoSpotter explores dinosaurs and other ancient life. Marine shells, plants and fossil tracks tell different parts of the story.</p><dl><dt>Paleozoic · 539–252 million years ago</dt><dd>Early animal diversity, ancient seas and the spread of life onto land.</dd><dt>Mesozoic · 252–66 million years ago</dt><dd>Dinosaurs on land, alongside diverse marine life and changing plant communities.</dd><dt>Cenozoic · 66 million years ago–present</dt><dd>The diversification of mammals and birds, and the development of modern ecosystems.</dd></dl><p class="source-note">Map sites use present-day coordinates. Featured fossil groups are a limited selection, not a complete country inventory. Fossil categories use PBDB taxonomy when available and fall back to names; broad groups may remain unclassified. Records and evidence come from the Paleobiology Database.</p></div><div id="saved-finds"><p class="eyebrow">Your collection</p><h2>Saved finds</h2><p>Saved in this browser. Open a fossil record to save it.</p><div class="saved-list"></div><p class="saved-context" role="status"></p></div>`;
   document.querySelector("#app")!.append(library);
   const updateSaved = () => {
     const list = library.querySelector(".saved-list")!;
@@ -81,6 +97,10 @@ export function mountWorkspace(drawer: HTMLElement) {
     reset() {
       input.value = "";
       category.value = "all";
+      featured = [];
+      records = [];
+      recordsTotal = 0;
+      recordsCapped = false;
       results.replaceChildren();
       summary.textContent = "";
     },

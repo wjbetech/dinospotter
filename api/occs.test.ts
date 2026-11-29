@@ -61,12 +61,64 @@ test("returns only the 12 most-found taxa in deterministic order", async () => {
   }));
   global.fetch = vi.fn(async () => Response.json({ records }));
   const res = await handler(new Request("http://test/api/occs?cc=KR&era=Mesozoic"));
-  const payload = (await res.json()) as { cards: { tid: string }[] };
+  const payload = (await res.json()) as {
+    cards: { tid: string }[];
+    records: { tid: string; sites: unknown[]; siteCount?: number }[];
+    recordsTotal: number;
+    recordsCapped: boolean;
+  };
 
   expect(payload.cards).toHaveLength(12);
   expect(payload.cards.map((card) => card.tid)).toEqual(
     Array.from({ length: 12 }, (_, i) => String(15 - i)),
   );
+  expect(payload.records).toHaveLength(15);
+  expect(payload.recordsTotal).toBe(15);
+  expect(payload.recordsCapped).toBe(false);
+  expect(payload.records[0]).toMatchObject({ siteCount: 1, sites: [{ lng: 121.4, lat: 35 }] });
+});
+
+test("broader records are compact and capped at 500 while featured cards retain full sites", async () => {
+  global.fetch = vi.fn(async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/taxa/list.json")) return Response.json({ records: [] });
+    const period = url.searchParams.get("interval") ?? "unknown";
+    const offset = period === "Neogene" ? 510 : period === "Quaternary" ? 1020 : 0;
+    return Response.json({
+      records: Array.from({ length: 510 }, (_, i) => ({
+        oid: `occ:${period}:${i}`,
+        tid: i < 12 ? `txn:featured-${i}` : `txn:${offset + i}`,
+        tna: `Taxon ${offset + i}`,
+        eag: 20 + i,
+        lag: 10,
+        lng: -100 + i / 100,
+        lat: 40,
+        sfm: "Test formation",
+        phl: "Chordata",
+        cll: "Mammalia",
+        odl: "Artiodactyla",
+        fml: "Bovidae",
+      })),
+    });
+  });
+
+  const response = await handler(new Request("http://test/api/occs?cc=US&era=Cenozoic"));
+  const payload = (await response.json()) as {
+    cards: { sites: unknown[] }[];
+    records: { sites: unknown[]; siteCount?: number }[];
+    recordsTotal: number;
+    recordsCapped: boolean;
+  };
+  const byteLength = new TextEncoder().encode(JSON.stringify(payload)).byteLength;
+
+  expect(response.status).toBe(200);
+  expect(payload.records).toHaveLength(500);
+  expect(payload.recordsTotal).toBe(1506);
+  expect(payload.recordsCapped).toBe(true);
+  expect(payload.records[0]?.sites).toHaveLength(1);
+  expect(payload.records[0]?.siteCount).toBe(3);
+  expect(payload.cards[0]?.sites).toHaveLength(3);
+  expect(byteLength).toBeLessThan(250 * 1024);
 });
 
 test("504 on abort", async () => {

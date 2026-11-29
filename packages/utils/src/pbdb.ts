@@ -28,6 +28,7 @@ export interface TaxonCard {
   lag: number;
   sfm: string;
   sites: FossilSite[];
+  siteCount?: number;
   verifiedGroup?: "theropod" | "sauropod" | "ornithischian";
   phylum?: string;
   taxonClass?: string;
@@ -44,6 +45,9 @@ export interface SitePayload {
   stale: boolean;
   dropped: number;
   total: number;
+  records?: TaxonCard[];
+  recordsTotal?: number;
+  recordsCapped?: boolean;
   cards: TaxonCard[];
 }
 
