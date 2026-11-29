@@ -14,6 +14,7 @@ export function openTaxon(
   dialog.className = "modal-panel";
   dialog.setAttribute("aria-labelledby", "taxon-title");
   const close = document.createElement("button");
+  close.className = "specimen-close";
   close.textContent = "Close";
   close.addEventListener("click", () => dialog.close());
   const title = document.createElement("h2");
@@ -34,6 +35,7 @@ export function openTaxon(
   art.style.setProperty("--silhouette", "url(/sprites/" + art.dataset.kind + ".svg)");
   art.setAttribute("aria-hidden", "true");
   const save = document.createElement("button");
+  save.className = "specimen-save";
   const context = store.getState();
   const updateSave = () => {
     const saved = savedFinds().some(

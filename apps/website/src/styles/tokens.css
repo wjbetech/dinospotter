@@ -294,10 +294,9 @@ input {
   flex: 0 0 156px;
 }
 .modal-panel {
-  width: 90vw;
-  height: 90dvh;
-  max-width: 1000px;
-  max-height: none;
+  width: min(90vw, 620px);
+  max-height: min(90dvh, 800px);
+  overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
@@ -307,14 +306,14 @@ input {
 .modal-panel::backdrop {
   background: rgb(30 36 43 / 50%);
 }
-.modal-panel > button {
+.modal-panel > .specimen-close {
   float: right;
 }
 .modal-panel a {
   color: var(--moss);
 }
 .modal-panel h2 {
-  margin-top: 60px;
+  margin: 0 90px 0 0;
 }
 @media (max-width: 1023px) {
   body {
@@ -425,8 +424,8 @@ body {
 .detail-art {
   display: block;
   width: min(100%, 340px);
-  height: 180px;
-  margin: 20px auto;
+  height: 130px;
+  margin: 16px auto;
 }
 
 body {
