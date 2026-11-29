@@ -66,7 +66,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [ ] Review each design at wide desktop, 768px tablet and 360–390px mobile. Check map area, panel order, scrolling, sticky elements and dialog behavior.
   - [x] Review Germany Mesozoic and Iceland Paleozoic at 390px, including a populated list and an empty result.
   - [x] Adjust the mobile marker rail so it does not cover the map scale, then review tablet and selected specimen states.
-  - [ ] Review the specimen dialog's loading, error and retry states under simulated upstream failures.
+  - [x] Review the specimen dialog's loading, error and retry states under simulated upstream failures at 390px and 768px.
     - [x] Make the specimen dialog fit its content with bounded scrolling and separate close and save controls.
     - [x] Review the resized specimen dialog at 768px and 390px, retaining the existing group SVG artwork.
 
