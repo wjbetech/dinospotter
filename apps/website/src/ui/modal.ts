@@ -38,7 +38,7 @@ export function openTaxon(
   retry.textContent = "Retry details";
   retry.hidden = true;
   const link = document.createElement("a");
-  link.textContent = "PBDB Source";
+  link.textContent = "Paleobiology Database record";
   link.href = `https://paleobiodb.org/classic/checkTaxonInfo?taxon_no=${encodeURIComponent(card.tid.replace(/^txn:/, ""))}`;
   const art = document.createElement("span");
   art.className = "taxon-art detail-art";
@@ -72,7 +72,7 @@ export function openTaxon(
   for (const [label, value] of [
     ["Age", `${card.eag}–${card.lag} million years ago`],
     ["Formation", card.sfm || "Not recorded"],
-    ["Recorded findsites", String(card.sites.length)],
+    ["Recorded sites", String(card.sites.length)],
     ["Era", context.era],
   ]) {
     const term = document.createElement("dt");
@@ -81,8 +81,8 @@ export function openTaxon(
     description.textContent = value;
     facts.append(term, description);
   }
-  summary.textContent = "A fossil group represented in the selected country's featured records.";
-  link.textContent = "View evidence in the Paleobiology Database";
+  summary.textContent = "One of the featured fossil groups recorded in this country and era.";
+  link.textContent = "View this record in the Paleobiology Database";
   dialog.append(close, title);
   if (scientificName) dialog.append(scientificName);
   dialog.append(art, summary, facts, metadata, retry, save, link);

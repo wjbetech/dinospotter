@@ -40,7 +40,7 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await page.locator(".card").hover();
   await expect(page.locator('.callout[data-tid="txn:1"]')).toHaveClass(/is-selected/);
   await search.fill("no match");
-  await expect(page.getByText("No featured groups match.", { exact: false })).toBeVisible();
+  await expect(page.getByText("No featured fossil groups match.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByLabel("Fossil category").selectOption("dinosaur");
   await expect(page.locator(".card")).toHaveCount(1);

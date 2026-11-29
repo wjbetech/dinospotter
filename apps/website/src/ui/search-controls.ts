@@ -20,6 +20,7 @@ export function createSearchControls() {
       <option value="trace">Tracks and traces</option>
       <option value="other">Other / unclassified</option>
     </select>
+      <p class="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted">Categories are estimated from fossil names; some records may be unclassified.</p>
       <p class="results-summary mt-3 text-[length:var(--text-caption)] leading-relaxed text-muted" role="status"></p>
   `;
   return {

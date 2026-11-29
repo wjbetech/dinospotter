@@ -77,10 +77,10 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 ### 1.4 Edit the product language
 
-- [ ] Create a short vocabulary sheet for country, era, fossil group, findsite, formation, featured result and source. Use the same terms in map, list, specimen view and guide.
-- [ ] Replace generic or misleading labels, including copy that suggests all results are dinosaurs or that twelve featured groups are a country's complete record.
-- [ ] Put brief provenance notes where they answer a real question: modern coordinates by the map; ranking by the featured list; date or freshness by the records; PBDB attribution by the evidence.
-- [ ] Write specific empty and error messages with the next action. Review labels at narrow widths and with screen readers.
+- [x] Create a short vocabulary sheet for country, era, fossil group, recorded site, formation, featured records and source. Use the same terms in map, list, specimen view and guide. See [`product-language.md`](product-language.md).
+- [x] Replace generic or misleading labels, including copy that suggests all results are dinosaurs or that twelve featured groups are a country's complete record.
+- [x] Put brief provenance notes where they answer a real question: present-day coordinates by the map; recorded-site ranking and limited scope by the featured list; Paleobiology Database attribution by the evidence. Record ages and formations are labeled directly; the UI makes no data-freshness claim because the feed does not provide one.
+- [x] Write specific empty and error messages with the next action. Review labels at narrow widths and with screen readers.
 
 **Review artifact:** A copy deck covering every visible state. **Acceptance:** No unexplained specialist term blocks the main journey; caveats are concise and close to the claim they qualify.
 

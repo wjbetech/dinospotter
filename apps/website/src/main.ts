@@ -146,7 +146,11 @@ if (!isHome) {
         emptyMessage.textContent = copyFor("empty", countryName ?? countryCode, era);
         drawer.append(emptyMessage);
       } else if (status === "degraded" || status === "error") {
-        const badge = renderBadge(status, () => void selectEra(store.getState().era));
+        const badge = renderBadge(
+          status,
+          () => void selectEra(store.getState().era),
+          Boolean(payload?.cards.length),
+        );
         if (badge) {
           drawer.append(badge);
         }
