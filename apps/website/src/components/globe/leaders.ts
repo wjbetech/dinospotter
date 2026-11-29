@@ -138,7 +138,12 @@ export function renderCallouts(
     });
     button.addEventListener("focus", () => selectFind(item.tid));
     button.addEventListener("blur", () => {
-      if (!button.matches(":hover") && !document.querySelector("dialog[open]")) selectFind(null);
+      if (
+        button.dataset.removing !== "true" &&
+        !button.matches(":hover") &&
+        !document.querySelector("dialog[open]")
+      )
+        selectFind(null);
     });
     return button;
   };
@@ -146,6 +151,7 @@ export function renderCallouts(
     const desired = new Set(next.map((item) => item.tid));
     for (const [tid, button] of buttons) {
       if (desired.has(tid)) continue;
+      button.dataset.removing = "true";
       button.remove();
       buttons.delete(tid);
     }

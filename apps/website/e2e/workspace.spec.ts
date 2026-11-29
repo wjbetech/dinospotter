@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 test("search, linked selection and persistent saved collection", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/occs?*", (route) =>
     route.fulfill({
@@ -69,4 +71,5 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Remove saved find" }).click();
   await expect(saved).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
 });

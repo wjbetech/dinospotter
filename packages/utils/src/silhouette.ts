@@ -31,6 +31,14 @@ export interface TaxonHints {
   taxonFamily?: string;
 }
 
+const MAMMAL_FAMILY_ART: Record<string, SvgId> = {
+  equidae: "horse",
+  cervidae: "deer",
+  bovidae: "bovid",
+  rhinocerotidae: "rhino",
+  suidae: "pig",
+};
+
 export function artworkFor(
   taxonName: string,
   hints: TaxonHints & { verifiedGroup?: "theropod" | "sauropod" | "ornithischian" },
@@ -54,6 +62,10 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     )
   )
     return "trace";
+
+  // These families are diagnostic even when PBDB omits a higher rank.
+  const familyArt = MAMMAL_FAMILY_ART[family];
+  if (familyArt) return familyArt;
 
   if (phylum === "brachiopoda") return "invertebrate";
   if (/cnidaria|echinodermata|arthropoda|bryozoa|porifera|annelida|hemichordata/.test(phylum))
@@ -88,6 +100,9 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
       return /cetacea|sirenia|desmostylia/.test(order) ? "marine" : "synapsid";
     }
     if (klass === "reptilia") {
+      if (order === "theropoda") return "theropod";
+      if (order === "sauropoda") return "sauropod";
+      if (order === "ornithischia") return "ornithischian";
       if (/pterosauria/.test(order)) return "pterosaur";
       if (/sauropterygia|plesiosauria|ichthyosauria|mosasauria/.test(order)) return "marine";
     }
@@ -112,7 +127,8 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     )
   )
     return "invertebrate";
-  if (name.includes("ptero")) return "pterosaur";
+  if (/pterosaur|pteranodon|pterodactyl|dimorphodon|quetzalcoatlus|rhamphorhynchus/.test(name))
+    return "pterosaur";
   if (/saurichthys|ichthy|mosa|plesio/.test(name)) return "marine";
   if (
     /cerat|hadro|steg|ankyl|ornithopod|iguanodon|triceratops|parasaurolophus|edmontosaurus|pachycephalosaurus/.test(

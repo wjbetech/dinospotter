@@ -66,3 +66,30 @@ test("mammal artwork follows verified family and order", () => {
   expect(silhouetteFor("Macaca", { ...mammal, taxonOrder: "Primates" })).toBe("primate");
   expect(silhouetteFor("Unknown mammal", mammal)).toBe("synapsid");
 });
+
+test("specific PBDB family and dinosaur clade ranks select matching existing art", () => {
+  expect(silhouetteFor("Hipparion", { taxonFamily: "Equidae" })).toBe("horse");
+  expect(silhouetteFor("Cervus", { taxonFamily: "Cervidae" })).toBe("deer");
+  expect(silhouetteFor("Gazella", { taxonFamily: "Bovidae" })).toBe("bovid");
+  expect(silhouetteFor("Sus scrofa", { taxonFamily: "Suidae" })).toBe("pig");
+
+  const reptile = { phylum: "Chordata", taxonClass: "Reptilia" };
+  expect(silhouetteFor("Unfamiliar species", { ...reptile, taxonOrder: "Theropoda" })).toBe(
+    "theropod",
+  );
+  expect(silhouetteFor("Unfamiliar species", { ...reptile, taxonOrder: "Sauropoda" })).toBe(
+    "sauropod",
+  );
+  expect(silhouetteFor("Unfamiliar species", { ...reptile, taxonOrder: "Ornithischia" })).toBe(
+    "ornithischian",
+  );
+  expect(silhouetteFor("Dinosauria", { ...reptile })).toBe("fallback");
+});
+
+test("pterosaur name fallback avoids unrelated ptero genera", () => {
+  expect(silhouetteFor("Pterodactylus")).toBe("pterosaur");
+  expect(silhouetteFor("Pterophyllum")).toBe("fallback");
+  expect(silhouetteFor("Pterophyllum", { phylum: "Tracheophyta", taxonClass: "Cycadopsida" })).toBe(
+    "leaf",
+  );
+});
