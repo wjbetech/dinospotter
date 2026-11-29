@@ -113,6 +113,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Carry PBDB phylum, class and order into record and callout artwork, with a fallback when the classification is too broad.
   - [x] Add family-aware mammal artwork for horses, deer, bovids, rhinos and pigs, plus rodent and primate profiles where the order is known.
   - [x] Resolve supported mammal family and dinosaur clade artwork when PBDB supplies those ranks without higher-rank fields; narrow pterosaur name matching to avoid unrelated genera.
+  - [x] Map PBDB angiosperm, cycad, lycophyte and fern class labels to existing plant art; keep broad Saurischia unclassified at silhouette level.
   - [x] Enlarge callout artwork and restore distinct fossil-group colors. Review Germany, Denmark, South Korea and the United States.
   - [ ] Extend classification coverage for groups that PBDB does not resolve at these ranks and review misleading generic artwork.
 - [ ] Separate a small featured map selection from a paginated or virtualized view of the broader record where data supports it.

@@ -67,6 +67,24 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   const familyArt = MAMMAL_FAMILY_ART[family];
   if (familyArt) return familyArt;
 
+  // PBDB can put these clades in class or order fields depending on the taxon.
+  const dinosaurArt: Record<string, SvgId> = {
+    theropoda: "theropod",
+    sauropoda: "sauropod",
+    ornithischia: "ornithischian",
+  };
+  const cladeArt = dinosaurArt[klass] ?? dinosaurArt[order];
+  if (cladeArt) return cladeArt;
+  if (order === "pterosauria" || klass === "pterosauria") return "pterosaur";
+  if (/sauropterygia|plesiosauria|ichthyosauria|mosasauria/.test(order)) return "marine";
+  if (order === "rodentia") return "rodent";
+  if (order === "primates") return "primate";
+
+  // These plant classes can still identify the illustration when phylum is absent.
+  if (klass === "polypodiopsida") return "fern";
+  if (/cycadopsida|ginkgoopsida|pinopsida|magnoliopsida|equisetopsida/.test(klass)) return "leaf";
+  if (klass === "algae") return "plant";
+
   if (phylum === "brachiopoda") return "invertebrate";
   if (/cnidaria|echinodermata|arthropoda|bryozoa|porifera|annelida|hemichordata/.test(phylum))
     return "invertebrate";
@@ -80,29 +98,20 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     }
     return "invertebrate";
   }
-  if (/tracheophyta|bryophyta|spermatophyta|pteridophyta|lycopodiophyta/.test(phylum)) {
-    if (klass === "polypodiopsida") return "fern";
-    if (/cycadopsida|ginkgoopsida|pinopsida|magnoliopsida|equisetopsida/.test(klass)) return "leaf";
+  if (
+    /tracheophyta|bryophyta|spermatophyta|pteridophyta|lycopodiophyta|lycophyta|cycadophyta|angiospermae/.test(
+      phylum,
+    )
+  )
     return "plant";
-  }
   if (phylum === "chordata") {
     if (klass === "aves") return "bird";
     if (klass === "amphibia") return "amphibian";
     if (/chondrichthyes|actinopterygii|sarcopterygii|osteichthyes/.test(klass)) return "marine";
     if (/mammalia|synapsida/.test(klass)) {
-      if (family === "equidae") return "horse";
-      if (family === "cervidae") return "deer";
-      if (family === "bovidae") return "bovid";
-      if (family === "rhinocerotidae") return "rhino";
-      if (family === "suidae") return "pig";
-      if (order === "rodentia") return "rodent";
-      if (order === "primates") return "primate";
       return /cetacea|sirenia|desmostylia/.test(order) ? "marine" : "synapsid";
     }
     if (klass === "reptilia") {
-      if (order === "theropoda") return "theropod";
-      if (order === "sauropoda") return "sauropod";
-      if (order === "ornithischia") return "ornithischian";
       if (/pterosauria/.test(order)) return "pterosaur";
       if (/sauropterygia|plesiosauria|ichthyosauria|mosasauria/.test(order)) return "marine";
     }

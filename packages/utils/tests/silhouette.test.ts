@@ -93,3 +93,17 @@ test("pterosaur name fallback avoids unrelated ptero genera", () => {
     "leaf",
   );
 });
+
+test("PBDB class and order fields cover dinosaur and plant labels seen in live records", () => {
+  expect(silhouetteFor("Unfamiliar species", { taxonClass: "Theropoda" })).toBe("theropod");
+  expect(silhouetteFor("Unfamiliar species", { taxonClass: "Ornithischia" })).toBe("ornithischian");
+  expect(silhouetteFor("Unfamiliar species", { taxonClass: "Saurischia" })).toBe("fallback");
+
+  expect(silhouetteFor("Angiospermae", { phylum: "Angiospermae" })).toBe("plant");
+  expect(silhouetteFor("Cycadophyta", { phylum: "Cycadophyta", taxonClass: "Cycadopsida" })).toBe(
+    "leaf",
+  );
+  expect(silhouetteFor("Lycophyta", { phylum: "Lycophyta" })).toBe("plant");
+  expect(silhouetteFor("Polypodiopsida", { taxonClass: "Polypodiopsida" })).toBe("fern");
+  expect(silhouetteFor("Algae", { taxonClass: "Algae" })).toBe("plant");
+});
