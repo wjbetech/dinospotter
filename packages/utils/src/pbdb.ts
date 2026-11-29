@@ -14,6 +14,7 @@ export interface FossilSite {
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
+  taxonFamily?: string;
   rank?: number;
   taxonFlags?: string;
 }
@@ -30,6 +31,7 @@ export interface TaxonCard {
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
+  taxonFamily?: string;
   rank?: number;
   taxonFlags?: string;
 }
@@ -110,6 +112,7 @@ export function parseOccs(json: { records: Record<string, unknown>[] }): ParsedO
       phylum: str(r.phl ?? ""),
       taxonClass: str(r.cll ?? ""),
       taxonOrder: str(r.odl ?? ""),
+      taxonFamily: str(r.fml ?? ""),
       rank: r.rnk == null || !Number.isFinite(Number(r.rnk)) ? undefined : Number(r.rnk),
       taxonFlags: str(r.flg ?? ""),
     });
@@ -179,6 +182,7 @@ export function groupByTid(rows: FossilSite[]): TaxonCard[] {
     phylum: pickFreq(sites.map((site) => site.phylum ?? "").filter(Boolean)),
     taxonClass: pickFreq(sites.map((site) => site.taxonClass ?? "").filter(Boolean)),
     taxonOrder: pickFreq(sites.map((site) => site.taxonOrder ?? "").filter(Boolean)),
+    taxonFamily: pickFreq(sites.map((site) => site.taxonFamily ?? "").filter(Boolean)),
     rank: sites.find((site) => site.rank !== undefined)?.rank,
     taxonFlags: pickFreq(sites.map((site) => site.taxonFlags ?? "").filter(Boolean)),
   }));

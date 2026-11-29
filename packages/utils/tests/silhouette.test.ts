@@ -54,3 +54,15 @@ test("taxonomy fills groups the name keywords miss", () => {
   expect(silhouetteFor("Pinus", { phylum: "Spermatophyta", taxonClass: "Pinopsida" })).toBe("leaf");
   expect(silhouetteFor("Grallator", { phylum: "Chordata", taxonClass: "Reptilia" })).toBe("trace");
 });
+
+test("mammal artwork follows verified family and order", () => {
+  const mammal = { phylum: "Chordata", taxonClass: "Mammalia" };
+  expect(silhouetteFor("Hipparion", { ...mammal, taxonFamily: "Equidae" })).toBe("horse");
+  expect(silhouetteFor("Cervus", { ...mammal, taxonFamily: "Cervidae" })).toBe("deer");
+  expect(silhouetteFor("Gazella", { ...mammal, taxonFamily: "Bovidae" })).toBe("bovid");
+  expect(silhouetteFor("Rhinoceros", { ...mammal, taxonFamily: "Rhinocerotidae" })).toBe("rhino");
+  expect(silhouetteFor("Sus", { ...mammal, taxonFamily: "Suidae" })).toBe("pig");
+  expect(silhouetteFor("Hystrix", { ...mammal, taxonOrder: "Rodentia" })).toBe("rodent");
+  expect(silhouetteFor("Macaca", { ...mammal, taxonOrder: "Primates" })).toBe("primate");
+  expect(silhouetteFor("Unknown mammal", mammal)).toBe("synapsid");
+});

@@ -675,6 +675,15 @@ body {
 .callout-art[data-kind="synapsid"] {
   --art-color: #87644e;
 }
+.callout-art[data-kind="horse"],
+.callout-art[data-kind="deer"],
+.callout-art[data-kind="bovid"],
+.callout-art[data-kind="rhino"],
+.callout-art[data-kind="pig"],
+.callout-art[data-kind="rodent"],
+.callout-art[data-kind="primate"] {
+  --art-color: #87644e;
+}
 .callout-art[data-kind="amphibian"] {
   --art-color: #648552;
 }

@@ -5,6 +5,13 @@ export type SvgId =
   | "pterosaur"
   | "marine"
   | "synapsid"
+  | "horse"
+  | "deer"
+  | "bovid"
+  | "rhino"
+  | "pig"
+  | "rodent"
+  | "primate"
   | "amphibian"
   | "plant"
   | "trace"
@@ -21,6 +28,7 @@ export interface TaxonHints {
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
+  taxonFamily?: string;
 }
 
 export function artworkFor(
@@ -36,6 +44,7 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   const phylum = (hints?.phylum ?? "").trim().toLowerCase();
   const klass = (hints?.taxonClass ?? "").trim().toLowerCase();
   const order = (hints?.taxonOrder ?? "").trim().toLowerCase();
+  const family = (hints?.taxonFamily ?? "").trim().toLowerCase();
   const name = taxonName.toLowerCase();
 
   // Trace taxa describe evidence of an animal, rather than the animal itself.
@@ -68,8 +77,16 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     if (klass === "aves") return "bird";
     if (klass === "amphibia") return "amphibian";
     if (/chondrichthyes|actinopterygii|sarcopterygii|osteichthyes/.test(klass)) return "marine";
-    if (/mammalia|synapsida/.test(klass))
+    if (/mammalia|synapsida/.test(klass)) {
+      if (family === "equidae") return "horse";
+      if (family === "cervidae") return "deer";
+      if (family === "bovidae") return "bovid";
+      if (family === "rhinocerotidae") return "rhino";
+      if (family === "suidae") return "pig";
+      if (order === "rodentia") return "rodent";
+      if (order === "primates") return "primate";
       return /cetacea|sirenia|desmostylia/.test(order) ? "marine" : "synapsid";
+    }
     if (klass === "reptilia") {
       if (/pterosauria/.test(order)) return "pterosaur";
       if (/sauropterygia|plesiosauria|ichthyosauria|mosasauria/.test(order)) return "marine";

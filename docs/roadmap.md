@@ -96,6 +96,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Redraw all twelve animal-group icons for the atlas. Review the shared artwork at compact marker and record-row sizes.
 - [ ] Expand taxonomy-backed artwork beyond the three dinosaur groups and replace remaining name-based classification with verified classifications where available.
   - [x] Carry PBDB phylum, class and order into record and callout artwork, with a fallback when the classification is too broad.
+  - [x] Add family-aware mammal artwork for horses, deer, bovids, rhinos and pigs, plus rodent and primate profiles where the order is known.
   - [x] Enlarge callout artwork and restore distinct fossil-group colors. Review Germany, Denmark, South Korea and the United States.
   - [ ] Extend classification coverage for groups that PBDB does not resolve at these ranks and review misleading generic artwork.
 - [ ] Separate a small featured map selection from a paginated or virtualized view of the broader record where data supports it.

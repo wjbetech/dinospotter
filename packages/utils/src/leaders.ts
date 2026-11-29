@@ -11,6 +11,7 @@ export type Leader = {
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
+  taxonFamily?: string;
   rank?: number;
 };
 
@@ -52,6 +53,7 @@ export function leaders(cards: TaxonCard[], max = 12): Leader[] {
         phylum: card.phylum,
         taxonClass: card.taxonClass,
         taxonOrder: card.taxonOrder,
+        taxonFamily: card.taxonFamily,
         rank: card.rank,
         count: (group.get(card.tid)?.count ?? 0) + 1,
         anchor: group.has(card.tid)
