@@ -55,6 +55,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Remove the remaining overlapping legacy record and state selectors after visual review across countries.
 - [ ] Consolidate the repeated rules in `apps/website/src/styles/tokens.css` into tokens and component sections. Preserve appearance until each component is deliberately redesigned.
   - [ ] Make sure the styles align with the previous point and we only have one unified style system.
+  - [x] Move specimen dialog, footer, callout artwork colors and key workspace surfaces onto shared color, typography and spacing tokens.
 
 **Review artifact:** A visual board or live component page with desktop and mobile examples. **Acceptance:** One token source controls the main UI; no later override blocks are needed to make a component look correct; contrast and focus are readable.
 

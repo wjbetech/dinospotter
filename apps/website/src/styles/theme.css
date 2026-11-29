@@ -13,16 +13,37 @@
   --sky: #bfd9dc;
   --straw: #d4b97d;
   --sand: #ede6d6;
+  --footer-surface: #e1e8dc;
+  --surface-selected: #e2eee5;
+  --surface-library: #e6ebe2;
+  --surface-callout: #fffdf7;
+  --surface-home: #e5ede7;
+  --surface-globe: #edf2ec;
+  --scroll-thumb: #a8bdad;
+  --art-plant: #52764d;
+  --art-trace: #a36c32;
+  --art-bird: #347f91;
+  --art-shell: #8065a4;
+  --art-theropod: #a65c45;
+  --art-sauropod: #407d66;
+  --art-ornithischian: #718347;
+  --art-pterosaur: #9b7548;
+  --art-marine: #407f91;
+  --art-mammal: #87644e;
+  --art-amphibian: #648552;
 
   --font-display: "Space Grotesk", sans-serif;
   --font-body: "Atkinson Hyperlegible Next", sans-serif;
   --font-data: "Atkinson Hyperlegible Next", sans-serif;
 
   --text-caption: 0.8125rem;
+  --text-map-label: 0.75rem;
+  --text-label: 0.875rem;
   --text-body: 1rem;
   --text-record: 1.0625rem;
+  --text-dialog: clamp(1.35rem, 2vw, 1.625rem);
   --text-section: clamp(1.5rem, 2vw, 1.875rem);
-  --text-page: clamp(3rem, 6vw, 5rem);
+  --text-page: clamp(3rem, 6.2vw, 6rem);
   --leading-body: 1.5;
   --leading-heading: 1.15;
 

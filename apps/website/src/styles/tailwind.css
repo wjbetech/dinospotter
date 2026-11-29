@@ -11,4 +11,5 @@
   --color-moss: var(--moss);
   --color-moss-hover: var(--moss-hover);
   --color-focus: var(--focus);
+  --color-footer: var(--footer-surface);
 }

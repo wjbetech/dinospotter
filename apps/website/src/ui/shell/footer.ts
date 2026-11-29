@@ -8,7 +8,7 @@ export function renderFooter(isHome: boolean): void {
   const footer = document.createElement("footer");
   footer.id = "about";
   footer.className =
-    "mt-auto flex flex-col gap-4 border-t border-boundary bg-[#e6e7da] px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-10";
+    "mt-auto flex flex-col gap-4 border-t border-boundary bg-footer px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-10";
   footer.innerHTML = `
     <strong class="font-[var(--font-display)] text-lg text-ink">DinoSpotter</strong>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">

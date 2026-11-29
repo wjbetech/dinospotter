@@ -50,22 +50,22 @@ h2,
 
 .taxon-art[data-kind="plant"],
 .callout-art[data-kind="plant"] {
-  --art-color: #52764d;
+  --art-color: var(--art-plant);
 }
 
 .taxon-art[data-kind="trace"],
 .callout-art[data-kind="trace"] {
-  --art-color: #a36c32;
+  --art-color: var(--art-trace);
 }
 
 .taxon-art[data-kind="bird"],
 .callout-art[data-kind="bird"] {
-  --art-color: #347f91;
+  --art-color: var(--art-bird);
 }
 
 .taxon-art[data-kind="invertebrate"],
 .callout-art[data-kind="invertebrate"] {
-  --art-color: #8065a4;
+  --art-color: var(--art-shell);
 }
 
 @keyframes card-in {
@@ -298,8 +298,8 @@ input {
   max-height: min(90dvh, 800px);
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--paper);
+  border-radius: var(--radius-card);
+  background: var(--card);
   padding: 28px;
   color: var(--ink);
 }
@@ -314,6 +314,9 @@ input {
 }
 .modal-panel h2 {
   margin: 0 90px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-dialog);
+  line-height: var(--leading-heading);
 }
 @media (max-width: 1023px) {
   body {
@@ -467,12 +470,12 @@ body {
   padding: 24px;
 }
 .source-note {
-  font-size: 12px;
+  font-size: var(--text-caption);
   line-height: 1.6;
   color: var(--ink-soft);
 }
 .card.is-selected {
-  background: #e2eee5;
+  background: var(--surface-selected);
   box-shadow: inset 3px 0 var(--moss);
   padding-left: 9px;
 }
@@ -485,16 +488,16 @@ body {
 .atlas-library {
   max-width: 1440px;
   margin: 12px auto 40px;
-  padding: 32px;
+  padding: var(--space-8);
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 56px;
-  background: #e6ebe2;
-  border: 1px solid #cdd7c9;
-  border-radius: 16px;
+  background: var(--surface-library);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 .atlas-library h2 {
-  font-size: 25px;
+  font-size: var(--text-section);
   letter-spacing: -0.04em;
   margin: 8px 0 16px;
 }
@@ -527,10 +530,10 @@ body {
 .specimen-facts {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
-  gap: 12px;
-  padding: 20px;
-  background: #edf0e7;
-  border-radius: 10px;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--surface-inset);
+  border-radius: var(--radius-control);
 }
 .specimen-facts dt {
   color: var(--ink-soft);
@@ -541,39 +544,39 @@ body {
 .modal-panel > a:last-child {
   display: block;
   margin-top: 20px;
-  color: #235d48;
+  color: var(--moss-hover);
 }
 
 .modal-panel {
   padding: clamp(20px, 4vw, 32px);
-  box-shadow: 0 24px 70px rgb(24 52 42 / 25%);
+  box-shadow: var(--shadow-floating);
 }
 .modal-panel .specimen-close,
 .modal-panel .specimen-save,
 .modal-panel .specimen-retry {
   min-height: 44px;
   padding: 9px 16px;
-  border: 1px solid #bdcfc0;
-  border-radius: 9px;
-  background: #fffdf7;
-  color: #194b39;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--ink);
   cursor: pointer;
 }
 .modal-panel .specimen-save {
-  background: #246f56;
+  background: var(--moss);
   color: white;
-  border-color: #246f56;
+  border-color: var(--moss);
 }
 .modal-panel .specimen-retry {
   margin: 0 8px 12px 0;
 }
 .taxon-metadata {
   margin: 16px 0 12px;
-  color: #4c6459;
-  font-size: 0.9rem;
+  color: var(--ink-soft);
+  font-size: var(--text-label);
 }
 .taxon-metadata[data-state="error"] {
-  color: #8a4931;
+  color: var(--warning);
 }
 @media (max-width: 600px) {
   .modal-panel {
@@ -581,7 +584,7 @@ body {
     max-height: calc(100dvh - 24px);
   }
   .modal-panel h2 {
-    font-size: 1.35rem;
+    font-size: var(--text-dialog);
     overflow-wrap: anywhere;
   }
   .detail-art {
@@ -592,7 +595,7 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: 10px;
     padding: 16px;
-    font-size: 0.9rem;
+    font-size: var(--text-label);
   }
   .modal-panel .specimen-save {
     width: 100%;
@@ -685,7 +688,7 @@ body {
 }
 .taxon-art[data-kind="fern"],
 .taxon-art[data-kind="leaf"] {
-  --art-color: #52764d;
+  --art-color: var(--art-plant);
 }
 @media (prefers-reduced-motion: reduce) {
   .callout,
@@ -699,10 +702,10 @@ body {
   width: 158px;
   min-height: 56px;
   height: auto;
-  padding: 8px;
-  border-radius: 12px;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
   justify-content: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .callout .callout-art {
   flex: 0 0 48px;
@@ -712,22 +715,22 @@ body {
   filter: drop-shadow(0 2px 1px rgb(28 65 50 / 20%));
 }
 .callout-art[data-kind="theropod"] {
-  --art-color: #a65c45;
+  --art-color: var(--art-theropod);
 }
 .callout-art[data-kind="sauropod"] {
-  --art-color: #407d66;
+  --art-color: var(--art-sauropod);
 }
 .callout-art[data-kind="ornithischian"] {
-  --art-color: #718347;
+  --art-color: var(--art-ornithischian);
 }
 .callout-art[data-kind="pterosaur"] {
-  --art-color: #9b7548;
+  --art-color: var(--art-pterosaur);
 }
 .callout-art[data-kind="marine"] {
-  --art-color: #407f91;
+  --art-color: var(--art-marine);
 }
 .callout-art[data-kind="synapsid"] {
-  --art-color: #87644e;
+  --art-color: var(--art-mammal);
 }
 .callout-art[data-kind="horse"],
 .callout-art[data-kind="deer"],
@@ -736,19 +739,19 @@ body {
 .callout-art[data-kind="pig"],
 .callout-art[data-kind="rodent"],
 .callout-art[data-kind="primate"] {
-  --art-color: #87644e;
+  --art-color: var(--art-mammal);
 }
 .callout-art[data-kind="amphibian"] {
-  --art-color: #648552;
+  --art-color: var(--art-amphibian);
 }
 .callout-art[data-kind="ammonite"],
 .callout-art[data-kind="bivalve"],
 .callout-art[data-kind="gastropod"] {
-  --art-color: #8065a4;
+  --art-color: var(--art-shell);
 }
 .callout-art[data-kind="fern"],
 .callout-art[data-kind="leaf"] {
-  --art-color: #52764d;
+  --art-color: var(--art-plant);
 }
 .callout .callout-name,
 .callout[data-side="right"] .callout-name,
@@ -764,14 +767,14 @@ body {
   opacity: 1;
   overflow-wrap: anywhere;
   text-align: left;
-  font-size: 12px;
+  font-size: var(--text-map-label);
   line-height: 1.25;
 }
 .callout-rail .callout,
 .callout-rail .callout:focus-visible,
 .callout-rail .callout.is-selected {
   flex: 0 0 158px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 /* Atlas primitives: one visual scale for shell, navigation and content. */
@@ -814,7 +817,7 @@ body {
   min-height: 0;
 }
 #globe[data-projection="globe"] {
-  background: #edf2ec;
+  background: var(--surface-globe);
 }
 #map-panel #globe[data-projection="globe"] .maplibregl-canvas {
   filter: saturate(1.12) contrast(1.03) drop-shadow(0 0 1px #48787a) drop-shadow(0 0 1px #48787a);
@@ -822,6 +825,9 @@ body {
 #drawer {
   min-width: 0;
   box-shadow: var(--shadow-raised);
+  border-color: var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
 }
 #drawer h1,
 .atlas-library h2 {
@@ -882,7 +888,7 @@ body {
   #drawer {
     max-height: calc(100dvh - 118px);
     overflow-y: auto;
-    scrollbar-color: #a8bdad transparent;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
   #map-panel {
     position: relative;
@@ -908,7 +914,7 @@ while the invitation stays readable. */
   align-items: center;
   min-height: min(760px, calc(100dvh - 154px));
   overflow: hidden;
-  background: #e5ede7;
+  background: var(--surface-home);
 }
 #home-globe {
   position: absolute;
@@ -946,14 +952,14 @@ while the invitation stays readable. */
 }
 .home-content h1 {
   margin: 0;
-  font: 700 clamp(48px, 6.2vw, 96px)/0.98 var(--font-display);
+  font: 700 var(--text-page)/0.98 var(--font-display);
   letter-spacing: -0.055em;
-  color: #173d31;
+  color: var(--ink);
 }
 .home-content > p {
   max-width: 480px;
   margin: 24px 0 32px;
-  color: #38574b;
+  color: var(--ink-soft);
   font-size: clamp(17px, 1.5vw, 21px);
   line-height: 1.5;
 }
@@ -966,7 +972,7 @@ while the invitation stays readable. */
   background: var(--moss);
   box-shadow: var(--shadow-raised);
   color: #fff;
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 700;
   text-decoration: none;
 }
