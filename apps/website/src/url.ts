@@ -1,16 +1,7 @@
+import type { FossilCategory } from "utils";
+export type { FossilCategory } from "utils";
+
 export type Era = "Paleozoic" | "Mesozoic" | "Cenozoic";
-export type FossilCategory =
-  | "all"
-  | "dinosaur"
-  | "invertebrate"
-  | "plant"
-  | "trace"
-  | "mammal"
-  | "marine"
-  | "bird"
-  | "pterosaur"
-  | "amphibian"
-  | "other";
 
 export interface ExploreFilters {
   query: string;

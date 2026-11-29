@@ -1,4 +1,4 @@
-import { artworkFor, taxonNameLabels, taxonSearchText, type TaxonCard } from "utils";
+import { taxonCategory, taxonNameLabels, taxonSearchText, type TaxonCard } from "utils";
 import { renderCards } from "./cards.ts";
 import { savedFinds, selectFind, selectedFind } from "./selection.ts";
 import { store } from "../store.ts";
@@ -18,42 +18,6 @@ export function mountWorkspace(drawer: HTMLElement) {
   let recordsTotal = 0;
   let recordsCapped = false;
   let desiredFilters: ExploreFilters = { query: "", category: "all", formation: "", interval: "" };
-  const categoryFor = (card: TaxonCard): FossilCategory => {
-    const kind = artworkFor(card.tna, card);
-    if (
-      card.verifiedGroup ||
-      /dinosauria|theropoda|sauropoda|ornithischia/i.test(
-        `${card.taxonClass ?? ""} ${card.taxonOrder ?? ""}`,
-      ) ||
-      ["theropod", "sauropod", "ornithischian"].includes(kind)
-    )
-      return "dinosaur";
-    if (
-      /mammalia/i.test(card.taxonClass ?? "") ||
-      /mammal|horse|hipparion|rhinoceros|rhino|gazella|deer|cervus|macaca|sus scrofa|hystrix/i.test(
-        card.tna,
-      )
-    )
-      return "mammal";
-    if (/aves/i.test(card.taxonClass ?? "") || kind === "bird") return "bird";
-    if (
-      /pterosauria/i.test(`${card.taxonClass ?? ""} ${card.taxonOrder ?? ""}`) ||
-      /pterosaur/i.test(card.tna)
-    )
-      return "pterosaur";
-    if (/amphibia/i.test(card.taxonClass ?? "") || /amphibian/i.test(card.tna)) return "amphibian";
-    if (/plantae/i.test(card.phylum ?? "") || ["plant", "fern", "leaf"].includes(kind))
-      return "plant";
-    if (/trace/i.test(card.taxonFlags ?? "") || /ichn|track|footprint|coprolite/i.test(card.tna))
-      return "trace";
-    if (
-      ["invertebrate", "ammonite", "bivalve", "gastropod"].includes(kind) ||
-      /mollusca|arthropoda|brachiopoda|echinodermata/i.test(card.phylum ?? "")
-    )
-      return "invertebrate";
-    if (/fish|marine|reptilia/i.test(`${card.taxonClass ?? ""} ${card.tna}`)) return "marine";
-    return "other";
-  };
   const updateUrl = () => {
     const state = store.getState();
     const txn = parseUrl(location.search).txn;
@@ -84,7 +48,7 @@ export function mountWorkspace(drawer: HTMLElement) {
     const formations = new Map<string, number>();
     const intervals = new Map<string, number>();
     for (const card of records) {
-      const group = categoryFor(card);
+      const group = taxonCategory(card);
       categories.set(group, (categories.get(group) ?? 0) + 1);
       const formationName = card.sfm?.trim() ?? "";
       const intervalName = card.oei?.trim() ?? "";
@@ -132,7 +96,7 @@ export function mountWorkspace(drawer: HTMLElement) {
     const filtered = records.filter((card) => {
       return (
         taxonSearchText(card).toLowerCase().includes(query) &&
-        (desiredFilters.category === "all" || desiredFilters.category === categoryFor(card)) &&
+        (desiredFilters.category === "all" || desiredFilters.category === taxonCategory(card)) &&
         (!desiredFilters.formation || desiredFilters.formation === (card.sfm ?? "")) &&
         (!desiredFilters.interval || desiredFilters.interval === (card.oei ?? ""))
       );
