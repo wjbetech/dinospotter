@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("search, linked selection and persistent saved collection", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/occs?*", (route) =>
     route.fulfill({
       json: {
@@ -32,6 +33,9 @@ test("search, linked selection and persistent saved collection", async ({ page }
   );
   await page.goto("/?cc=KR&era=Mesozoic");
   await expect(page.locator(".callout")).toHaveCount(2);
+  const category = page.getByLabel("Fossil category");
+  await expect(category).toHaveAttribute("aria-describedby", "category-help");
+  await expect(page.locator("#category-help")).toContainText("estimated from fossil names");
   const search = page.getByRole("searchbox", { name: "Find ancient life" });
   await search.fill("ammon");
   await expect(page.locator(".card")).toHaveCount(1);

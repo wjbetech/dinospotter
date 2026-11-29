@@ -12,7 +12,7 @@ export function createSearchControls() {
       <button class="shrink-0 rounded-[var(--radius-control)]! border-boundary! bg-surface! px-3! py-2! text-sm! text-ink hover:border-moss! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" type="button">Reset</button>
     </div>
     <label class="${labelClass} mt-4" for="find-category">Fossil category</label>
-    <select class="${fieldClass}" id="find-category">
+    <select class="${fieldClass}" id="find-category" aria-describedby="category-help">
       <option value="all">All fossil groups</option>
       <option value="dinosaur">Dinosaurs</option>
       <option value="invertebrate">Invertebrates</option>
@@ -20,7 +20,7 @@ export function createSearchControls() {
       <option value="trace">Tracks and traces</option>
       <option value="other">Other / unclassified</option>
     </select>
-      <p class="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted">Categories are estimated from fossil names; some records may be unclassified.</p>
+      <p id="category-help" class="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted">Categories are estimated from fossil names; some records may be unclassified.</p>
       <p class="results-summary mt-3 text-[length:var(--text-caption)] leading-relaxed text-muted" role="status"></p>
   `;
   return {
