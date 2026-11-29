@@ -18,6 +18,36 @@ export type OccsJson = {
   records: Record<string, unknown>[];
 };
 
+async function addCommonNames<T extends { tid: string }>(
+  cards: T[],
+): Promise<Array<T & { commonName?: string }>> {
+  if (!cards.length) return cards;
+
+  const query = new URL("https://paleobiodb.org/data1.2/taxa/list.json");
+  query.search = new URLSearchParams({
+    id: cards.map((card) => card.tid).join(","),
+    show: "common",
+  }).toString();
+
+  try {
+    const response = await fetch(query, { signal: AbortSignal.timeout(2500) });
+    if (!response.ok) return cards;
+    const json = (await response.json()) as { records?: Record<string, unknown>[] };
+    const names = new Map<string, string>();
+    for (const record of json.records ?? []) {
+      const field = (value: unknown) =>
+        typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+      const id = field(record.oid ?? record.orig_no);
+      const commonName = field(record.nm2 ?? record.common_name);
+      if (id && commonName) names.set(id.startsWith("txn:") ? id : `txn:${id}`, commonName);
+    }
+    return cards.map((card) => ({ ...card, commonName: names.get(card.tid) }));
+  } catch {
+    // Common names are optional; keep the accepted scientific names if lookup fails.
+    return cards;
+  }
+}
+
 export async function GET(req: Request): Promise<Response> {
   const url = new URL(req.url);
   if ([...url.searchParams.keys()].some((key) => !["cc", "era"].includes(key))) {
@@ -121,6 +151,32 @@ export async function GET(req: Request): Promise<Response> {
     }
     const dropped = parsed.reduce((sum, p) => sum + parseOccs(p).dropped, 0);
     const total = parsed.reduce((sum, p) => sum + parseOccs(p).total, 0);
+    const candidates = groupByTid(rows);
+    const verified = candidates.filter((card) => card.verifiedGroup);
+    const selected: typeof verified = [];
+    for (const [, group] of groups) {
+      const picks = verified
+        .filter((card) => card.verifiedGroup === group)
+        .sort((a, b) => {
+          const specific = (card: (typeof verified)[number]) =>
+            card.rank !== undefined &&
+            card.rank <= 5 &&
+            !/[IF]/i.test(card.taxonFlags ?? "") &&
+            artworkFor(card.tna, card) === group;
+          return (
+            Number(specific(b)) - Number(specific(a)) ||
+            (specific(a) && specific(b) ? (a.rank ?? 99) - (b.rank ?? 99) : 0) ||
+            fame(b.tna) - fame(a.tna) ||
+            b.sites.length - a.sites.length
+          );
+        });
+      selected.push(...picks.slice(0, 2));
+    }
+    for (const card of candidates) {
+      if (!selected.includes(card)) selected.push(card);
+      if (selected.length >= 12) break;
+    }
+    const namedCards = await addCommonNames(selected);
 
     return Response.json(
       {
@@ -130,34 +186,7 @@ export async function GET(req: Request): Promise<Response> {
         stale: false,
         dropped,
         total,
-        cards: (() => {
-          const candidates = groupByTid(rows);
-          const verified = candidates.filter((card) => card.verifiedGroup);
-          const selected: typeof verified = [];
-          for (const [, group] of groups) {
-            const picks = verified
-              .filter((card) => card.verifiedGroup === group)
-              .sort((a, b) => {
-                const specific = (card: (typeof verified)[number]) =>
-                  card.rank !== undefined &&
-                  card.rank <= 5 &&
-                  !/[IF]/i.test(card.taxonFlags ?? "") &&
-                  artworkFor(card.tna, card) === group;
-                return (
-                  Number(specific(b)) - Number(specific(a)) ||
-                  (specific(a) && specific(b) ? (a.rank ?? 99) - (b.rank ?? 99) : 0) ||
-                  fame(b.tna) - fame(a.tna) ||
-                  b.sites.length - a.sites.length
-                );
-              });
-            selected.push(...picks.slice(0, 2));
-          }
-          for (const card of candidates) {
-            if (!selected.includes(card)) selected.push(card);
-            if (selected.length >= 12) break;
-          }
-          return selected;
-        })(),
+        cards: namedCards,
       },
       {
         headers: {

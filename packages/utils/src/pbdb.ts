@@ -22,6 +22,7 @@ export interface FossilSite {
 export interface TaxonCard {
   tid: string;
   tna: string;
+  commonName?: string;
   oei: string;
   eag: number;
   lag: number;

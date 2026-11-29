@@ -4,6 +4,7 @@ import { artworkFor } from "./silhouette.ts";
 export type Leader = {
   tid: string;
   tna: string;
+  commonName?: string;
   count: number;
   anchor: [number, number];
   callout: [number, number];
@@ -49,6 +50,7 @@ export function leaders(cards: TaxonCard[], max = 12): Leader[] {
       group.set(card.tid, {
         tid: card.tid,
         tna: card.tna,
+        commonName: card.commonName,
         verifiedGroup: card.verifiedGroup,
         phylum: card.phylum,
         taxonClass: card.taxonClass,

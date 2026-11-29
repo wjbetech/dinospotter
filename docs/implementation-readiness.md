@@ -81,6 +81,9 @@ mobile rail. The existing navigation-only F1 smoke can still use seed fallback.
 - Focused-country outlines use Natural Earth v5.1.2 50m polygons in 176
   selected-country assets (2.24 MB raw total). Only the selected-country file is
   requested. Spain is 11.9 KB raw; the United States is 135.6 KB raw.
+- Featured taxa request PBDB common names in one optional batch lookup. The
+  accepted scientific name remains visible beside any friendlier label; missing
+  common names or lookup failures keep the scientific name unchanged.
 - A local Lighthouse mobile-profile homepage run measured LCP 1.37s, TBT 0ms,
   and CLS 0.0052. INP was absent from the navigation-only report, so neither this
   run nor the existing Lighthouse config proves the INP threshold.

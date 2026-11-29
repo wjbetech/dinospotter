@@ -141,3 +141,70 @@ test("prefers named dinosaur species over abundant broad clade records", async (
     "Koreaceratops hwaseongensis",
   ]);
 });
+
+test("adds available PBDB common names in one optional batch request", async () => {
+  const occurrence = {
+    oid: "occ:rex",
+    tid: "txn:54833",
+    tna: "Tyrannosaurus rex",
+    rnk: 3,
+    eag: 70,
+    lag: 66,
+    lng: -104,
+    lat: 47,
+  };
+  const commonNameRequests: URL[] = [];
+  global.fetch = vi.fn(async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/taxa/list.json")) {
+      commonNameRequests.push(url);
+      return Response.json({
+        records: [{ oid: "txn:54833", nam: "Tyrannosaurus rex", nm2: "tyrant lizard king" }],
+      });
+    }
+    if (url.searchParams.has("base_name")) return Response.json({ records: [] });
+    return Response.json({ records: [occurrence] });
+  });
+
+  const response = await handler(new Request("http://test/api/occs?cc=US&era=Mesozoic"));
+  const payload = (await response.json()) as {
+    cards: { tid: string; tna: string; commonName?: string }[];
+  };
+
+  expect(response.status).toBe(200);
+  expect(commonNameRequests).toHaveLength(1);
+  expect(commonNameRequests[0]!.searchParams.get("id")).toBe("txn:54833");
+  expect(payload.cards[0]).toMatchObject({
+    tid: "txn:54833",
+    tna: "Tyrannosaurus rex",
+    commonName: "tyrant lizard king",
+  });
+});
+
+test("keeps scientific names when the optional common-name lookup fails", async () => {
+  const occurrence = {
+    oid: "occ:rex",
+    tid: "txn:54833",
+    tna: "Tyrannosaurus rex",
+    rnk: 3,
+    eag: 70,
+    lag: 66,
+    lng: -104,
+    lat: 47,
+  };
+  global.fetch = vi.fn(async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/taxa/list.json")) throw new Error("optional lookup unavailable");
+    if (url.searchParams.has("base_name")) return Response.json({ records: [] });
+    return Response.json({ records: [occurrence] });
+  });
+
+  const response = await handler(new Request("http://test/api/occs?cc=US&era=Mesozoic"));
+  const payload = (await response.json()) as {
+    cards: { tid: string; tna: string; commonName?: string }[];
+  };
+
+  expect(response.status).toBe(200);
+  expect(payload.cards[0]).toMatchObject({ tid: "txn:54833", tna: "Tyrannosaurus rex" });
+  expect(payload.cards[0]?.commonName).toBeUndefined();
+});

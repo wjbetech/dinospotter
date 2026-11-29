@@ -1,4 +1,4 @@
-import { artworkFor, type TaxonCard } from "utils";
+import { artworkFor, taxonNameLabels, taxonSearchText, type TaxonCard } from "utils";
 import { renderCards } from "./cards.ts";
 import { savedFinds } from "./selection.ts";
 import { store } from "../store.ts";
@@ -29,7 +29,7 @@ export function mountWorkspace(drawer: HTMLElement) {
               ? kind
               : "other";
       return (
-        `${card.tna} ${card.sfm}`.toLowerCase().includes(query) &&
+        `${taxonSearchText(card)} ${card.sfm}`.toLowerCase().includes(query) &&
         (category.value === "all" || category.value === group)
       );
     });
@@ -62,7 +62,8 @@ export function mountWorkspace(drawer: HTMLElement) {
     for (const find of savedFinds()) {
       const link = document.createElement("a");
       link.href = `?${serializeUrl(find.country, find.era as ReturnType<typeof store.getState>["era"], find.card.tid)}`;
-      link.textContent = `${find.card.tna} · ${find.country} · ${find.era}`;
+      const labels = taxonNameLabels(find.card);
+      link.textContent = `${labels.primary}${labels.scientific ? ` (${labels.scientific})` : ""} · ${find.country} · ${find.era}`;
       list.append(link);
     }
     library.querySelector(".saved-context")!.textContent = savedFinds().length

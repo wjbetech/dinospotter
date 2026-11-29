@@ -323,6 +323,24 @@ button:hover {
   line-height: var(--leading-tight);
 }
 
+.callout-scientific-name {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+}
+
+.taxon-scientific-name {
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-style: italic;
+}
+
 .callout:hover,
 .callout:focus-visible,
 .callout.is-selected {

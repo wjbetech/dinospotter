@@ -1,5 +1,5 @@
 import { selectFind } from "./selection.ts";
-import { page, artworkFor, type TaxonCard, type TaxonDetail } from "utils";
+import { page, artworkFor, taxonNameLabels, type TaxonCard, type TaxonDetail } from "utils";
 import { openTaxon } from "./modal.ts";
 import { store } from "../store";
 import { serializeUrl } from "../url";
@@ -84,7 +84,11 @@ export function renderCard(card: TaxonCard): HTMLElement {
   el.addEventListener("focus", () => selectFind(card.tid));
   el.tabIndex = 0;
   el.setAttribute("role", "button");
-  el.setAttribute("aria-label", `${card.tna}, ${card.eag} to ${card.lag} million years ago`);
+  const labels = taxonNameLabels(card);
+  const accessibleName = labels.scientific
+    ? `${labels.primary}, ${labels.scientific}`
+    : labels.primary;
+  el.setAttribute("aria-label", `${accessibleName}, ${card.eag} to ${card.lag} million years ago`);
   el.addEventListener("click", () => void openCardModal(card, el));
   el.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -104,11 +108,17 @@ export function renderCard(card: TaxonCard): HTMLElement {
   art.style.setProperty("--silhouette", `url('/sprites/${kind}.svg')`);
   figure.append(art);
   const title = document.createElement("h3");
-  title.textContent = card.tna;
+  title.textContent = labels.primary;
   title.className = "m-0 text-base font-semibold leading-snug text-ink";
   const caption = document.createElement("div");
   caption.className = "min-w-0 [overflow-wrap:anywhere]";
   caption.append(title);
+  if (labels.scientific) {
+    const scientific = document.createElement("small");
+    scientific.textContent = labels.scientific;
+    scientific.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
+    caption.append(scientific);
+  }
   if (card.sfm) {
     const formation = document.createElement("small");
     formation.textContent = card.sfm;

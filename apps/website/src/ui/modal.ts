@@ -1,5 +1,5 @@
 import { savedFinds, toggleSaved } from "./selection.ts";
-import { artworkFor } from "utils";
+import { artworkFor, taxonNameLabels } from "utils";
 import type { TaxonCard, TaxonDetail } from "utils";
 import { serializeUrl } from "../url.ts";
 import { store } from "../store.ts";
@@ -19,7 +19,14 @@ export function openTaxon(
   close.addEventListener("click", () => dialog.close());
   const title = document.createElement("h2");
   title.id = "taxon-title";
-  title.textContent = card.tna;
+  const labels = taxonNameLabels(card);
+  title.textContent = labels.primary;
+  let scientificName: HTMLParagraphElement | undefined;
+  if (labels.scientific) {
+    scientificName = document.createElement("p");
+    scientificName.className = "taxon-scientific-name";
+    scientificName.textContent = labels.scientific;
+  }
   const summary = document.createElement("p");
   summary.textContent = `${card.eag}–${card.lag} Ma · ${card.sfm || "Formation not recorded"}`;
   const metadata = document.createElement("p");
@@ -76,7 +83,9 @@ export function openTaxon(
   }
   summary.textContent = "A fossil group represented in the selected country's featured records.";
   link.textContent = "View evidence in the Paleobiology Database";
-  dialog.append(close, title, art, summary, facts, metadata, retry, save, link);
+  dialog.append(close, title);
+  if (scientificName) dialog.append(scientificName);
+  dialog.append(art, summary, facts, metadata, retry, save, link);
   dialog.addEventListener("click", (event) => {
     const rect = dialog.getBoundingClientRect();
     if (

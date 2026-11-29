@@ -99,6 +99,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [ ] Place markers and leaders using projected screen positions. Prevent avoidable crossings, keep names in bounds and quiet unrelated lines. Check dense, sparse, wide and island countries.
 - [x] Expand the Mesozoic candidate pool using PBDB clade-filtered occurrences and use those verified groups for callout artwork, while keeping the featured list limited to twelve.
 - [x] Prioritize named dinosaur species and genera in the featured Mesozoic records when PBDB supplies them, retaining broader finds where necessary.
+- [x] Use PBDB common names when available, keep the accepted scientific species name visible, and use familiar aliases only for exact taxa; fall back to the scientific name when PBDB has no common name.
 - [x] Redraw all twelve animal-group icons for the atlas. Review the shared artwork at compact marker and record-row sizes.
 - [ ] Expand taxonomy-backed artwork beyond the three dinosaur groups and replace remaining name-based classification with verified classifications where available.
   - [x] Carry PBDB phylum, class and order into record and callout artwork, with a fallback when the classification is too broad.
