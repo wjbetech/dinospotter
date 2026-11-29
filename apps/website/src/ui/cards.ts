@@ -28,17 +28,28 @@ export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Pro
   );
   if (cached) return;
   const metadata = dialog.querySelector<HTMLElement>(".taxon-metadata")!;
-  try {
-    const response = await fetch(`/api/taxon?id=${encodeURIComponent(card.tid)}`);
-    if (!response.ok) throw new Error("upstream");
-    const detail = (await response.json()) as TaxonDetail;
-    detailCache.set(card.tid, detail);
-    metadata.textContent =
-      [detail.rank, detail.authority].filter(Boolean).join(" · ") || "Taxon details loaded.";
-  } catch {
-    metadata.textContent =
-      "Additional details are unavailable. You can still view the PBDB source.";
-  }
+  const retry = dialog.querySelector<HTMLButtonElement>(".specimen-retry")!;
+  const loadDetails = async () => {
+    retry.hidden = true;
+    metadata.dataset.state = "loading";
+    metadata.textContent = "Loading taxon details…";
+    try {
+      const response = await fetch(`/api/taxon?id=${encodeURIComponent(card.tid)}`);
+      if (!response.ok) throw new Error("upstream");
+      const detail = (await response.json()) as TaxonDetail;
+      detailCache.set(card.tid, detail);
+      metadata.dataset.state = "ready";
+      metadata.textContent =
+        [detail.rank, detail.authority].filter(Boolean).join(" · ") || "Taxon details loaded.";
+    } catch {
+      metadata.dataset.state = "error";
+      metadata.textContent =
+        "Additional details could not be loaded. Try again or view the source.";
+      retry.hidden = false;
+    }
+  };
+  retry.addEventListener("click", () => void loadDetails());
+  await loadDetails();
 }
 export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): void {
   let num = 0;

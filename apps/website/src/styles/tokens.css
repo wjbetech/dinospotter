@@ -543,6 +543,61 @@ body {
   margin-top: 20px;
   color: #235d48;
 }
+
+.modal-panel {
+  padding: clamp(20px, 4vw, 32px);
+  box-shadow: 0 24px 70px rgb(24 52 42 / 25%);
+}
+.modal-panel .specimen-close,
+.modal-panel .specimen-save,
+.modal-panel .specimen-retry {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid #bdcfc0;
+  border-radius: 9px;
+  background: #fffdf7;
+  color: #194b39;
+  cursor: pointer;
+}
+.modal-panel .specimen-save {
+  background: #246f56;
+  color: white;
+  border-color: #246f56;
+}
+.modal-panel .specimen-retry {
+  margin: 0 8px 12px 0;
+}
+.taxon-metadata {
+  margin: 16px 0 12px;
+  color: #4c6459;
+  font-size: 0.9rem;
+}
+.taxon-metadata[data-state="error"] {
+  color: #8a4931;
+}
+@media (max-width: 600px) {
+  .modal-panel {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .modal-panel h2 {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+  .detail-art {
+    height: 100px;
+    margin: 12px auto;
+  }
+  .specimen-facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 10px;
+    padding: 16px;
+    font-size: 0.9rem;
+  }
+  .modal-panel .specimen-save {
+    width: 100%;
+  }
+}
 @media (max-width: 850px) {
   #app {
     grid-template-columns: 1fr;

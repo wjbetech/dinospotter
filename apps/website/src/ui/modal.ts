@@ -26,6 +26,10 @@ export function openTaxon(
   metadata.className = "taxon-metadata";
   metadata.setAttribute("role", "status");
   metadata.textContent = detail.rank;
+  const retry = document.createElement("button");
+  retry.className = "specimen-retry";
+  retry.textContent = "Retry details";
+  retry.hidden = true;
   const link = document.createElement("a");
   link.textContent = "PBDB Source";
   link.href = `https://paleobiodb.org/classic/checkTaxonInfo?taxon_no=${encodeURIComponent(card.tid.replace(/^txn:/, ""))}`;
@@ -72,7 +76,7 @@ export function openTaxon(
   }
   summary.textContent = "A fossil group represented in the selected country's featured records.";
   link.textContent = "View evidence in the Paleobiology Database";
-  dialog.append(close, title, art, summary, facts, metadata, save, link);
+  dialog.append(close, title, art, summary, facts, metadata, retry, save, link);
   dialog.addEventListener("click", (event) => {
     const rect = dialog.getBoundingClientRect();
     if (
