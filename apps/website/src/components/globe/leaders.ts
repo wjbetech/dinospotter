@@ -47,7 +47,7 @@ export function render(
       source: "leaders",
       paint: {
         "line-color": "#2F7D62",
-        "line-width": ["case", ["get", "active"], 3.25, 2],
+        "line-width": ["case", ["get", "active"], 4.5, 3],
         "line-opacity": ["case", ["get", "active"], 0.78, 0.18],
       },
     });
