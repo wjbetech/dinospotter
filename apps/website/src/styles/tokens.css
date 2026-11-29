@@ -789,14 +789,14 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: var(--leading-body);
 }
 #app {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
-  gap: 20px;
+  gap: var(--space-6);
   width: min(100%, 1500px);
   max-width: 1500px;
   margin: 0 auto;
@@ -829,6 +829,8 @@ body {
 }
 #drawer h1 {
   font-size: var(--text-section);
+  line-height: var(--leading-heading);
+  letter-spacing: -0.035em;
 }
 .drawer-intro,
 .results-summary,
@@ -945,7 +947,7 @@ while the invitation stays readable. */
 .home-content h1 {
   margin: 0;
   font: 700 clamp(48px, 6.2vw, 96px)/0.98 var(--font-display);
-  letter-spacing: -0.075em;
+  letter-spacing: -0.055em;
   color: #173d31;
 }
 .home-content > p {
@@ -960,16 +962,16 @@ while the invitation stays readable. */
   align-items: center;
   gap: 32px;
   padding: 15px 21px;
-  border-radius: 10px;
-  background: #246c52;
-  box-shadow: 0 10px 26px #1a4e3a35;
+  border-radius: var(--radius-control);
+  background: var(--moss);
+  box-shadow: var(--shadow-raised);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
 }
 .home-cta:hover {
-  background: #194e3b;
+  background: var(--moss-hover);
   transform: translateY(-2px);
 }
 .home-cta:focus-visible {

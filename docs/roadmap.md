@@ -42,9 +42,11 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 - [x] Create a small, named palette for paper, surface, water, selected land, moss actions, borders, primary text, muted text, warning and focus. Check text and control contrast on actual map and panel surfaces.
   - [ ] Work through the color scheme to ensure high contrast, visual depth and distinctiveness between sections and components, and overall theme matches the site.
+    - [x] Refine shared paper, surface, ink and moss colors and strengthen the raised-surface shadow.
 - [ ] Choose display, body and data typography roles; set sizes and line heights for page title, section title, record name, body, caption and map label. Remove unused font files and conflicting declarations.
   - [ ] Assert the `px` or `rem` modality for fonts to make sure we are always working with responsive text sizes.
 - [ ] Set spacing, radius, border and elevation scales. Specify when a surface is raised, inset or flat so depth communicates hierarchy rather than decorating every element.
+  - [x] Introduce a shared spacing scale and use it for the workspace gap; apply shared control and elevation tokens to the home action.
 - [ ] Build a compact component inventory: header/nav, primary and quiet buttons, fields, filter controls, record row, map badge, status panel, specimen view and footer. Document default, hover, selected, focus, disabled and loading states.
   - [ ] Each component should have it's own file and styles should be defined inline using tailwind.
   - [x] Move the shared header, navigation, share action and footer into component files with Tailwind utilities.

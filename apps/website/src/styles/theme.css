@@ -1,13 +1,13 @@
 :root {
   color-scheme: light;
-  --paper: #f1f3ec;
-  --card: #fffefa;
-  --surface-inset: #e7ede5;
-  --ink: #203a33;
-  --ink-soft: #52665a;
-  --line: #cbd7ca;
-  --moss: #28735a;
-  --moss-hover: #1f604a;
+  --paper: #e9eee7;
+  --card: #fdfdf8;
+  --surface-inset: #e2eae1;
+  --ink: #193a30;
+  --ink-soft: #435e50;
+  --line: #bdcec0;
+  --moss: #246b52;
+  --moss-hover: #194f3d;
   --focus: #145f79;
   --warning: #9a5b2d;
   --sky: #bfd9dc;
@@ -23,10 +23,19 @@
   --text-record: 1.0625rem;
   --text-section: clamp(1.5rem, 2vw, 1.875rem);
   --text-page: clamp(3rem, 6vw, 5rem);
+  --leading-body: 1.5;
+  --leading-heading: 1.15;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
 
   --radius-control: 0.625rem;
   --radius-card: 1.125rem;
   --radius-pill: 999px;
-  --shadow-raised: 0 0.875rem 2.375rem rgb(32 58 51 / 12%);
-  --shadow-floating: 0 1rem 3rem rgb(32 58 51 / 20%);
+  --shadow-raised: 0 1px 2px rgb(28 59 45 / 9%), 0 0.875rem 2.375rem rgb(28 59 45 / 12%);
+  --shadow-floating: 0 2px 5px rgb(28 59 45 / 10%), 0 1rem 3rem rgb(28 59 45 / 20%);
 }
