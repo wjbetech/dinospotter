@@ -1,6 +1,6 @@
 # DinoSpotter — product roadmap
 
-Updated 2026-11-28. This replaces the former ticket and mentor roadmap. Completed history lives in Git and pull requests.
+Updated 2026-11-29. This replaces the former ticket and mentor roadmap. Completed history lives in Git and pull requests.
 
 ## Product goal
 
@@ -13,7 +13,7 @@ A production release must feel complete on desktop and mobile, remain useful whe
 - MapLibre globe and country view with modern borders, cities, scale, up to eight map markers and twelve featured records.
 - Three era choices, search over featured names and formations, illustrative category filters, taxon detail dialog, URL sharing and locally saved finds.
 - Vercel proxy for PBDB occurrences and taxon details, local fallback, self-hosted geography, automated accessibility checks and a build budget.
-- Current work is in draft [PR #17](https://github.com/wjbetech/dinospotter/pull/17).
+- Current work is in draft [PR #19](https://github.com/wjbetech/dinospotter/pull/19).
 
 ## Problems to solve
 
@@ -41,10 +41,10 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 ### 1.2 Define the visual system
 
 - [x] Create a small, named palette for paper, surface, water, selected land, moss actions, borders, primary text, muted text, warning and focus. Check text and control contrast on actual map and panel surfaces.
-  - [ ] Work through the color scheme to ensure high contrast, visual depth and distinctiveness between sections and components, and overall theme matches the site.
+  - [x] Work through the color scheme to ensure high contrast, visual depth and distinctiveness between sections and components, and overall theme matches the site. Rechecked text pairs against paper, card, inset, selected, callout and library surfaces; all meet 4.5:1 after darkening the warning token.
     - [x] Refine shared paper, surface, ink and moss colors and strengthen the raised-surface shadow.
-- [ ] Choose display, body and data typography roles; set sizes and line heights for page title, section title, record name, body, caption and map label. Remove unused font files and conflicting declarations.
-  - [ ] Assert the `px` or `rem` modality for fonts to make sure we are always working with responsive text sizes.
+- [x] Choose display and body typography roles; set shared sizes and line heights for page title, section title, record name, body, caption and map label. Remove unused font files and conflicting declarations.
+  - [x] Keep interface type sizes in the responsive `rem` scale, with `clamp()` for display headings and shared Tailwind text utilities mapped to the same tokens. MapLibre cartographic labels retain their map-defined scale.
 - [ ] Set spacing, radius, border and elevation scales. Specify when a surface is raised, inset or flat so depth communicates hierarchy rather than decorating every element.
   - [x] Introduce a shared spacing scale and use it for the workspace gap; apply shared control and elevation tokens to the home action.
 - [ ] Build a compact component inventory: header/nav, primary and quiet buttons, fields, filter controls, record row, map badge, status panel, specimen view and footer. Document default, hover, selected, focus, disabled and loading states.
@@ -53,8 +53,8 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Move the country picker, era filter and search controls into component-owned Tailwind styling; remove their superseded CSS selectors.
   - [x] Move fossil record rows and loading, empty and upstream status states into component-owned Tailwind styling.
   - [x] Remove the remaining overlapping legacy record and state selectors after visual review across countries.
-- [ ] Consolidate the repeated rules in `apps/website/src/styles/tokens.css` into tokens and component sections. Preserve appearance until each component is deliberately redesigned.
-  - [ ] Make sure the styles align with the previous point and we only have one unified style system.
+- [x] Consolidate the repeated rules in `apps/website/src/styles/tokens.css` into tokens and component sections. Keep map and fossil taxonomy colors as data encodings.
+  - [x] Align component CSS and Tailwind utilities to the shared theme tokens; remove the accumulated duplicate override blocks.
   - [x] Move specimen dialog, footer, callout artwork colors and key workspace surfaces onto shared color, typography and spacing tokens.
 
 **Review artifact:** A visual board or live component page with desktop and mobile examples. **Acceptance:** One token source controls the main UI; no later override blocks are needed to make a component look correct; contrast and focus are readable.

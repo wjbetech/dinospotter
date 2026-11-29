@@ -1,6 +1,6 @@
 const fieldClass =
   "min-h-11 w-full rounded-[var(--radius-control)]! border-boundary! bg-surface! px-3! py-2! text-ink shadow-inner focus-visible:border-moss! focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus";
-const labelClass = "mb-2 block text-[0.8125rem] font-semibold text-muted";
+const labelClass = "mb-2 block text-[length:var(--text-caption)] font-semibold text-muted";
 
 export function createSearchControls() {
   const controls = document.createElement("section");
@@ -20,7 +20,7 @@ export function createSearchControls() {
       <option value="trace">Tracks and traces</option>
       <option value="other">Other / unclassified</option>
     </select>
-    <p class="results-summary mt-3 text-[0.8125rem] leading-relaxed text-muted" role="status"></p>
+      <p class="results-summary mt-3 text-[length:var(--text-caption)] leading-relaxed text-muted" role="status"></p>
   `;
   return {
     controls,

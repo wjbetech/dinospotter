@@ -112,7 +112,7 @@ export function renderCard(card: TaxonCard): HTMLElement {
   if (card.sfm) {
     const formation = document.createElement("small");
     formation.textContent = card.sfm;
-    formation.className = "mt-1 block text-[0.8125rem] text-muted";
+    formation.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
     caption.append(formation);
   }
   const age = document.createElement("small");
