@@ -1,14 +1,36 @@
-export function renderSkeleton(n = 6): HTMLElement {
-  const ul = document.createElement("ul");
-  ul.setAttribute("aria-busy", "true");
-  ul.setAttribute("aria-label", "Loading fossil records...");
-  ul.className = "my-3 grid list-none gap-2 p-0";
+export function renderSkeleton(count = 6, context = ""): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "records-loading";
+  section.setAttribute("aria-busy", "true");
+  section.setAttribute("aria-label", "Loading featured fossil records");
 
-  for (let i = 0; i < n; i++) {
-    const item = document.createElement("li");
-    item.className = "h-16 animate-pulse rounded-xl bg-inset";
-    ul.append(item);
+  const heading = document.createElement("div");
+  heading.className = "records-loading__heading";
+  heading.setAttribute("role", "status");
+  const title = document.createElement("strong");
+  title.textContent = "Searching the fossil record";
+  const detail = document.createElement("span");
+  detail.textContent = context || "Finding featured fossil records…";
+  heading.append(title, detail);
+
+  const list = document.createElement("ul");
+  list.className = "records-skeleton";
+  list.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < count; index++) {
+    const row = document.createElement("li");
+    row.className = "records-skeleton__row";
+    const art = document.createElement("span");
+    art.className = "records-skeleton__art";
+    const copy = document.createElement("span");
+    copy.className = "records-skeleton__copy";
+    const name = document.createElement("span");
+    name.className = "records-skeleton__name";
+    const meta = document.createElement("span");
+    meta.className = "records-skeleton__meta";
+    copy.append(name, meta);
+    row.append(art, copy);
+    list.append(row);
   }
-
-  return ul;
+  section.append(heading, list);
+  return section;
 }

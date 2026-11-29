@@ -25,6 +25,7 @@ import { copyFor } from "./ui/states.ts";
 import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
 import { selectFind } from "./ui/selection.ts";
+import { renderStatePanel } from "./ui/state-panel.ts";
 
 const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
 renderHeader(isHome);
@@ -148,16 +149,41 @@ if (!isHome) {
       workspace.reset();
 
       if (status === "loading" && !payload) {
-        const s = renderSkeleton(15);
+        const countryName =
+          COUNTRIES.find((country) => country.countryCode === countryCode)?.name ??
+          countryCode ??
+          "";
+        const s = renderSkeleton(6, `${countryName} · ${era}`);
         s.classList.add("skeleton");
         drawer.append(s);
       } else if (status === "empty") {
-        const emptyMessage = document.createElement("p");
-        emptyMessage.className =
-          "rounded-xl border border-boundary bg-inset p-4 leading-relaxed text-ink";
         const countryName = COUNTRIES.find((country) => country.countryCode === countryCode)?.name;
-        emptyMessage.textContent = copyFor("empty", countryName ?? countryCode, era);
-        drawer.append(emptyMessage);
+        drawer.append(
+          renderStatePanel({
+            kind: "empty",
+            icon: "MapPin",
+            title: "No fossil records in this era",
+            description: copyFor("empty", countryName ?? countryCode, era),
+            actions: [
+              {
+                label: "Choose another country",
+                onClick: () =>
+                  drawer.querySelector<HTMLSelectElement>('select[aria-label="Country"]')?.focus(),
+              },
+              {
+                label: "Change era",
+                quiet: true,
+                onClick: () => {
+                  const eraOptions = drawer.querySelector<HTMLElement>('[role="radiogroup"]');
+                  eraOptions?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  eraOptions
+                    ?.querySelector<HTMLButtonElement>("button")
+                    ?.focus({ preventScroll: true });
+                },
+              },
+            ],
+          }),
+        );
       } else {
         const badge = renderBadge(
           status,

@@ -21,6 +21,26 @@ const response = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+test("shows a compact, accessible loading state while the fossil sample is requested", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/occs?*", async (route) => {
+    await pending;
+    await route.fulfill({ json: response() });
+  });
+  await page.goto("/?cc=KR&era=Mesozoic");
+  await expect(page.locator(".records-loading")).toHaveAttribute("aria-busy", "true");
+  await expect(page.locator(".records-skeleton__row")).toHaveCount(6);
+  await expect(page.locator(".records-loading__heading")).toContainText(
+    "Searching the fossil record",
+  );
+  release();
+  await expect(page.locator(".records-loading")).toHaveCount(0);
+  await expect(page.locator(".card")).toHaveCount(1);
+});
+
 test("keeps session records visible while refreshing and refreshes the snapshot", async ({
   page,
 }) => {
@@ -70,4 +90,21 @@ test("labels stale responses and keeps their fossil records available", async ({
   await page.goto("/?cc=KR&era=Mesozoic");
   await expect(page.locator('.badge[data-state="stale"]')).toContainText("older cached snapshot");
   await expect(page.locator(".card")).toHaveCount(1);
+});
+
+test("explains upstream errors and retries the fossil request", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/api/occs?*", (route) => {
+    requests++;
+    return requests === 1
+      ? route.fulfill({ status: 503, body: "Unavailable" })
+      : route.fulfill({ json: response() });
+  });
+  await page.goto("/?cc=KR&era=Mesozoic");
+  const error = page.locator('.badge[data-state="error"]');
+  await expect(error).toContainText("Could not load fossil records");
+  await expect(error.getByRole("button", { name: "Retry" })).toBeVisible();
+  await error.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page.locator('.badge[data-state="error"]')).toHaveCount(0);
 });

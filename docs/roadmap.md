@@ -65,7 +65,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Load the exploration globe on entry without an extra button press.
 - [x] Design the selected-country workspace: country/time heading, map, up to eight quiet markers, featured record list, filters and a clearly selected fossil. Set a deliberate relationship between map and records. Current selection is synchronized across map callouts, featured rows and the specimen dialog; map leaders have been tuned for clearer connections.
 - [x] Design a specimen view that can later accept richer evidence without a wholesale layout change. The field-plate layout groups the familiar and scientific names, PBDB taxonomic identification, recorded age range, country, formation, recorded-site count, save/share actions and source link.
-- [ ] Design useful loading, no-results, no-records, upstream-error and saved-empty states with a recovery action where one exists.
+- [x] Design useful loading, no-results, no-records, upstream-error and saved-empty states with a recovery action where one exists. Loading uses six contextual skeleton rows; no-results can clear filters; no-records offers country and era changes; upstream errors offer retry; saved-empty links back into country exploration.
 - [ ] Review each design at wide desktop, 768px tablet and 360–390px mobile. Check map area, panel order, scrolling, sticky elements and dialog behavior.
   - [x] Review Germany Mesozoic and Iceland Paleozoic at 390px, including a populated list and an empty result.
   - [x] Adjust the mobile marker rail so it does not cover the map scale, then review tablet and selected specimen states.

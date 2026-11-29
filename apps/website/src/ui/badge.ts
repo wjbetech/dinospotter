@@ -1,3 +1,41 @@
+import { CircleAlert, Clock, Database, LoaderCircle, TriangleAlert, createIcons } from "lucide";
+
+const badgeIcons = { CircleAlert, Clock, Database, LoaderCircle, TriangleAlert };
+const badgeCopy: Record<string, { title: string; message: string; icon: keyof typeof badgeIcons }> =
+  {
+    loading: {
+      title: "Updating fossil records",
+      message: "The featured list is being refreshed.",
+      icon: "LoaderCircle",
+    },
+    cached: {
+      title: "Showing your saved snapshot",
+      message: "Showing the last saved record snapshot while we check for updates.",
+      icon: "Database",
+    },
+    stale: {
+      title: "Using an older PBDB snapshot",
+      message: "The Paleobiology Database returned an older cached snapshot.",
+      icon: "Database",
+    },
+    "rate-limited": {
+      title: "Request limit reached",
+      message:
+        "The Paleobiology Database is rate-limiting requests. Please wait a moment, then try again.",
+      icon: "Clock",
+    },
+    degraded: {
+      title: "Showing available records",
+      message: "The Paleobiology Database is unavailable. Try again to refresh fossil records.",
+      icon: "TriangleAlert",
+    },
+    error: {
+      title: "Could not load fossil records",
+      message: "Live fossil records are unavailable. Check your connection and try again.",
+      icon: "CircleAlert",
+    },
+  };
+
 export function renderBadge(
   status: string,
   onRetry: () => void,
@@ -5,64 +43,67 @@ export function renderBadge(
   hasCachedRecords = false,
   retryAfterSeconds = 0,
 ): HTMLElement | null {
-  if (
-    !(["loading", "cached", "stale", "rate-limited", "degraded", "error"] as string[]).includes(
-      status,
-    )
-  )
-    return null;
+  if (!(status in badgeCopy)) return null;
+  const copy = badgeCopy[status]!;
+  let message = copy.message;
+  if (status === "rate-limited" && hasCachedRecords)
+    message =
+      "The Paleobiology Database is rate-limiting requests. Showing the last saved records; try again shortly.";
+  if (status === "degraded" && hasCachedRecords)
+    message = "The Paleobiology Database is unavailable. Showing the last saved records.";
+  else if (status === "degraded" && hasSampleRecords)
+    message = "The Paleobiology Database is unavailable. Showing sample records instead.";
 
-  const div = document.createElement("div");
-  div.className =
-    "my-3 rounded-xl border border-amber-300 bg-amber-50 p-4 leading-relaxed text-amber-950";
-  div.setAttribute("role", "status");
-  div.setAttribute("aria-live", "polite");
-  div.dataset.state = status;
-  div.textContent =
-    status === "loading"
-      ? "Updating fossil records…"
-      : status === "cached"
-        ? "Showing the last saved record snapshot while we check for updates."
-        : status === "stale"
-          ? "The Paleobiology Database returned an older cached snapshot."
-          : status === "rate-limited"
-            ? hasCachedRecords
-              ? "The Paleobiology Database is rate-limiting requests. Showing the last saved records; try again shortly."
-              : "The Paleobiology Database is rate-limiting requests. Please wait a moment, then try again."
-            : status === "degraded"
-              ? hasCachedRecords
-                ? "The Paleobiology Database is unavailable. Showing the last saved records."
-                : hasSampleRecords
-                  ? "The Paleobiology Database is unavailable. Showing sample records instead."
-                  : "The Paleobiology Database is unavailable. Try again to load fossil records."
-              : "Live fossil records are unavailable. Check your connection and try again.";
+  const panel = document.createElement("section");
+  panel.className = "badge state-banner";
+  panel.dataset.state = status;
+  const icon = document.createElement("span");
+  icon.className = "state-banner__icon";
+  icon.setAttribute("aria-hidden", "true");
+  const iconElement = document.createElement("i");
+  iconElement.setAttribute("data-lucide", iconName(copy.icon));
+  icon.append(iconElement);
 
-  const btn = document.createElement("button");
-  btn.className =
-    "mt-3 rounded-lg border border-amber-400 bg-white px-3 py-2 font-semibold text-amber-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-  btn.textContent = status === "loading" || status === "cached" ? "Checking for updates…" : "Retry";
-  btn.disabled = status === "loading" || status === "cached";
+  const content = document.createElement("div");
+  content.className = "state-banner__copy";
+  content.setAttribute("role", "status");
+  content.setAttribute("aria-live", "polite");
+  const title = document.createElement("strong");
+  title.textContent = copy.title;
+  const description = document.createElement("p");
+  description.textContent = message;
+  content.append(title, description);
+
+  const button = document.createElement("button");
+  button.className = "state-banner__action";
+  button.type = "button";
+  button.textContent =
+    status === "loading" || status === "cached" ? "Checking for updates…" : "Retry";
+  button.disabled = status === "loading" || status === "cached";
+  button.addEventListener("click", onRetry);
   if (status === "rate-limited" && retryAfterSeconds > 0) {
     let remaining = Math.ceil(retryAfterSeconds);
-    btn.disabled = true;
-    btn.textContent = `Retry in ${remaining}s`;
+    button.disabled = true;
+    button.textContent = `Retry in ${remaining}s`;
     const updateCountdown = () => {
-      if (!div.isConnected) return;
+      if (!panel.isConnected) return;
       remaining--;
       if (remaining <= 0) {
-        btn.disabled = false;
-        btn.textContent = "Retry";
+        button.disabled = false;
+        button.textContent = "Retry";
         return;
       }
-      btn.textContent = `Retry in ${remaining}s`;
+      button.textContent = `Retry in ${remaining}s`;
       window.setTimeout(updateCountdown, 1000);
     };
     window.setTimeout(updateCountdown, 1000);
   }
-  btn.addEventListener("click", onRetry);
 
-  div.classList.add("badge");
-  div.append(btn);
+  panel.append(icon, content, button);
+  createIcons({ icons: badgeIcons, root: panel });
+  return panel;
+}
 
-  return div;
+function iconName(icon: keyof typeof badgeIcons): string {
+  return icon.replace(/[A-Z]/g, (letter, index) => `${index ? "-" : ""}${letter.toLowerCase()}`);
 }

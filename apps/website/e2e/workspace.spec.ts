@@ -62,7 +62,10 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(
     page.getByText("No fossil groups in this sample match.", { exact: false }),
   ).toBeVisible();
+  await expect(page.locator(".state-panel--no-results")).toContainText("Clear filters");
   await expect(page.locator(".is-selected")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.locator(".card")).toHaveCount(2);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByLabel("Fossil category").selectOption("dinosaur");
   await expect(page.locator(".card")).toHaveCount(1);
@@ -86,5 +89,12 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Remove saved find" }).click();
   await expect(saved).toHaveCount(0);
+  await page.getByRole("dialog").press("Escape");
+  await expect(page.locator(".state-panel--saved-empty")).toContainText("No finds saved yet");
+  await page
+    .locator(".state-panel--saved-empty")
+    .getByRole("button", { name: "Choose a country" })
+    .click();
+  await expect(page.getByLabel("Country")).toBeFocused();
   expect(pageErrors).toEqual([]);
 });
