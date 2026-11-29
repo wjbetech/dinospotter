@@ -1,5 +1,5 @@
 import { savedFinds, toggleSaved } from "./selection.ts";
-import { artworkFor, taxonNameLabels } from "utils";
+import { artworkFor, taxonNameLabels, COUNTRIES } from "utils";
 import type { TaxonCard, TaxonDetail } from "utils";
 import { parseUrl, serializeUrl } from "../url.ts";
 import { store } from "../store.ts";
@@ -10,13 +10,25 @@ export function openTaxon(
   returnTo: HTMLElement,
 ): HTMLDialogElement | null {
   if (document.querySelector("dialog[open]")) return null;
+  const context = store.getState();
   const dialog = document.createElement("dialog");
   dialog.className = "modal-panel";
   dialog.setAttribute("aria-labelledby", "taxon-title");
+  const topbar = document.createElement("div");
+  topbar.className = "specimen-topbar";
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "specimen-eyebrow";
+  eyebrow.textContent = "Fossil record";
+  const era = document.createElement("span");
+  era.className = "specimen-era";
+  era.textContent = context.era;
   const close = document.createElement("button");
   close.className = "specimen-close";
   close.textContent = "Close";
   close.addEventListener("click", () => dialog.close());
+  topbar.append(eyebrow, era, close);
+  const hero = document.createElement("div");
+  hero.className = "specimen-hero";
   const title = document.createElement("h2");
   title.id = "taxon-title";
   const labels = taxonNameLabels(card);
@@ -28,26 +40,49 @@ export function openTaxon(
     scientificName.textContent = labels.scientific;
   }
   const summary = document.createElement("p");
-  summary.textContent = `${card.eag}–${card.lag} Ma · ${card.sfm || "Formation not recorded"}`;
+  summary.className = "specimen-summary";
+  summary.textContent = "A fossil taxon recorded in this country and era.";
   const metadata = document.createElement("p");
   metadata.className = "taxon-metadata";
   metadata.setAttribute("role", "status");
-  metadata.textContent = detail.rank;
+  metadata.textContent =
+    [detail.rank, detail.authority].filter(Boolean).join(" · ") || "Taxonomic details";
   const retry = document.createElement("button");
   retry.className = "specimen-retry";
   retry.textContent = "Retry details";
   retry.hidden = true;
   const link = document.createElement("a");
-  link.textContent = "Paleobiology Database record";
+  link.className = "specimen-source";
+  link.textContent = "View source record in the Paleobiology Database";
   link.href = `https://paleobiodb.org/classic/checkTaxonInfo?taxon_no=${encodeURIComponent(card.tid.replace(/^txn:/, ""))}`;
+  link.target = "_blank";
+  link.rel = "noreferrer";
   const art = document.createElement("span");
   art.className = "taxon-art detail-art";
   art.dataset.kind = artworkFor(card.tna, card);
   art.style.setProperty("--silhouette", "url(/sprites/" + art.dataset.kind + ".svg)");
   art.setAttribute("aria-hidden", "true");
+  const artPanel = document.createElement("div");
+  artPanel.className = "specimen-art-panel";
+  artPanel.append(art);
+  const heading = document.createElement("div");
+  heading.className = "specimen-heading";
+  heading.append(title);
+  if (scientificName) heading.append(scientificName);
+  heading.append(summary);
+  hero.append(artPanel, heading);
+  const age = document.createElement("div");
+  age.className = "specimen-age";
+  const ageLabel = document.createElement("span");
+  ageLabel.className = "specimen-age-label";
+  ageLabel.textContent = "Recorded age range";
+  const ageRange = document.createElement("strong");
+  ageRange.textContent = `${card.eag}–${card.lag} Ma`;
+  const ageUnit = document.createElement("small");
+  ageUnit.textContent = "million years ago";
+  age.append(ageLabel, ageRange, ageUnit);
   const save = document.createElement("button");
   save.className = "specimen-save";
-  const context = store.getState();
   const updateSave = () => {
     const saved = savedFinds().some(
       (find) =>
@@ -69,23 +104,47 @@ export function openTaxon(
   });
   const facts = document.createElement("dl");
   facts.className = "specimen-facts";
+  const country =
+    COUNTRIES.find((item) => item.countryCode === context.countryCode)?.name ??
+    context.countryCode ??
+    "Not recorded";
   for (const [label, value] of [
-    ["Age", `${card.eag}–${card.lag} million years ago`],
+    ["Location", country],
     ["Formation", card.sfm || "Not recorded"],
     ["Recorded sites", String(card.siteCount ?? card.sites.length)],
-    ["Era", context.era],
   ]) {
+    const fact = document.createElement("div");
     const term = document.createElement("dt");
     term.textContent = label;
     const description = document.createElement("dd");
     description.textContent = value;
-    facts.append(term, description);
+    fact.append(term, description);
+    facts.append(fact);
   }
-  summary.textContent = "A fossil taxon recorded in this country and era.";
-  link.textContent = "View this record in the Paleobiology Database";
-  dialog.append(close, title);
-  if (scientificName) dialog.append(scientificName);
-  dialog.append(art, summary, facts, metadata, retry, save, link);
+  const evidence = document.createElement("section");
+  evidence.className = "specimen-evidence";
+  const evidenceHeading = document.createElement("h3");
+  evidenceHeading.textContent = "Identification";
+  evidence.append(evidenceHeading, metadata, retry);
+  const actions = document.createElement("div");
+  actions.className = "specimen-actions";
+  const share = document.createElement("button");
+  share.className = "specimen-share";
+  share.type = "button";
+  share.textContent = "Copy find link";
+  const shareStatus = document.createElement("span");
+  shareStatus.className = "specimen-share-status";
+  shareStatus.setAttribute("role", "status");
+  share.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      shareStatus.textContent = "Link copied";
+    } catch {
+      shareStatus.textContent = "Copy unavailable in this browser";
+    }
+  });
+  actions.append(save, share, shareStatus);
+  dialog.append(topbar, hero, age, facts, evidence, actions, link);
   dialog.addEventListener("click", (event) => {
     const rect = dialog.getBoundingClientRect();
     if (

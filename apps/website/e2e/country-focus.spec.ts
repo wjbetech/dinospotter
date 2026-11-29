@@ -114,7 +114,26 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
   await expect(callouts).toHaveCount(8);
   await selectedCallout.focus();
   await selectedCallout.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const specimenDialog = page.getByRole("dialog");
+  await expect(specimenDialog).toBeVisible();
+  await expect(specimenDialog.locator(".specimen-era")).toHaveText("Mesozoic");
+  await expect(specimenDialog.locator(".specimen-age")).toContainText("100–90 Ma");
+  await expect(specimenDialog.locator(".specimen-facts")).toContainText("South Korea");
+  await expect(specimenDialog.locator(".specimen-facts")).toContainText("Gyeongsang");
+  await expect(specimenDialog.getByRole("button", { name: "Save find" })).toBeVisible();
+  await expect(specimenDialog.getByRole("button", { name: "Copy find link" })).toBeVisible();
+  await expect(specimenDialog.getByRole("link", { name: /Paleobiology Database/ })).toHaveAttribute(
+    "target",
+    "_blank",
+  );
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .include("dialog[open]")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
   await page.getByRole("dialog").press("Escape");
   await expect(selectedCallout).toBeFocused();
   const first = page.locator(".callout").filter({ hasText: "Brontopodus" });
@@ -158,4 +177,29 @@ test("narrow country focus uses a scrollable rail with no overlapping buttons", 
   for (let i = 1; i < boxes.length; i++)
     expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.locator('.card[data-tid="txn:1"]').click();
+  const specimenDialog = page.getByRole("dialog");
+  await expect(specimenDialog).toBeVisible();
+  await expect(specimenDialog.locator(".specimen-art-panel")).toBeVisible();
+  await expect(specimenDialog.getByRole("button", { name: "Copy find link" })).toBeVisible();
+  const dialogBox = await specimenDialog.boundingBox();
+  expect(dialogBox).not.toBeNull();
+  expect(dialogBox!.x).toBeGreaterThanOrEqual(0);
+  expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(390);
+});
+
+test("tablet specimen view keeps evidence and actions within the dialog", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/?cc=KR&era=Mesozoic");
+  await page.locator('.card[data-tid="txn:1"]').click();
+  const specimenDialog = page.getByRole("dialog");
+  await expect(specimenDialog).toBeVisible();
+  await expect(specimenDialog.locator(".specimen-hero")).toBeVisible();
+  await expect(specimenDialog.locator(".specimen-facts")).toContainText("South Korea");
+  await expect(specimenDialog.getByRole("button", { name: "Save find" })).toBeVisible();
+  await expect(specimenDialog.getByRole("button", { name: "Copy find link" })).toBeVisible();
+  const dialogBox = await specimenDialog.boundingBox();
+  expect(dialogBox).not.toBeNull();
+  expect(dialogBox!.x).toBeGreaterThanOrEqual(0);
+  expect(dialogBox!.x + dialogBox!.width).toBeLessThanOrEqual(768);
 });
