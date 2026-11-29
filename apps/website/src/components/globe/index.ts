@@ -15,7 +15,14 @@ type CountryProperties = {
   LABEL_X: number;
   LABEL_Y: number;
   LABELRANK: number;
-  BORDER_COLOR: string;
+  BORDER_COLOR?: string;
+};
+
+type CountryFeatureCollection = FeatureCollection<Polygon | MultiPolygon, CountryProperties>;
+
+const emptyCountryCollection: CountryFeatureCollection = {
+  type: "FeatureCollection",
+  features: [],
 };
 
 const borderPalette = ["#347F91", "#C46F50", "#B18A2D", "#527B55", "#8065A4"];
@@ -116,6 +123,38 @@ export async function initGlobe(el: HTMLElement) {
         "line-opacity": 0.95,
       },
     });
+    map.addSource("focused-country", {
+      type: "geojson",
+      data: emptyCountryCollection,
+    });
+    map.addLayer({
+      id: "focused-land",
+      type: "fill",
+      source: "focused-country",
+      paint: { "fill-color": "#D4B97D" },
+    });
+    map.addLayer({
+      id: "focused-grain",
+      type: "fill",
+      source: "focused-country",
+      paint: { "fill-pattern": "grain", "fill-opacity": 0.1 },
+    });
+    map.addLayer({
+      id: "focused-relief",
+      type: "fill",
+      source: "focused-country",
+      paint: { "fill-pattern": "land-relief", "fill-opacity": 0.06 },
+    });
+    map.addLayer({
+      id: "focused-border",
+      type: "line",
+      source: "focused-country",
+      paint: {
+        "line-color": "#5B6545",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.7, 4, 1.6],
+        "line-opacity": 1,
+      },
+    });
     map.addLayer({ id: "hit", type: "fill", source: "countries", paint: { "fill-opacity": 0 } });
     map.addSource("labels", {
       type: "geojson",
@@ -159,11 +198,48 @@ export async function initGlobe(el: HTMLElement) {
       paint: { "text-color": "#253C36", "text-halo-color": "#F2F2E8", "text-halo-width": 2 },
     });
     let focused: string | null | undefined;
+    let boundaryCode: string | null | undefined;
+    let boundaryRequest = 0;
+    let focusedGeometry: CountryFeatureCollection["features"] = [];
+    const setBaseCountryFilter = (countryCode: string | null) => {
+      const filter = countryCode ? (["!=", "ISO2", countryCode] as const) : null;
+      for (const layerId of ["land", "grain", "land-relief", "country-borders"])
+        map.setFilter(layerId, filter as Parameters<typeof map.setFilter>[1]);
+    };
+    const loadFocusedBoundary = (countryCode: string | null) => {
+      if (countryCode === boundaryCode) return;
+      boundaryCode = countryCode;
+      const request = ++boundaryRequest;
+      focusedGeometry = [];
+      void (map.getSource("focused-country") as GeoJSONSource).setData(emptyCountryCollection);
+      setBaseCountryFilter(null);
+      el.dataset.boundaryScale = "110m";
+      if (!countryCode) return;
+
+      void fetch(`/geo/countries-50m/${encodeURIComponent(countryCode)}.geojson`)
+        .then((response) => {
+          if (!response.ok) throw new Error(`Boundary request failed: ${response.status}`);
+          return response.json() as Promise<CountryFeatureCollection>;
+        })
+        .then((detail) => {
+          if (request !== boundaryRequest || store.getState().countryCode !== countryCode) return;
+          const feature = detail.features[0];
+          if (!feature) throw new Error(`No 50m boundary found for ${countryCode}`);
+          void (map.getSource("focused-country") as GeoJSONSource).setData(detail);
+          focusedGeometry = detail.features;
+          setBaseCountryFilter(countryCode);
+          el.dataset.boundaryScale = "50m";
+        })
+        .catch(() => {
+          if (request === boundaryRequest) el.dataset.boundaryScale = "110m";
+        });
+    };
     let redraw = () => {};
     const sync = () => {
       const { countryCode, payload, status } = store.getState();
       if (countryCode !== focused) {
         focused = countryCode;
+        loadFocusedBoundary(countryCode);
         for (const small of [false, true]) {
           const rankFilter = [small ? ">" : "<=", "LABELRANK", 3] as const;
           map.setFilter(
@@ -242,7 +318,13 @@ export async function initGlobe(el: HTMLElement) {
     const unsubscribe = store.subscribe(sync);
     map.on("remove", unsubscribe);
     map.on("click", (event) => {
-      const countryCode = pickCountry([event.lngLat.lng, event.lngLat.lat], geo.features);
+      const clickFeatures = focusedGeometry.length
+        ? [
+            ...geo.features.filter((feature) => feature.properties.ISO2 !== focused),
+            ...focusedGeometry,
+          ]
+        : geo.features;
+      const countryCode = pickCountry([event.lngLat.lng, event.lngLat.lat], clickFeatures);
       if (!countryCode) return;
       store.setState({ countryCode, payload: null, status: "loading" });
       void selectEra(store.getState().era);

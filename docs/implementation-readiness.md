@@ -23,12 +23,12 @@ handoff for exact progress.
 
 ## Recorded infrastructure choices
 
-| ID  | Recorded decision                                                                                                                             | Current evidence                                                                                                                                                                 |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D4  | Self-host the light style, country polygons, and trimmed Natural Earth places; no external tiles, rivers, regional borders, or island insets. | Style and geography load locally. Phase 7 uses 50m places because the 110m file only contained Seoul for KR. See `public/geo/ATTRIBUTION.md`.                                    |
-| D5  | Use `vercel dev --listen 3000` from the repository root for full-stack work; `vp run dev` is frontend-only.                                   | Live KR occurrence and taxon routes responded successfully. `vercel.json` invokes Vite+ with the website root directly.                                                          |
-| D6  | CDN cache headers do not prove a stale payload. Proxy returns `stale=false`; matching session/seed fallback belongs to the client.            | This is the existing proxy/client design, not a persistent stale-response cache. Broader retry/cache guarantees have not been re-certified in this refurb.                       |
-| D7  | Vitest for pure/proxy tests; pinned Playwright for browser paths; axe for DOM checks; Lighthouse against a production preview.                | Playwright now starts its own frontend on port 4175, uses mocked API responses for the new feature, and is invoked in CI. Lighthouse was run locally; CI does not yet invoke it. |
+| ID  | Recorded decision                                                                                                                                                               | Current evidence                                                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D4  | Self-host the light style, 110m globe polygons, selected-country 50m outlines, and trimmed Natural Earth places; no external tiles, rivers, regional borders, or island insets. | Style and geography load locally. Focused 50m outlines load per selected country; the initial globe retains the compact 110m file. Phase 7 uses 50m places because the 110m file only contained Seoul for KR. See `public/geo/ATTRIBUTION.md`. |
+| D5  | Use `vercel dev --listen 3000` from the repository root for full-stack work; `vp run dev` is frontend-only.                                                                     | Live KR occurrence and taxon routes responded successfully. `vercel.json` invokes Vite+ with the website root directly.                                                                                                                        |
+| D6  | CDN cache headers do not prove a stale payload. Proxy returns `stale=false`; matching session/seed fallback belongs to the client.                                              | This is the existing proxy/client design, not a persistent stale-response cache. Broader retry/cache guarantees have not been re-certified in this refurb.                                                                                     |
+| D7  | Vitest for pure/proxy tests; pinned Playwright for browser paths; axe for DOM checks; Lighthouse against a production preview.                                                  | Playwright now starts its own frontend on port 4175, uses mocked API responses for the new feature, and is invoked in CI. Lighthouse was run locally; CI does not yet invoke it.                                                               |
 
 ## Reproducible local checks
 
@@ -78,6 +78,9 @@ mobile rail. The existing navigation-only F1 smoke can still use seed fallback.
   open. Agent live checks of KR, US, and CH do not substitute for that sign-off.
 - The exact version of the original country-polygon extract is not recorded.
   Its Natural Earth provenance is documented; exact version confirmation remains.
+- Focused-country outlines use Natural Earth v5.1.2 50m polygons in 176
+  selected-country assets (2.24 MB raw total). Only the selected-country file is
+  requested. Spain is 11.9 KB raw; the United States is 135.6 KB raw.
 - A local Lighthouse mobile-profile homepage run measured LCP 1.37s, TBT 0ms,
   and CLS 0.0052. INP was absent from the navigation-only report, so neither this
   run nor the existing Lighthouse config proves the INP threshold.

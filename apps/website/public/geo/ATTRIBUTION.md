@@ -2,6 +2,12 @@
 
 - Countries: existing bundled Natural Earth 110m country polygons, public domain.
   The exact original extract version has not been recorded and still needs confirmation.
+- Focused-country outlines: Natural Earth 50m admin-0 countries v5.1.2,
+  public domain. [Source](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_admin_0_countries.geojson)
+  and [license](https://www.naturalearthdata.com/about/terms-of-use/). The app
+  fetches only the selected country's outline; the globe keeps the smaller 110m
+  dataset. Regenerate the 176 focused outlines with
+  `node scripts/gen-country-details.mjs` from the repository root.
 - Places: Natural Earth 50m populated places v5.1.2, public domain.
   [Source](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_50m_populated_places.geojson)
   and [license](https://www.naturalearthdata.com/about/terms-of-use/).

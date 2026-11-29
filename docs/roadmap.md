@@ -95,6 +95,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 ## Stage 2 — Reliable exploration
 
 - [ ] Make selected record state consistent across map, list and detail, including filtering and reset.
+- [x] Use Natural Earth 50m outlines in country focus while retaining the compact 110m globe; fetch only the selected country and fall back to the base outline if detail data is unavailable.
 - [ ] Place markers and leaders using projected screen positions. Prevent avoidable crossings, keep names in bounds and quiet unrelated lines. Check dense, sparse, wide and island countries.
 - [x] Expand the Mesozoic candidate pool using PBDB clade-filtered occurrences and use those verified groups for callout artwork, while keeping the featured list limited to twelve.
 - [x] Prioritize named dinosaur species and genera in the featured Mesozoic records when PBDB supplies them, retaining broader finds where necessary.

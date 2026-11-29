@@ -54,6 +54,7 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
   await expect(callouts).toHaveCount(8);
   await expect(page.locator(".callout-more")).toHaveCount(0);
   await expect(page.locator(".callout-rail")).toHaveCount(0);
+  await expect(page.locator("#globe")).toHaveAttribute("data-boundary-scale", "50m");
   await expect(page.locator(".card")).toHaveCount(12);
   await expect(page.locator('.callout-art[data-kind="fern"]')).toHaveCount(1);
   await expect(page.locator('.callout-art[data-kind="bird"]')).toHaveCount(1);
@@ -125,6 +126,7 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
   await page.getByRole("button", { name: "Back to globe" }).click();
   await expect(page.locator("#globe")).toHaveAttribute("data-country", "");
   await expect(page.locator("#globe")).toHaveAttribute("data-projection", "globe");
+  await expect(page.locator("#globe")).toHaveAttribute("data-boundary-scale", "110m");
   await expect(page.getByRole("button", { name: "Back to globe" })).toBeHidden();
   await expect(page).not.toHaveURL(/cc=/);
 });
