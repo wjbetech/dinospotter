@@ -87,11 +87,20 @@ export function renderCallouts(
   let rail: HTMLDivElement | null = null;
   const buttons = new Map<string, HTMLButtonElement>();
   const redraw = () => render(map, positioned, wrap, activeTid);
-  const layoutFor = (tid: string | null) =>
-    placeCallouts(leaders(cards, 8, tid), {
-      width: wrap.clientWidth,
-      height: wrap.clientHeight,
-    });
+  const layoutFor = (tid: string | null) => {
+    const candidates = leaders(cards, 8, tid);
+    const projected = new Map(
+      candidates.map(({ tid: id, anchor }) => {
+        const point = map.project(anchor);
+        return [id, [point.x, point.y] as [number, number]] as const;
+      }),
+    );
+    return placeCallouts(
+      candidates,
+      { width: wrap.clientWidth, height: wrap.clientHeight },
+      projected,
+    );
+  };
   const createButton = (item: PositionedCallout) => {
     const button = document.createElement("button");
     button.type = "button";

@@ -102,7 +102,9 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Share selection across the map callouts, featured list and specimen dialog; expose the active record with `aria-current`.
   - [x] Keep a selected featured record in the eight-callout map set, clear it when filters remove its row, retain it when Reset restores that row, and clear it when country or era changes.
 - [x] Use Natural Earth 50m outlines in country focus while retaining the compact 110m globe; fetch only the selected country and fall back to the base outline if detail data is unavailable.
-- [ ] Place markers and leaders using projected screen positions. Prevent avoidable crossings, keep names in bounds and quiet unrelated lines. Check dense, sparse, wide and island countries.
+- [x] Place markers and leaders using projected screen positions. Reduce avoidable crossings, keep names in bounds and quiet unrelated lines. Check dense, sparse, wide and island countries.
+  - [x] Optimize line-to-callout assignment against MapLibre's live projected findspot coordinates; retain stable fallback placement outside the map renderer.
+  - [x] Review China (wide, dense), Denmark (islands) and Iceland (sparse empty era) in the app; callouts remain within the frame and empty state has no stale overlays.
 - [x] Expand the Mesozoic candidate pool using PBDB clade-filtered occurrences and use those verified groups for callout artwork, while keeping the featured list limited to twelve.
 - [x] Prioritize named dinosaur species and genera in the featured Mesozoic records when PBDB supplies them, retaining broader finds where necessary.
 - [x] Use PBDB common names when available, keep the accepted scientific species name visible, and use familiar aliases only for exact taxa; fall back to the scientific name when PBDB has no common name.
