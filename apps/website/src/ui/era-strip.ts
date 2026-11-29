@@ -60,8 +60,14 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
   const key = `${countryCode}:${era}`;
   const current = parseUrl(location.search);
   const txn = current.countryCode === countryCode && current.era === era ? current.txn : null;
+  const filters =
+    current.countryCode !== countryCode
+      ? { query: "", category: "all" as const, formation: "", interval: "" }
+      : current.era === era
+        ? current.filters
+        : { ...current.filters, formation: "", interval: "" };
   if (pushHistory && (current.countryCode !== countryCode || current.era !== era)) {
-    history.pushState(null, "", "?" + serializeUrl(countryCode, era, txn));
+    history.pushState(null, "", "?" + serializeUrl(countryCode, era, txn, filters));
   }
   const cached = store.loadSession(key) as { payload?: SitePayload | null } | null;
   store.setState({ era, payload: null, status: countryCode ? "loading" : "idle", sequence });
@@ -106,7 +112,11 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
 
 const init = parseUrl(location.search);
 if (location.pathname !== "/" || init.countryCode)
-  history.replaceState(null, "", "?" + serializeUrl(init.countryCode, init.era, init.txn));
+  history.replaceState(
+    null,
+    "",
+    "?" + serializeUrl(init.countryCode, init.era, init.txn, init.filters),
+  );
 window.addEventListener("popstate", () => {
   const { countryCode, era } = parseUrl(location.search);
   store.setState({ countryCode, payload: null, status: "idle" });

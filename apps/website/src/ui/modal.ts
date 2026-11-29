@@ -1,7 +1,7 @@
 import { savedFinds, toggleSaved } from "./selection.ts";
 import { artworkFor, taxonNameLabels } from "utils";
 import type { TaxonCard, TaxonDetail } from "utils";
-import { serializeUrl } from "../url.ts";
+import { parseUrl, serializeUrl } from "../url.ts";
 import { store } from "../store.ts";
 
 export function openTaxon(
@@ -105,7 +105,7 @@ export function openTaxon(
       history.replaceState(
         null,
         "",
-        `?${serializeUrl(store.getState().countryCode, store.getState().era)}`,
+        `?${serializeUrl(store.getState().countryCode, store.getState().era, null, parseUrl(location.search).filters)}`,
       );
       returnTo.focus({ preventScroll: true });
     },

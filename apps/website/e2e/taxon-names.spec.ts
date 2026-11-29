@@ -33,7 +33,7 @@ test("shows a familiar label beside the accepted species name", async ({ page })
   );
 
   await page.goto("/?cc=US&era=Mesozoic");
-
+  await expect(page.locator("#globe")).toHaveAttribute("data-country", "US");
   const rexCallout = page.locator('.callout[aria-label="T. rex, Tyrannosaurus rex"]');
   await expect(rexCallout.locator(".callout-name")).toContainText("T. rex");
   await expect(rexCallout.locator(".callout-scientific-name")).toHaveText("Tyrannosaurus rex");

@@ -119,7 +119,11 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Separate the twelve map-featured taxa from a broader PBDB record sample; return compact taxon summaries with a representative findspot and lazy-render the drawer in 48-row batches.
   - [x] Keep all occurrence sites on the twelve featured map cards; retain the actual recorded-site count on broader list rows and specimen dialogs.
   - [x] Cap the compact broader sample at 500 taxa and label it as a PBDB sample, not a complete country inventory; verify the payload stays below the 250 KB response budget.
-- [ ] Add evidence-backed category, formation and geological interval filters with counts and shareable state. Label unverified classification honestly.
+- [x] Add evidence-aware category, formation and geological interval filters with counts and shareable URL state; label name-based classifications as estimates.
+  - [x] Derive category counts from PBDB taxonomy fields where present; clearly disclose fallback name-based groupings and keep unknown groups under Other.
+  - [x] Populate formation and interval options only from returned sample records and show the number of records in each option.
+  - [x] Preserve filters in copied URLs and specimen-dialog open/close; keep name and category on era changes, clear era-specific formation and interval, and clear all filters on country changes.
+  - [x] Handle partial and older cached payloads that omit interval data without failing the record view.
 - [ ] Make country and era changes predictable in loading, cached, stale, empty, rate-limited and failed states.
 
 **Done when:** Selection is unambiguous, map clutter stays controlled, and sparse countries have a useful path.

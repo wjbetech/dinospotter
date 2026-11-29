@@ -106,6 +106,7 @@ if (!isHome) {
     drawer.append(
       renderCountryListBox([...COUNTRIES], (c) => {
         const era = store.getState().era;
+        workspace.clearFilters();
         loadGlobe();
         store.setState({
           countryCode: c.countryCode,
@@ -125,6 +126,9 @@ if (!isHome) {
     );
 
     const workspace = mountWorkspace(drawer);
+    window.addEventListener("popstate", () => {
+      workspace.setFilters(parseUrl(location.search).filters);
+    });
     let currentContext = `${store.getState().countryCode ?? ""}:${store.getState().era}`;
 
     store.subscribe(() => {
@@ -133,6 +137,7 @@ if (!isHome) {
       if (nextContext !== currentContext) {
         currentContext = nextContext;
         selectFind(null);
+        workspace.setFilters(parseUrl(location.search).filters);
       }
 
       drawer

@@ -16,6 +16,8 @@ test("search, linked selection and persistent saved collection", async ({ page }
             eag: 100,
             lag: 90,
             sfm: "Gyeongsang",
+            oei: "Cretaceous",
+            taxonClass: "Dinosauria",
             sites: [{ lng: 128, lat: 35.5 }],
           },
           {
@@ -24,6 +26,8 @@ test("search, linked selection and persistent saved collection", async ({ page }
             eag: 100,
             lag: 90,
             sfm: "Other formation",
+            oei: "Cretaceous",
+            phylum: "Mollusca",
             sites: [{ lng: 128.1, lat: 35.6 }],
           },
         ],
@@ -37,11 +41,19 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(page.locator(".callout")).toHaveCount(2);
   const category = page.getByLabel("Fossil category");
   await expect(category).toHaveAttribute("aria-describedby", "category-help");
-  await expect(page.locator("#category-help")).toContainText("PBDB taxonomy when available");
+  await expect(page.locator("#category-help")).toContainText("PBDB classification where available");
   const search = page.getByRole("searchbox", { name: "Find ancient life" });
   await search.fill("ammon");
   await expect(page.locator(".card")).toHaveCount(1);
-  await search.fill("gyeong");
+  await expect(page).toHaveURL(/q=ammon/);
+  await search.fill("");
+  await page.getByLabel("Geological formation").selectOption({ label: "Gyeongsang (1)" });
+  await expect(page.locator(".card")).toHaveCount(1);
+  await page.getByLabel("Geological interval").selectOption({ label: "Cretaceous (2)" });
+  await expect(page.locator(".card")).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByLabel("Geological formation")).toHaveValue("Gyeongsang");
+  await expect(page.getByLabel("Geological interval")).toHaveValue("Cretaceous");
   await expect(page.locator(".card")).toHaveCount(1);
   await page.locator(".card").hover();
   await expect(page.locator('.callout[data-tid="txn:1"]')).toHaveClass(/is-selected/);
@@ -54,6 +66,7 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByLabel("Fossil category").selectOption("dinosaur");
   await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page).toHaveURL(/category=dinosaur/);
   await page.locator('.card[data-tid="txn:1"]').hover();
   await expect(page.locator('.callout[data-tid="txn:1"]')).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "Reset", exact: true }).click();

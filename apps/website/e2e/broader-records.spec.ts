@@ -9,6 +9,8 @@ test("featured map taxa stay separate from the lazy broader record list", async 
       eag: 100,
       lag: 90,
       sfm: "Test formation",
+      oei: index < 40 ? "Cretaceous" : "Jurassic",
+      taxonClass: index % 2 === 0 ? "Mammalia" : "Dinosauria",
       siteCount: index === 64 ? 7 : 1,
       sites: [
         {

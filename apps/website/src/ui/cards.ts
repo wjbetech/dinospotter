@@ -2,7 +2,7 @@ import { selectFind, selectedFind } from "./selection.ts";
 import { page, artworkFor, taxonNameLabels, type TaxonCard, type TaxonDetail } from "utils";
 import { openTaxon } from "./modal.ts";
 import { store } from "../store";
-import { serializeUrl } from "../url";
+import { parseUrl, serializeUrl } from "../url";
 const detailCache = new Map<string, TaxonDetail>();
 export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Promise<void> {
   const cached = detailCache.get(card.tid);
@@ -24,7 +24,13 @@ export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Pro
   history.replaceState(
     null,
     "",
-    "?" + serializeUrl(store.getState().countryCode, store.getState().era, card.tid),
+    "?" +
+      serializeUrl(
+        store.getState().countryCode,
+        store.getState().era,
+        card.tid,
+        parseUrl(location.search).filters,
+      ),
   );
   if (cached) return;
   const metadata = dialog.querySelector<HTMLElement>(".taxon-metadata")!;
