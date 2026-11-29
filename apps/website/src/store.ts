@@ -1,13 +1,24 @@
 import type { Era } from "./url";
 import type { SitePayload } from "utils";
 
-export type Status = "idle" | "loading" | "ready" | "empty" | "degraded" | "error";
+export type Status =
+  | "idle"
+  | "loading"
+  | "cached"
+  | "ready"
+  | "stale"
+  | "empty"
+  | "rate-limited"
+  | "degraded"
+  | "error";
 export type DataSource = "network" | "session" | "seed" | null;
 
 export function createStore(initial: {
   countryCode: string | null;
   era: Era;
   status: Status;
+  dataSource: DataSource;
+  retryAfterSeconds: number;
   payload: SitePayload | null;
 }) {
   const cache = new Map<string, unknown>();
@@ -18,7 +29,7 @@ export function createStore(initial: {
     if (cache.size > 12) cache.delete(cache.keys().next().value!);
   }
 
-  const VERSION = "v5";
+  const VERSION = "v6";
 
   function storageKey(key: string) {
     return `dinospotter:${VERSION}:${key}`;
@@ -31,6 +42,7 @@ export function createStore(initial: {
   }
 
   function loadSession(key: string): unknown {
+    if (cache.has(key)) return cache.get(key);
     try {
       const raw = sessionStorage.getItem(storageKey(key));
       return raw ? JSON.parse(raw) : null;
@@ -52,7 +64,11 @@ export function createStore(initial: {
 
     state = { ...state, ...par };
 
-    if (par.countryCode !== undefined || par.era !== undefined) {
+    if (
+      state.payload &&
+      state.dataSource !== "seed" &&
+      ["ready", "cached", "stale", "empty", "rate-limited", "degraded"].includes(state.status)
+    ) {
       const key = `${state.countryCode ?? ""}:${state.era}`;
       setCache(key, state);
       saveSession(key, state);
@@ -76,5 +92,7 @@ export const store = createStore({
   countryCode: null,
   era: "Mesozoic" as Era,
   status: "idle" as Status,
+  dataSource: null as DataSource,
+  retryAfterSeconds: 0,
   payload: null,
 });

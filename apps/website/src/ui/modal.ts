@@ -100,6 +100,7 @@ export function openTaxon(
   dialog.addEventListener(
     "close",
     () => {
+      const returnToTid = returnTo.dataset.tid;
       dialog.remove();
       document.body.style.overflow = "";
       history.replaceState(
@@ -107,7 +108,13 @@ export function openTaxon(
         "",
         `?${serializeUrl(store.getState().countryCode, store.getState().era, null, parseUrl(location.search).filters)}`,
       );
-      returnTo.focus({ preventScroll: true });
+      if (returnTo.isConnected) returnTo.focus({ preventScroll: true });
+      else if (returnToTid) {
+        const replacement = [...document.querySelectorAll<HTMLElement>(".callout")].find(
+          (callout) => callout.dataset.tid === returnToTid,
+        );
+        replacement?.focus({ preventScroll: true });
+      }
     },
     { once: true },
   );

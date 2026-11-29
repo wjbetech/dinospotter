@@ -112,6 +112,7 @@ if (!isHome) {
           countryCode: c.countryCode,
           payload: null,
           status: "loading",
+          dataSource: null,
         });
         void selectEra(era);
       }),
@@ -132,7 +133,7 @@ if (!isHome) {
     let currentContext = `${store.getState().countryCode ?? ""}:${store.getState().era}`;
 
     store.subscribe(() => {
-      const { payload, status, countryCode, era } = store.getState();
+      const { payload, status, countryCode, era, dataSource, retryAfterSeconds } = store.getState();
       const nextContext = `${countryCode ?? ""}:${era}`;
       if (nextContext !== currentContext) {
         currentContext = nextContext;
@@ -146,7 +147,7 @@ if (!isHome) {
 
       workspace.reset();
 
-      if (status === "loading") {
+      if (status === "loading" && !payload) {
         const s = renderSkeleton(15);
         s.classList.add("skeleton");
         drawer.append(s);
@@ -157,15 +158,15 @@ if (!isHome) {
         const countryName = COUNTRIES.find((country) => country.countryCode === countryCode)?.name;
         emptyMessage.textContent = copyFor("empty", countryName ?? countryCode, era);
         drawer.append(emptyMessage);
-      } else if (status === "degraded" || status === "error") {
+      } else {
         const badge = renderBadge(
           status,
           () => void selectEra(store.getState().era),
-          Boolean(payload?.cards.length),
+          dataSource === "seed",
+          dataSource === "session",
+          retryAfterSeconds,
         );
-        if (badge) {
-          drawer.append(badge);
-        }
+        if (badge) drawer.append(badge);
         if (payload)
           workspace.render(
             payload.cards,
@@ -173,13 +174,6 @@ if (!isHome) {
             payload.recordsTotal ?? payload.records?.length ?? payload.cards.length,
             payload.recordsCapped ?? false,
           );
-      } else if (payload) {
-        workspace.render(
-          payload.cards,
-          payload.records ?? payload.cards,
-          payload.recordsTotal ?? payload.records?.length ?? payload.cards.length,
-          payload.recordsCapped ?? false,
-        );
       }
 
       drawer.querySelectorAll('[role="radio"]').forEach((btn) => {

@@ -293,7 +293,7 @@ export async function initGlobe(el: HTMLElement) {
             event.stopPropagation();
             const { era } = store.getState();
             history.pushState(null, "", "?" + serializeUrl(null, era));
-            store.setState({ countryCode: null, payload: null, status: "idle" });
+            store.setState({ countryCode: null, payload: null, status: "idle", dataSource: null });
           };
         }
         const selected = countryCode ? majorCities(cities, countryCode) : [];
@@ -326,7 +326,7 @@ export async function initGlobe(el: HTMLElement) {
         : geo.features;
       const countryCode = pickCountry([event.lngLat.lng, event.lngLat.lat], clickFeatures);
       if (!countryCode) return;
-      store.setState({ countryCode, payload: null, status: "loading" });
+      store.setState({ countryCode, payload: null, status: "loading", dataSource: null });
       void selectEra(store.getState().era);
     });
     sync();

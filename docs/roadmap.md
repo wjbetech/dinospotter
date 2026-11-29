@@ -124,7 +124,11 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Populate formation and interval options only from returned sample records and show the number of records in each option.
   - [x] Preserve filters in copied URLs and specimen-dialog open/close; keep name and category on era changes, clear era-specific formation and interval, and clear all filters on country changes.
   - [x] Handle partial and older cached payloads that omit interval data without failing the record view.
-- [ ] Make country and era changes predictable in loading, cached, stale, empty, rate-limited and failed states.
+- [x] Make country and era changes predictable in loading, cached, stale, empty, rate-limited and failed states.
+  - [x] Read session snapshots immediately, keep them visible during a network refresh, and persist successful network responses without replacing cached records with empty initialization state.
+  - [x] Distinguish loading, cached, stale, rate-limited, degraded fallback, empty and failed states; keep a retry action available when live records cannot be fetched.
+  - [x] Respect the API's `Retry-After` value before enabling another request; when a refresh is rate-limited or fails, retain the last saved records.
+  - [x] Preserve keyboard focus if a live data refresh replaces the map callout that opened the specimen dialog.
 
 **Done when:** Selection is unambiguous, map clutter stays controlled, and sparse countries have a useful path.
 
