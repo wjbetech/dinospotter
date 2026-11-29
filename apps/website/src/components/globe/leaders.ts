@@ -47,7 +47,7 @@ export function render(
       source: "leaders",
       paint: {
         "line-color": "#2F7D62",
-        "line-width": ["case", ["get", "active"], 2, 1],
+        "line-width": ["case", ["get", "active"], 2.5, 1.5],
         "line-opacity": ["case", ["get", "active"], 0.78, 0.18],
       },
     });
@@ -68,7 +68,7 @@ export function render(
       type: "circle",
       source: "findspots",
       paint: {
-        "circle-radius": ["case", ["get", "active"], 5, 2.5],
+        "circle-radius": ["case", ["get", "active"], 5.5, 3],
         "circle-stroke-width": ["case", ["get", "active"], 2, 0],
         "circle-stroke-color": "#fff",
         "circle-color": "#2F7D62",
