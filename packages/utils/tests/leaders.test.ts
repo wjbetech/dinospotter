@@ -69,6 +69,24 @@ test("leaders: defaults to the top 12 in fame/popularity order", () => {
   expect(got[0].tid).toBe("t0");
 });
 
+test("leaders: keeps an explicitly selected record in the limited map set", () => {
+  const cards = Array.from({ length: 10 }, (_, i) => ({
+    tid: `t${i}`,
+    tna: `Taxon ${i}`,
+    oei: "",
+    eag: 70,
+    lag: 66,
+    sfm: "",
+    sites: [{ lng: i, lat: i }],
+  }));
+
+  const got = leaders(cards as never, 8, "t9");
+
+  expect(got).toHaveLength(8);
+  expect(got.some((item) => item.tid === "t9")).toBe(true);
+  expect(new Set(got.map((item) => item.tid)).size).toBe(8);
+});
+
 test("leaders: mixes dinosaur kinds and prefers famous genera", () => {
   const card = (
     tid: string,

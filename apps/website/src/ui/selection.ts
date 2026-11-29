@@ -3,11 +3,14 @@ let active: string | null = null;
 const listeners = new Map<HTMLElement, (tid: string | null) => void>();
 export const selectedFind = () => active;
 export function selectFind(tid: string | null): void {
+  const changed = active !== tid;
   active = tid;
   document.querySelectorAll<HTMLElement>(".card[data-tid], .callout[data-tid]").forEach((el) => {
     el.classList.toggle("is-selected", el.dataset.tid === tid);
+    if (el.dataset.tid === tid) el.setAttribute("aria-current", "true");
+    else el.removeAttribute("aria-current");
   });
-  listeners.forEach((fn) => fn(tid));
+  if (changed) listeners.forEach((fn) => fn(tid));
 }
 export function onSelection(owner: HTMLElement, fn: (tid: string | null) => void): void {
   listeners.set(owner, fn);

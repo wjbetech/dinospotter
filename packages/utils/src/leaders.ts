@@ -42,7 +42,7 @@ export function fame(taxonName: string): number {
   return FAMOUS.has(genus) ? 1 : 0;
 }
 
-export function leaders(cards: TaxonCard[], max = 12): Leader[] {
+export function leaders(cards: TaxonCard[], max = 12, selectedTid?: string | null): Leader[] {
   const group = new Map<string, Leader>();
 
   for (const card of cards)
@@ -93,7 +93,7 @@ export function leaders(cards: TaxonCard[], max = 12): Leader[] {
       counts.set(kind, (counts.get(kind) ?? 0) + 1);
     }
   for (const candidate of candidates) {
-    if (chosen.length === max) return chosen;
+    if (chosen.length === max) break;
     if (chosen.includes(candidate)) continue;
     const kind = kindOf(candidate);
     if ((counts.get(kind) ?? 0) >= 2) continue;
@@ -103,6 +103,11 @@ export function leaders(cards: TaxonCard[], max = 12): Leader[] {
   for (const candidate of candidates) {
     if (chosen.length === max) break;
     if (!chosen.includes(candidate)) chosen.push(candidate);
+  }
+  const selected = selectedTid ? group.get(selectedTid) : undefined;
+  if (selected && !chosen.includes(selected)) {
+    if (chosen.length >= max) chosen[chosen.length - 1] = selected;
+    else chosen.push(selected);
   }
   return chosen;
 }

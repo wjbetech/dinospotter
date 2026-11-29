@@ -106,6 +106,17 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
       nodes.map((n) => [n.getAttribute("data-tid"), n.getAttribute("style")]),
     ),
   ).toEqual(positions);
+  await expect(page.locator('.callout[data-tid="txn:8"]')).toHaveCount(0);
+  const longTail = page.locator('.card[data-tid="txn:8"]');
+  await longTail.hover();
+  const selectedCallout = page.locator('.callout[data-tid="txn:8"]');
+  await expect(selectedCallout).toHaveAttribute("aria-current", "true");
+  await expect(callouts).toHaveCount(8);
+  await selectedCallout.focus();
+  await selectedCallout.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("dialog").press("Escape");
+  await expect(selectedCallout).toBeFocused();
   const first = page.locator(".callout").filter({ hasText: "Brontopodus" });
   const artwork = await first.locator(".callout-art").boundingBox();
   expect(artwork!.width).toBe(48);
@@ -123,6 +134,7 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("radio", { name: /Cenozoic/ }).click();
   await expect(callouts).toHaveCount(0);
+  await expect(page.locator(".is-selected")).toHaveCount(0);
   await page.getByRole("button", { name: "Back to globe" }).click();
   await expect(page.locator("#globe")).toHaveAttribute("data-country", "");
   await expect(page.locator("#globe")).toHaveAttribute("data-projection", "globe");

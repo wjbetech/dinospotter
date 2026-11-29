@@ -1,15 +1,16 @@
 import { selectFind, onSelection, selectedFind } from "../../ui/selection.ts";
-import type { GeoJSONSource, Map } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import {
   placeCallouts,
   artworkFor,
+  leaders,
   taxonNameLabels,
-  type Leader,
+  type TaxonCard,
   type PositionedCallout,
 } from "utils";
 
 export function render(
-  map: Map,
+  map: MapLibreMap,
   items: PositionedCallout[],
   wrap: HTMLElement,
   activeTid: string | null = null,
@@ -76,29 +77,22 @@ export function render(
 }
 
 export function renderCallouts(
-  map: Map,
+  map: MapLibreMap,
   wrap: HTMLElement,
-  items: Leader[],
+  cards: TaxonCard[],
   onPick: (tid: string, button: HTMLButtonElement) => void,
 ): () => void {
-  wrap.querySelectorAll(".callout, .callout-rail").forEach((el) => el.remove());
-  const positioned = placeCallouts(items.slice(0, 8), {
-    width: wrap.clientWidth,
-    height: wrap.clientHeight,
-  });
-  const rail = document.createElement("div");
-  rail.className = "callout-rail";
-  if (positioned[0]?.rail) wrap.append(rail);
   let activeTid: string | null = selectedFind();
+  let positioned: PositionedCallout[] = [];
+  let rail: HTMLDivElement | null = null;
+  const buttons = new Map<string, HTMLButtonElement>();
   const redraw = () => render(map, positioned, wrap, activeTid);
-  const highlight = (tid: string | null) => {
-    selectFind(tid);
-  };
-  onSelection(wrap, (tid) => {
-    activeTid = tid;
-    redraw();
-  });
-  for (const item of positioned) {
+  const layoutFor = (tid: string | null) =>
+    placeCallouts(leaders(cards, 8, tid), {
+      width: wrap.clientWidth,
+      height: wrap.clientHeight,
+    });
+  const createButton = (item: PositionedCallout) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "callout";
@@ -108,7 +102,6 @@ export function renderCallouts(
       "aria-label",
       labels.scientific ? `${labels.primary}, ${labels.scientific}` : labels.primary,
     );
-    button.dataset.side = item.callout[0] > wrap.clientWidth / 2 ? "right" : "left";
     const art = document.createElement("span");
     art.className = "callout-art";
     const kind = artworkFor(item.tna, item);
@@ -124,26 +117,73 @@ export function renderCallouts(
       scientific.textContent = labels.scientific;
       name.append(scientific);
     }
-    button.append(art);
-
-    button.append(name);
+    button.append(art, name);
     button.addEventListener("click", (event) => {
       event.stopPropagation();
       onPick(item.tid, button);
     });
     button.addEventListener("dblclick", (event) => event.stopPropagation());
-    button.addEventListener("mouseenter", () => highlight(item.tid));
-    button.addEventListener("mouseleave", () => highlight(null));
-    button.addEventListener("focus", () => highlight(item.tid));
-    button.addEventListener("blur", () => highlight(null));
-    if (item.rail) rail.append(button);
-    else {
-      button.style.left = `${item.callout[0]}px`;
-      button.style.top = `${item.callout[1]}px`;
-      wrap.append(button);
+    button.addEventListener("mouseenter", () => selectFind(item.tid));
+    button.addEventListener("mouseleave", () => {
+      if (document.activeElement !== button) selectFind(null);
+    });
+    button.addEventListener("focus", () => selectFind(item.tid));
+    button.addEventListener("blur", () => {
+      if (!button.matches(":hover") && !document.querySelector("dialog[open]")) selectFind(null);
+    });
+    return button;
+  };
+  const reconcile = (next: PositionedCallout[]) => {
+    const desired = new Set(next.map((item) => item.tid));
+    for (const [tid, button] of buttons) {
+      if (desired.has(tid)) continue;
+      button.remove();
+      buttons.delete(tid);
     }
-  }
-  rail.addEventListener("scroll", redraw);
+    const useRail = next.some((item) => item.rail);
+    if (useRail && !rail) {
+      rail = document.createElement("div");
+      rail.className = "callout-rail";
+      rail.addEventListener("scroll", redraw);
+      wrap.append(rail);
+    } else if (!useRail && rail) {
+      for (const button of rail.querySelectorAll<HTMLButtonElement>(".callout"))
+        wrap.append(button);
+      rail.remove();
+      rail = null;
+    }
+    for (const item of next) {
+      let button = buttons.get(item.tid);
+      if (!button) {
+        button = createButton(item);
+        buttons.set(item.tid, button);
+      }
+      button.classList.toggle("is-selected", item.tid === activeTid);
+      if (item.tid === activeTid) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+      button.dataset.side = item.callout[0] > wrap.clientWidth / 2 ? "right" : "left";
+      const parent = item.rail ? rail : wrap;
+      if (parent && button.parentElement !== parent) parent.append(button);
+      if (item.rail) {
+        button.style.removeProperty("left");
+        button.style.removeProperty("top");
+      } else {
+        button.style.left = `${item.callout[0]}px`;
+        button.style.top = `${item.callout[1]}px`;
+      }
+    }
+    positioned = next;
+  };
+  const updateSelection = (tid: string | null) => {
+    activeTid = tid;
+    const next = layoutFor(tid);
+    reconcile(next);
+    redraw();
+  };
+  wrap.querySelectorAll(".callout, .callout-rail").forEach((el) => el.remove());
+  positioned = layoutFor(activeTid);
+  reconcile(positioned);
+  onSelection(wrap, updateSelection);
   redraw();
   return redraw;
 }

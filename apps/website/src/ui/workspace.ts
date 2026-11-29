@@ -1,6 +1,6 @@
 import { artworkFor, taxonNameLabels, taxonSearchText, type TaxonCard } from "utils";
 import { renderCards } from "./cards.ts";
-import { savedFinds } from "./selection.ts";
+import { savedFinds, selectFind, selectedFind } from "./selection.ts";
 import { store } from "../store.ts";
 import { serializeUrl } from "../url.ts";
 import { createSearchControls } from "./search-controls.ts";
@@ -33,6 +33,8 @@ export function mountWorkspace(drawer: HTMLElement) {
         (category.value === "all" || category.value === group)
       );
     });
+    const selected = selectedFind();
+    if (selected && !filtered.some((card) => card.tid === selected)) selectFind(null);
     results.replaceChildren();
     summary.textContent = `${filtered.length} of ${cards.length} featured fossil groups · ranked by recorded sites, not a complete inventory`;
     if (filtered.length) renderCards(results, filtered);

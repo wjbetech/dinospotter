@@ -92,13 +92,15 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 **Acceptance review:** `vp check`, `vp test` (46 tests), production build, and the full Playwright suite (17 tests) pass. The Playwright country-focus journey includes an axe check and keyboard specimen-dialog flow. Manually reviewed the rotating unselected globe, Spain's populated Cenozoic view, Iceland's empty Paleozoic state, and the specimen dialog at desktop and 390px mobile widths. Updated two stale test assumptions: the requested home headline, and bird artwork belonging to the featured record rows rather than always appearing in the limited map callouts. The known Stage 2 callout placement and taxonomy work remains tracked there.
 
-**Owner sign-off:** Implementation and verification are complete; product direction approval remains before Stage 2 scope expands.
+**Owner sign-off:** Product owner approved the current direction and authorized continuation into Stage 2.
 
 **Stage exit:** All four destinations have a purpose; the visual system is consistent; the core states are readable at 360px and desktop; keyboard focus, contrast and scrolling work; the user accepts the direction before Stage 2 expands functionality.
 
 ## Stage 2 — Reliable exploration
 
-- [ ] Make selected record state consistent across map, list and detail, including filtering and reset.
+- [x] Make selected record state consistent across map, list and detail, including filtering and reset.
+  - [x] Share selection across the map callouts, featured list and specimen dialog; expose the active record with `aria-current`.
+  - [x] Keep a selected featured record in the eight-callout map set, clear it when filters remove its row, retain it when Reset restores that row, and clear it when country or era changes.
 - [x] Use Natural Earth 50m outlines in country focus while retaining the compact 110m globe; fetch only the selected country and fall back to the base outline if detail data is unavailable.
 - [ ] Place markers and leaders using projected screen positions. Prevent avoidable crossings, keep names in bounds and quiet unrelated lines. Check dense, sparse, wide and island countries.
 - [x] Expand the Mesozoic candidate pool using PBDB clade-filtered occurrences and use those verified groups for callout artwork, while keeping the featured list limited to twelve.

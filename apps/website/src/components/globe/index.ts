@@ -1,4 +1,4 @@
-import { leaders, majorCities, type City } from "utils";
+import { majorCities, type City } from "utils";
 import { renderCallouts } from "./leaders.ts";
 import { store } from "../../store.ts";
 import { pickCountry } from "../../globe/pick.ts";
@@ -308,7 +308,7 @@ export async function initGlobe(el: HTMLElement) {
         });
       }
       const cards = status === "loading" || status === "idle" ? [] : (payload?.cards ?? []);
-      redraw = renderCallouts(map, el, leaders(cards, 8), (tid, button) => {
+      redraw = renderCallouts(map, el, cards, (tid, button) => {
         const card = cards.find((c) => c.tid === tid);
         if (card) void openCardModal(card, button);
       });

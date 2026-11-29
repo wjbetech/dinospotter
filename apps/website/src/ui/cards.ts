@@ -1,11 +1,10 @@
-import { selectFind } from "./selection.ts";
+import { selectFind, selectedFind } from "./selection.ts";
 import { page, artworkFor, taxonNameLabels, type TaxonCard, type TaxonDetail } from "utils";
 import { openTaxon } from "./modal.ts";
 import { store } from "../store";
 import { serializeUrl } from "../url";
 const detailCache = new Map<string, TaxonDetail>();
 export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Promise<void> {
-  selectFind(card.tid);
   const cached = detailCache.get(card.tid);
   const dialog = openTaxon(
     card,
@@ -21,6 +20,7 @@ export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Pro
     returnTo,
   );
   if (!dialog) return;
+  selectFind(card.tid);
   history.replaceState(
     null,
     "",
@@ -80,6 +80,9 @@ export function renderCard(card: TaxonCard): HTMLElement {
   el.className =
     "card flex min-h-[4.25rem] cursor-pointer items-center gap-3 border-b border-boundary py-2 transition-colors hover:bg-inset focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
   el.dataset.tid = card.tid;
+  el.classList.toggle("is-selected", selectedFind() === card.tid);
+  if (selectedFind() === card.tid) el.setAttribute("aria-current", "true");
+  else el.removeAttribute("aria-current");
   el.addEventListener("mouseenter", () => selectFind(card.tid));
   el.addEventListener("focus", () => selectFind(card.tid));
   el.tabIndex = 0;

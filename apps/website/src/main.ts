@@ -24,6 +24,7 @@ import { selectEra } from "./ui/era-strip.ts";
 import { copyFor } from "./ui/states.ts";
 import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
+import { selectFind } from "./ui/selection.ts";
 
 const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
 renderHeader(isHome);
@@ -124,9 +125,15 @@ if (!isHome) {
     );
 
     const workspace = mountWorkspace(drawer);
+    let currentContext = `${store.getState().countryCode ?? ""}:${store.getState().era}`;
 
     store.subscribe(() => {
       const { payload, status, countryCode, era } = store.getState();
+      const nextContext = `${countryCode ?? ""}:${era}`;
+      if (nextContext !== currentContext) {
+        currentContext = nextContext;
+        selectFind(null);
+      }
 
       drawer
         .querySelectorAll(".skeleton, .card, .empty-message, .badge, .sentinel")
