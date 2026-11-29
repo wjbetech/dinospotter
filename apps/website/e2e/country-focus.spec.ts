@@ -57,7 +57,7 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
   await expect(page.locator("#globe")).toHaveAttribute("data-boundary-scale", "50m");
   await expect(page.locator(".card")).toHaveCount(12);
   await expect(page.locator('.callout-art[data-kind="fern"]')).toHaveCount(1);
-  await expect(page.locator('.callout-art[data-kind="bird"]')).toHaveCount(1);
+  await expect(page.locator('.card .taxon-art[data-kind="bird"]')).toHaveCount(2);
   await expect(page.locator('.callout-art[data-kind="trace"]')).toHaveCount(2);
   await expect(page.locator('.card .taxon-art[data-kind="bivalve"]')).toHaveCount(1);
   await expect(page.locator(".callout-footprint")).toHaveCount(0);
@@ -107,8 +107,8 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
     ),
   ).toEqual(positions);
   const first = page.locator(".callout").filter({ hasText: "Brontopodus" });
-  const badge = await first.boundingBox();
-  expect(badge!.width).toBe(48);
+  const artwork = await first.locator(".callout-art").boundingBox();
+  expect(artwork!.width).toBe(48);
   await first.focus();
   await expect(first.locator(".callout-name")).toHaveCSS("opacity", "1");
   await expect(first).toHaveAccessibleName("Brontopodus");

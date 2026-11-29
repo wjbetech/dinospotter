@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home introduces the atlas and opens exploration", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Every place has a deeper past." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your local dinosaurs." })).toBeVisible();
   await expect(page.locator("#home-globe .maplibregl-canvas")).toBeVisible();
   await expect(page.locator("#app")).toBeHidden();
   await page.getByRole("link", { name: "Get started" }).click();

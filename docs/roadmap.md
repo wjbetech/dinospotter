@@ -86,9 +86,13 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 ### 1.5 Implement and accept Stage 1
 
-- [ ] Implement navigation, tokens, components and copy in small PR slices, reviewing the real app after each slice. Keep state and data contracts intact unless the design explicitly requires a change.
-- [ ] Run the repo checks, meaningful browser journeys and accessibility checks. Review screen captures for an unselected globe, a dense country, a sparse country, a selected specimen and mobile.
-- [ ] Complete a human visual walkthrough against the agreed design direction, fix the findings and record the remaining issues under the appropriate later stage.
+- [x] Implement navigation, tokens, components and copy in small PR slices, reviewing the real app after each slice. Keep state and data contracts intact unless the design explicitly requires a change.
+- [x] Run the repo checks, meaningful browser journeys and accessibility checks. Review screen captures for an unselected globe, a dense country, a sparse country, a selected specimen and mobile.
+- [x] Complete a human visual walkthrough against the agreed design direction, fix the findings and record the remaining issues under the appropriate later stage.
+
+**Acceptance review:** `vp check`, `vp test` (46 tests), production build, and the full Playwright suite (17 tests) pass. The Playwright country-focus journey includes an axe check and keyboard specimen-dialog flow. Manually reviewed the rotating unselected globe, Spain's populated Cenozoic view, Iceland's empty Paleozoic state, and the specimen dialog at desktop and 390px mobile widths. Updated two stale test assumptions: the requested home headline, and bird artwork belonging to the featured record rows rather than always appearing in the limited map callouts. The known Stage 2 callout placement and taxonomy work remains tracked there.
+
+**Owner sign-off:** Implementation and verification are complete; product direction approval remains before Stage 2 scope expands.
 
 **Stage exit:** All four destinations have a purpose; the visual system is consistent; the core states are readable at 360px and desktop; keyboard focus, contrast and scrolling work; the user accepts the direction before Stage 2 expands functionality.
 
