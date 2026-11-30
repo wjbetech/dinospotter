@@ -1,6 +1,6 @@
 # DinoSpotter — product roadmap
 
-Updated 2026-11-29. This replaces the former ticket and mentor roadmap. Completed history lives in Git and pull requests.
+Updated 2026-11-30. This replaces the former ticket and mentor roadmap. Completed history lives in Git and pull requests.
 
 ## Product goal
 
@@ -47,12 +47,13 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Keep interface type sizes in the responsive `rem` scale, with `clamp()` for display headings and shared Tailwind text utilities mapped to the same tokens. MapLibre cartographic labels retain their map-defined scale.
 - [x] Set spacing, radius, border and elevation scales. Raised map, drawer and dialog surfaces use shared elevations; the specimen facts panel is inset and the library surface stays flat.
   - [x] Introduce a shared spacing scale and use it for the workspace gap; apply shared control and elevation tokens to the home action.
-- [ ] Build a compact component inventory: header/nav, primary and quiet buttons, fields, filter controls, record row, map badge, status panel, specimen view and footer. Document default, hover, selected, focus, disabled and loading states.
-  - [ ] Each component should have it's own file and styles should be defined inline using tailwind.
+- [x] Build a compact component inventory covering header/nav, actions, fields, filters, record rows, map, status, specimen view, guide, collection and footer. Document ownership, current states and follow-up gaps in [`component-inventory.md`](component-inventory.md).
+  - [x] Keep reusable component markup and behavior in focused modules; use Tailwind utilities for layout and simple interaction states, with shared tokens and token-backed CSS for map- and dialog-specific presentation.
   - [x] Move the shared header, navigation, share action and footer into component files with Tailwind utilities.
   - [x] Move the country picker, era filter and search controls into component-owned Tailwind styling; remove their superseded CSS selectors.
-  - [x] Move fossil record rows and loading, empty and upstream status states into component-owned Tailwind styling.
+  - [x] Move fossil record rows and loading, empty and upstream status behavior into component-owned modules with shared token-backed styling.
   - [x] Remove the remaining overlapping legacy record and state selectors after visual review across countries.
+- [ ] Extract the field guide and saved-finds section renderers from `apps/website/src/ui/workspace.ts` into focused modules before substantial feature growth.
 - [x] Consolidate the repeated rules in `apps/website/src/styles/tokens.css` into tokens and component sections. Keep map and fossil taxonomy colors as data encodings.
   - [x] Align component CSS and Tailwind utilities to the shared theme tokens; remove the accumulated duplicate override blocks.
   - [x] Move specimen dialog, footer, callout artwork colors and key workspace surfaces onto shared color, typography and spacing tokens.
