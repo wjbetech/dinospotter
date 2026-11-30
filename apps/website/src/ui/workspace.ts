@@ -1,9 +1,11 @@
-import { taxonCategory, taxonNameLabels, taxonSearchText, type TaxonCard } from "utils";
+import { taxonCategory, taxonSearchText, type TaxonCard } from "utils";
 import { renderCards } from "./cards.ts";
-import { savedFinds, selectFind, selectedFind } from "./selection.ts";
+import { selectFind, selectedFind } from "./selection.ts";
 import { store } from "../store.ts";
 import { parseUrl, serializeUrl, type ExploreFilters, type FossilCategory } from "../url.ts";
 import { createSearchControls } from "./search-controls.ts";
+import { renderFieldGuide } from "./field-guide.ts";
+import { renderSavedFinds } from "./saved-finds.ts";
 import { renderStatePanel } from "./state-panel.ts";
 
 export function mountWorkspace(drawer: HTMLElement) {
@@ -152,48 +154,8 @@ export function mountWorkspace(drawer: HTMLElement) {
   const library = document.createElement("section");
   library.id = "field-guide";
   library.className = "atlas-library";
-  library.innerHTML = `<div><p class="eyebrow">The field guide</p><h2>Read the landscape through time</h2><p>DinoSpotter explores dinosaurs and other ancient life. Marine shells, plants and fossil tracks tell different parts of the story.</p><dl><dt>Paleozoic · 539–252 million years ago</dt><dd>Early animal diversity, ancient seas and the spread of life onto land.</dd><dt>Mesozoic · 252–66 million years ago</dt><dd>Dinosaurs on land, alongside diverse marine life and changing plant communities.</dd><dt>Cenozoic · 66 million years ago–present</dt><dd>The diversification of mammals and birds, and the development of modern ecosystems.</dd></dl><p class="source-note">Map sites use present-day coordinates. Featured fossil groups are a limited selection, not a complete country inventory. Fossil categories use PBDB classification where available and name-based estimates otherwise; unclassified records remain visible. Records and evidence come from the Paleobiology Database.</p></div><div id="saved-finds"><p class="eyebrow">Your collection</p><h2>Saved finds</h2><p>Finds you save from a specimen view appear here.</p><div class="saved-list"></div><div class="saved-context"></div></div>`;
+  library.append(renderFieldGuide(), renderSavedFinds());
   document.querySelector("#app")!.append(library);
-  const updateSaved = () => {
-    const list = library.querySelector(".saved-list")!;
-    const finds = savedFinds();
-    list.replaceChildren();
-    for (const find of finds) {
-      const link = document.createElement("a");
-      link.href = `?${serializeUrl(find.country, find.era as ReturnType<typeof store.getState>["era"], find.card.tid)}`;
-      const labels = taxonNameLabels(find.card);
-      link.textContent = `${labels.primary}${labels.scientific ? ` (${labels.scientific})` : ""} · ${find.country} · ${find.era}`;
-      list.append(link);
-    }
-    const context = library.querySelector(".saved-context")!;
-    context.replaceChildren();
-    if (finds.length)
-      context.textContent = `${finds.length} saved ${finds.length === 1 ? "find" : "finds"}`;
-    else
-      context.append(
-        renderStatePanel({
-          kind: "saved-empty",
-          icon: "Bookmark",
-          title: "No finds saved yet",
-          description: "Save a fossil from its specimen view and it will be kept in this browser.",
-          actions: [
-            {
-              label: "Choose a country",
-              onClick: () => {
-                const picker = document.querySelector<HTMLSelectElement>(
-                  'select[aria-label="Country"]',
-                );
-                picker?.scrollIntoView({ behavior: "smooth", block: "center" });
-                picker?.focus({ preventScroll: true });
-              },
-            },
-          ],
-        }),
-      );
-  };
-  updateSaved();
-  window.addEventListener("saved-finds-change", updateSaved);
-  window.addEventListener("storage", updateSaved);
   return {
     render,
     getFilters,

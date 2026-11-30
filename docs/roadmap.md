@@ -53,7 +53,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Move the country picker, era filter and search controls into component-owned Tailwind styling; remove their superseded CSS selectors.
   - [x] Move fossil record rows and loading, empty and upstream status behavior into component-owned modules with shared token-backed styling.
   - [x] Remove the remaining overlapping legacy record and state selectors after visual review across countries.
-- [ ] Extract the field guide and saved-finds section renderers from `apps/website/src/ui/workspace.ts` into focused modules before substantial feature growth.
+- [x] Extract the field guide and saved-finds section renderers from `apps/website/src/ui/workspace.ts` into focused modules.
 - [x] Consolidate the repeated rules in `apps/website/src/styles/tokens.css` into tokens and component sections. Keep map and fossil taxonomy colors as data encodings.
   - [x] Align component CSS and Tailwind utilities to the shared theme tokens; remove the accumulated duplicate override blocks.
   - [x] Move specimen dialog, footer, callout artwork colors and key workspace surfaces onto shared color, typography and spacing tokens.
