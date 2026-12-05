@@ -1,6 +1,6 @@
 # DinoSpotter — product roadmap
 
-Updated 2026-11-30. This replaces the former ticket and mentor roadmap. Completed history lives in Git and pull requests.
+Updated 2026-12-05. This replaces the former ticket and mentor roadmap. Completed history lives in Git and pull requests.
 
 ## Product goal
 
@@ -62,17 +62,19 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 ### 1.3 Design the core screens as a family
 
-- [ ] Design the unselected globe view with a clear invitation and a useful explanation of what DinoSpotter contains (this may be best placed on the new home page).
+- [x] Design the unselected globe view with a clear invitation and a useful explanation of what DinoSpotter contains (this may be best placed on the new home page).
   - [x] Load the exploration globe on entry without an extra button press.
 - [x] Design the selected-country workspace: country/time heading, map, up to eight quiet markers, featured record list, filters and a clearly selected fossil. Set a deliberate relationship between map and records. Current selection is synchronized across map callouts, featured rows and the specimen dialog; map leaders have been tuned for clearer connections.
 - [x] Design a specimen view that can later accept richer evidence without a wholesale layout change. The field-plate layout groups the familiar and scientific names, PBDB taxonomic identification, recorded age range, country, formation, recorded-site count, save/share actions and source link.
 - [x] Design useful loading, no-results, no-records, upstream-error and saved-empty states with a recovery action where one exists. Loading uses six contextual skeleton rows; no-results can clear filters; no-records offers country and era changes; upstream errors offer retry; saved-empty links back into country exploration.
-- [ ] Review each design at wide desktop, 768px tablet and 360–390px mobile. Check map area, panel order, scrolling, sticky elements and dialog behavior.
+- [x] Review each design at wide desktop, 768px tablet and 360–390px mobile. Check map area, panel order, scrolling, sticky elements and dialog behavior.
   - [x] Review Germany Mesozoic and Iceland Paleozoic at 390px, including a populated list and an empty result.
   - [x] Adjust the mobile marker rail so it does not cover the map scale, then review tablet and selected specimen states.
   - [x] Review the specimen dialog's loading, error and retry states under simulated upstream failures at 390px and 768px.
     - [x] Make the specimen dialog fit its content with bounded scrolling and separate close and save controls.
     - [x] Review the resized specimen dialog at 768px and 390px, retaining the existing group SVG artwork.
+  - [x] Recheck the live Denmark Mesozoic workspace at 768px and 390px, Madagascar at 360px, the home screen at 390px, and the selected specimen dialog at 768px and 390px. The callout rail stays clear of the map scale, the panel stacks below the map, the dialog remains in bounds, and page-level horizontal overflow is absent at 360px.
+  - [x] Confirm the empty-data recovery route remains covered by the existing browser test; the live Madagascar Paleozoic endpoint returned records during this walkthrough, so no live empty state was observed.
 
 **Review artifact:** Annotated screen captures or prototypes for these states. **Acceptance:** A user can identify the main action and current selection at a glance on each viewport; map and records do not obscure one another.
 
@@ -91,7 +93,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Run the repo checks, meaningful browser journeys and accessibility checks. Review screen captures for an unselected globe, a dense country, a sparse country, a selected specimen and mobile.
 - [x] Complete a human visual walkthrough against the agreed design direction, fix the findings and record the remaining issues under the appropriate later stage.
 
-**Acceptance review:** `vp check`, `vp test` (46 tests), production build, and the full Playwright suite (17 tests) pass. The Playwright country-focus journey includes an axe check and keyboard specimen-dialog flow. Manually reviewed the rotating unselected globe, Spain's populated Cenozoic view, Iceland's empty Paleozoic state, and the specimen dialog at desktop and 390px mobile widths. Updated two stale test assumptions: the requested home headline, and bird artwork belonging to the featured record rows rather than always appearing in the limited map callouts. The known Stage 2 callout placement and taxonomy work remains tracked there.
+**Acceptance review:** `vp check`, `vp test` (56 tests), production build, and the full Playwright suite (24 journeys) pass. The country-focus journey includes an axe check and keyboard specimen-dialog flow. The current responsive walkthrough reviewed the home at 390px, selected-country views at desktop, 768px, 390px and 360px, and the specimen dialog at 390px and 768px. The 360px document has no horizontal overflow; the mobile callout rail clears the map scale; the dialog stays within the viewport. Existing browser coverage verifies empty data, loading and upstream-error recovery; live Madagascar Paleozoic data was populated during this review. The known Stage 2 taxonomy and classification gaps remain tracked there.
 
 **Owner sign-off:** Product owner approved the current direction and authorized continuation into Stage 2.
 
