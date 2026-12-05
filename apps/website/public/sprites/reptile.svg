@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <path fill="currentColor" d="M8 45q14-8 31-7l13-10 19 2 8 8 13 2-1 6-16 1-9-5-12 3-7 18h-7l3-17-12 2-11 15h-7l7-17q-12 1-20 7l-4-4 12-7-12 1z"/>
+  <path fill="none" stroke="var(--paper, #f8f6ee)" stroke-width="2" d="M54 34q12-3 20 5M79 41l5 2"/>
+  <circle cx="72" cy="36" r="1.7" fill="var(--paper, #f8f6ee)"/>
+</svg>

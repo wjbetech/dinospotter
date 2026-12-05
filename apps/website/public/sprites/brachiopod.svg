@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <mask id="valve-ribs">
+    <path fill="white" d="M50 8C27 8 12 24 12 43c0 16 15 29 38 29s38-13 38-29C88 24 73 8 50 8Z"/>
+    <path fill="none" stroke="black" stroke-width="2.5" d="M50 11v59M50 24 23 17M50 31 15 29M50 39 13 42M50 48 18 57M50 56 29 68M50 24l27-7M50 31l35-2M50 39l37 3M50 48l32 9M50 56l21 12"/>
+  </mask>
+  <path fill="currentColor" d="M50 8C27 8 12 24 12 43c0 16 15 29 38 29s38-13 38-29C88 24 73 8 50 8Z" mask="url(#valve-ribs)"/>
+  <path fill="currentColor" d="M43 8h14v7H43z"/>
+</svg>

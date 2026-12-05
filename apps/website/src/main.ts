@@ -1,5 +1,7 @@
 // styles
+import "./styles/theme.css";
 import "./styles/tokens.css";
+import "./styles/tailwind.css";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-700.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
@@ -10,6 +12,7 @@ import { mountWorkspace } from "./ui/workspace.ts";
 import { store } from "./store.ts";
 import { parseUrl } from "./url.ts";
 import { COUNTRIES } from "utils";
+import { ArrowLeft, ArrowUp, ArrowUpRight, createIcons } from "lucide";
 
 // components
 import { openCardModal } from "./ui/cards.ts";
@@ -19,8 +22,17 @@ import { renderEraStrip } from "./ui/era-strip.ts";
 import { renderBadge } from "./ui/badge.ts";
 import { selectEra } from "./ui/era-strip.ts";
 import { copyFor } from "./ui/states.ts";
+import { renderHeader } from "./ui/shell/header.ts";
+import { renderFooter } from "./ui/shell/footer.ts";
+import { selectFind } from "./ui/selection.ts";
+import { renderStatePanel } from "./ui/state-panel.ts";
 
-const navLinks = document.querySelectorAll<HTMLAnchorElement>(".site-header nav a");
+const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
+renderHeader(isHome);
+renderFooter(isHome);
+createIcons({ icons: { ArrowLeft, ArrowUp, ArrowUpRight } });
+
+const navLinks = document.querySelectorAll<HTMLAnchorElement>("header nav a");
 function syncNavigation(): void {
   const current =
     location.hash === "#field-guide" || location.hash === "#saved-finds" ? location.hash : "";
@@ -32,7 +44,6 @@ function syncNavigation(): void {
 }
 window.addEventListener("hashchange", syncNavigation);
 syncNavigation();
-const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
 if (isHome) {
   document.body.classList.add("is-home");
   const home = document.querySelector<HTMLElement>("#home")!;
@@ -40,7 +51,6 @@ if (isHome) {
   const globe = home.querySelector<HTMLElement>("#home-globe")!;
   void import("./components/globe/index.ts").then(async ({ initGlobe }) => {
     const map = await initGlobe(globe);
-    map.setPadding({ left: Math.min(window.innerWidth * 0.42, 580), right: 0, top: 0, bottom: 0 });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let active = true;
     map.on("remove", () => {
@@ -62,7 +72,7 @@ if (isHome) {
     requestAnimationFrame(rotate);
   });
 }
-const shareButton = document.querySelector<HTMLButtonElement>("#share-view");
+const shareButton = document.querySelector<HTMLButtonElement>("#share-view-button");
 shareButton?.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(location.href);
@@ -81,7 +91,6 @@ if (!isHome) {
   }
 
   const globeEl = document.querySelector("#globe");
-  const loadBtn = document.querySelector("#load-globe");
   const drawer = document.querySelector("#drawer");
   let globeLoaded = false;
 
@@ -89,27 +98,22 @@ if (!isHome) {
     if (globeEl instanceof HTMLElement && !globeLoaded) {
       globeLoaded = true;
       void import("./components/globe/index.ts").then((m) => m.initGlobe(globeEl));
-      loadBtn?.remove();
     }
   }
 
-  if (parseUrl(location.search).countryCode) {
-    loadGlobe();
-  } else {
-    loadBtn?.addEventListener("click", loadGlobe, {
-      once: true,
-    });
-  }
+  loadGlobe();
 
   if (drawer instanceof HTMLElement) {
     drawer.append(
       renderCountryListBox([...COUNTRIES], (c) => {
         const era = store.getState().era;
+        workspace.clearFilters();
         loadGlobe();
         store.setState({
           countryCode: c.countryCode,
           payload: null,
           status: "loading",
+          dataSource: null,
         });
         void selectEra(era);
       }),
@@ -124,9 +128,19 @@ if (!isHome) {
     );
 
     const workspace = mountWorkspace(drawer);
+    window.addEventListener("popstate", () => {
+      workspace.setFilters(parseUrl(location.search).filters);
+    });
+    let currentContext = `${store.getState().countryCode ?? ""}:${store.getState().era}`;
 
     store.subscribe(() => {
-      const { payload, status, countryCode, era } = store.getState();
+      const { payload, status, countryCode, era, dataSource, retryAfterSeconds } = store.getState();
+      const nextContext = `${countryCode ?? ""}:${era}`;
+      if (nextContext !== currentContext) {
+        currentContext = nextContext;
+        selectFind(null);
+        workspace.setFilters(parseUrl(location.search).filters);
+      }
 
       drawer
         .querySelectorAll(".skeleton, .card, .empty-message, .badge, .sentinel")
@@ -134,23 +148,58 @@ if (!isHome) {
 
       workspace.reset();
 
-      if (status === "loading") {
-        const s = renderSkeleton(15);
+      if (status === "loading" && !payload) {
+        const countryName =
+          COUNTRIES.find((country) => country.countryCode === countryCode)?.name ??
+          countryCode ??
+          "";
+        const s = renderSkeleton(6, `${countryName} · ${era}`);
         s.classList.add("skeleton");
         drawer.append(s);
       } else if (status === "empty") {
-        const emptyMessage = document.createElement("p");
-        emptyMessage.classList.add("empty-message");
-        emptyMessage.textContent = copyFor("empty", countryCode, era);
-        drawer.append(emptyMessage);
-      } else if (status === "degraded" || status === "error") {
-        const badge = renderBadge(status, () => void selectEra(store.getState().era));
-        if (badge) {
-          drawer.append(badge);
-        }
-        if (payload) workspace.render(payload.cards);
-      } else if (payload) {
-        workspace.render(payload.cards);
+        const countryName = COUNTRIES.find((country) => country.countryCode === countryCode)?.name;
+        drawer.append(
+          renderStatePanel({
+            kind: "empty",
+            icon: "MapPin",
+            title: "No fossil records in this era",
+            description: copyFor("empty", countryName ?? countryCode, era),
+            actions: [
+              {
+                label: "Choose another country",
+                onClick: () =>
+                  drawer.querySelector<HTMLSelectElement>('select[aria-label="Country"]')?.focus(),
+              },
+              {
+                label: "Change era",
+                quiet: true,
+                onClick: () => {
+                  const eraOptions = drawer.querySelector<HTMLElement>('[role="radiogroup"]');
+                  eraOptions?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  eraOptions
+                    ?.querySelector<HTMLButtonElement>("button")
+                    ?.focus({ preventScroll: true });
+                },
+              },
+            ],
+          }),
+        );
+      } else {
+        const badge = renderBadge(
+          status,
+          () => void selectEra(store.getState().era),
+          dataSource === "seed",
+          dataSource === "session",
+          retryAfterSeconds,
+        );
+        if (badge) drawer.append(badge);
+        if (payload)
+          workspace.render(
+            payload.cards,
+            payload.records ?? payload.cards,
+            payload.recordsTotal ?? payload.records?.length ?? payload.cards.length,
+            payload.recordsCapped ?? false,
+          );
       }
 
       drawer.querySelectorAll('[role="radio"]').forEach((btn) => {
@@ -178,7 +227,9 @@ if (!isHome) {
       const txn = parseUrl(location.search).txn;
 
       if (txn && payload) {
-        const hit = payload.cards.find((c) => c.tid === txn || c.tid === `txn:${txn}`);
+        const hit = [...(payload.records ?? []), ...payload.cards].find(
+          (c) => c.tid === txn || c.tid === `txn:${txn}`,
+        );
         if (hit) void openCardModal(hit, document.body);
       }
     });

@@ -7,6 +7,7 @@ export interface PositionedCallout extends Leader {
 export function placeCallouts(
   leaders: Leader[],
   viewport = { width: 960, height: 720 },
+  projectedAnchors?: ReadonlyMap<string, [number, number]>,
 ): PositionedCallout[] {
   const rail = viewport.width < 500 || viewport.height < 560;
   const selected = leaders.slice(0, 12);
@@ -15,19 +16,19 @@ export function placeCallouts(
   );
   const split = Math.ceil(westFirst.length / 2);
   const positions = new Map<string, PositionedCallout>();
-  // Approximate the focused-country projection with a monotone geographic plane.
-  // Sorting each side by latitude prevents same-side inversions; swapping sides
-  // then removes avoidable crossings between the two fans.
+  // Use actual screen positions when available; retain the geographic fallback
+  // for non-map callers and deterministic utility tests.
   const longitudes = selected.map((item) => item.anchor[0]);
   const latitudes = selected.map((item) => item.anchor[1]);
   const minLng = Math.min(...longitudes),
     maxLng = Math.max(...longitudes);
   const minLat = Math.min(...latitudes),
     maxLat = Math.max(...latitudes);
-  const point = (item: PositionedCallout): [number, number] => [
-    viewport.width * (0.25 + (0.5 * (item.anchor[0] - minLng)) / (maxLng - minLng || 1)),
-    viewport.height * (0.25 + (0.5 * (maxLat - item.anchor[1])) / (maxLat - minLat || 1)),
-  ];
+  const point = (item: PositionedCallout): [number, number] =>
+    projectedAnchors?.get(item.tid) ?? [
+      viewport.width * (0.25 + (0.5 * (item.anchor[0] - minLng)) / (maxLng - minLng || 1)),
+      viewport.height * (0.25 + (0.5 * (maxLat - item.anchor[1])) / (maxLat - minLat || 1)),
+    ];
   const crosses = (a: PositionedCallout, b: PositionedCallout): boolean => {
     const [ax, ay] = point(a),
       bx = a.callout[0],

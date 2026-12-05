@@ -35,6 +35,28 @@ test("placement is stable across runs and input order", () => {
   expect(positions(input)).toEqual(positions(input));
 });
 
+test("projected screen positions influence the crossing-reduction layout", () => {
+  const items = input.slice(0, 6).map((item, i) => ({
+    ...item,
+    tid: `projected:${i}`,
+    anchor: [i, 0] as [number, number],
+  }));
+  const projected = new Map<string, [number, number]>([
+    ["projected:0", [620, 100]],
+    ["projected:1", [180, 180]],
+    ["projected:2", [560, 300]],
+    ["projected:3", [240, 400]],
+    ["projected:4", [660, 500]],
+    ["projected:5", [120, 540]],
+  ]);
+  const withProjection = placeCallouts(items, { width: 800, height: 600 }, projected);
+  const withoutProjection = placeCallouts(items, { width: 800, height: 600 });
+  expect(withProjection.map(({ tid, callout }) => [tid, callout])).not.toEqual(
+    withoutProjection.map(({ tid, callout }) => [tid, callout]),
+  );
+  expect(placeCallouts(items, { width: 800, height: 600 }, projected)).toEqual(withProjection);
+});
+
 test("narrow viewports use separated scrollable bottom-rail positions", () => {
   const placed = placeCallouts(input, { width: 390, height: 460 });
   expect(placed.every((p) => p.rail)).toBe(true);
