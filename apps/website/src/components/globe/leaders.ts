@@ -82,6 +82,10 @@ export function renderCallouts(
   cards: TaxonCard[],
   onPick: (tid: string, button: HTMLButtonElement) => void,
 ): () => void {
+  if (!cards.length && !map.getSource("leaders") && !map.getSource("findspots")) {
+    wrap.querySelectorAll(".callout, .callout-rail").forEach((el) => el.remove());
+    return () => {};
+  }
   let activeTid: string | null = selectedFind();
   let positioned: PositionedCallout[] = [];
   let rail: HTMLDivElement | null = null;
