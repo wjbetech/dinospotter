@@ -15,7 +15,11 @@ export function mountWorkspace(drawer: HTMLElement) {
   const listHeading = document.createElement("h2");
   listHeading.className = "mb-2 mt-5 text-base font-semibold text-ink";
   listHeading.textContent = "Fossil records in this sample";
-  drawer.append(controls, listHeading, results);
+  const rankingNote = document.createElement("p");
+  rankingNote.className = "source-note mb-3";
+  rankingNote.textContent =
+    "Map picks use PBDB occurrence records. Mesozoic dinosaur highlights balance major groups and favor named species or genera. Counts are not unique places or scientific importance.";
+  drawer.append(controls, listHeading, rankingNote, results);
   let featured: TaxonCard[] = [];
   let records: TaxonCard[] = [];
   let recordsTotal = 0;

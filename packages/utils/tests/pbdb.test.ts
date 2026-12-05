@@ -1,5 +1,12 @@
 import { expect, test } from "vite-plus/test";
-import { buildOccsUrls, normalizeCc, parseOccs, groupByTid, filterBySfm } from "../src/pbdb.ts";
+import {
+  buildOccsUrls,
+  normalizeCc,
+  parseOccs,
+  groupByTid,
+  filterBySfm,
+  taxonOccurrenceCount,
+} from "../src/pbdb.ts";
 
 test("normalizeCc turns GB to UK, gb to UK, uk to UK", () => {
   expect(normalizeCc("GB")).toBe("UK");
@@ -107,6 +114,13 @@ test("groupByTid merges duplicates tid", () => {
 
   expect(cards).toHaveLength(2);
   expect(cards[0].sites).toHaveLength(2);
+});
+
+test("occurrence count supports the current payload and older saved snapshots", () => {
+  const sites = [{ oid: "1" }, { oid: "2" }] as any;
+  expect(taxonOccurrenceCount({ occurrenceCount: 4, sites })).toBe(4);
+  expect(taxonOccurrenceCount({ siteCount: 3, sites })).toBe(3);
+  expect(taxonOccurrenceCount({ sites })).toBe(2);
 });
 
 test("filterBySfm keeps Hell Creek, drops miss", () => {

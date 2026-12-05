@@ -154,7 +154,7 @@ export async function GET(req: Request): Promise<Response> {
     const candidates = groupByTid(rows);
     const records = candidates.slice(0, 500).map((card) => ({
       ...card,
-      siteCount: card.sites.length,
+      occurrenceCount: card.sites.length,
       // The broader list needs only a representative findspot; full site sets
       // stay with the twelve map-featured cards to keep the response bounded.
       sites: card.sites.slice(0, 1),

@@ -1,5 +1,5 @@
 import { savedFinds, toggleSaved } from "./selection.ts";
-import { artworkFor, taxonNameLabels, COUNTRIES } from "utils";
+import { artworkFor, taxonNameLabels, taxonOccurrenceCount, COUNTRIES } from "utils";
 import type { TaxonCard, TaxonDetail } from "utils";
 import { parseUrl, serializeUrl } from "../url.ts";
 import { store } from "../store.ts";
@@ -111,7 +111,7 @@ export function openTaxon(
   for (const [label, value] of [
     ["Location", country],
     ["Formation", card.sfm || "Not recorded"],
-    ["Recorded sites", String(card.siteCount ?? card.sites.length)],
+    ["Occurrence records", String(taxonOccurrenceCount(card))],
   ]) {
     const fact = document.createElement("div");
     const term = document.createElement("dt");

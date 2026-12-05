@@ -11,7 +11,7 @@ test("featured map taxa stay separate from the lazy broader record list", async 
       sfm: "Test formation",
       oei: index < 40 ? "Cretaceous" : "Jurassic",
       taxonClass: index % 2 === 0 ? "Mammalia" : "Dinosauria",
-      siteCount: index === 64 ? 7 : 1,
+      occurrenceCount: index === 64 ? 7 : 1,
       sites: [
         {
           oid: `occ:${index + 1}`,
@@ -51,12 +51,13 @@ test("featured map taxa stay separate from the lazy broader record list", async 
     "65 fossil groups in this PBDB sample",
   );
   await expect(page.locator(".results-summary")).toContainText("12 featured on map");
+  await expect(page.getByText(/Map picks use PBDB occurrence records/)).toBeVisible();
 
   await page.locator(".sentinel").scrollIntoViewIfNeeded();
   const broaderRecord = page.locator('.card[data-tid="txn:65"]');
   await expect(broaderRecord).toBeVisible();
   await broaderRecord.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".specimen-facts")).toContainText("Recorded sites");
+  await expect(page.locator(".specimen-facts")).toContainText("Occurrence records");
   await expect(page.locator(".specimen-facts")).toContainText("7");
 });

@@ -63,7 +63,7 @@ test("returns only the 12 most-found taxa in deterministic order", async () => {
   const res = await handler(new Request("http://test/api/occs?cc=KR&era=Mesozoic"));
   const payload = (await res.json()) as {
     cards: { tid: string }[];
-    records: { tid: string; sites: unknown[]; siteCount?: number }[];
+    records: { tid: string; sites: unknown[]; occurrenceCount?: number }[];
     recordsTotal: number;
     recordsCapped: boolean;
   };
@@ -75,7 +75,10 @@ test("returns only the 12 most-found taxa in deterministic order", async () => {
   expect(payload.records).toHaveLength(15);
   expect(payload.recordsTotal).toBe(15);
   expect(payload.recordsCapped).toBe(false);
-  expect(payload.records[0]).toMatchObject({ siteCount: 1, sites: [{ lng: 121.4, lat: 35 }] });
+  expect(payload.records[0]).toMatchObject({
+    occurrenceCount: 1,
+    sites: [{ lng: 121.4, lat: 35 }],
+  });
 });
 
 test("broader records are compact and capped at 500 while featured cards retain full sites", async () => {
@@ -105,7 +108,7 @@ test("broader records are compact and capped at 500 while featured cards retain 
   const response = await handler(new Request("http://test/api/occs?cc=US&era=Cenozoic"));
   const payload = (await response.json()) as {
     cards: { sites: unknown[] }[];
-    records: { sites: unknown[]; siteCount?: number }[];
+    records: { sites: unknown[]; occurrenceCount?: number }[];
     recordsTotal: number;
     recordsCapped: boolean;
   };
@@ -116,7 +119,7 @@ test("broader records are compact and capped at 500 while featured cards retain 
   expect(payload.recordsTotal).toBe(1506);
   expect(payload.recordsCapped).toBe(true);
   expect(payload.records[0]?.sites).toHaveLength(1);
-  expect(payload.records[0]?.siteCount).toBe(3);
+  expect(payload.records[0]?.occurrenceCount).toBe(3);
   expect(payload.cards[0]?.sites).toHaveLength(3);
   expect(byteLength).toBeLessThan(250 * 1024);
 });

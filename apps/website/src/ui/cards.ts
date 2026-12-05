@@ -1,5 +1,12 @@
 import { selectFind, selectedFind } from "./selection.ts";
-import { page, artworkFor, taxonNameLabels, type TaxonCard, type TaxonDetail } from "utils";
+import {
+  page,
+  artworkFor,
+  taxonNameLabels,
+  taxonOccurrenceCount,
+  type TaxonCard,
+  type TaxonDetail,
+} from "utils";
 import { openTaxon } from "./modal.ts";
 import { store } from "../store";
 import { parseUrl, serializeUrl } from "../url";
@@ -138,11 +145,11 @@ export function renderCard(card: TaxonCard): HTMLElement {
   age.className = "record-age mt-1 block text-xs text-muted";
   age.textContent = `${card.eag}–${card.lag} million years ago`;
   caption.append(age);
-  const siteCount = card.siteCount ?? card.sites.length;
-  if (siteCount) {
+  const occurrenceCount = taxonOccurrenceCount(card);
+  if (occurrenceCount) {
     const sites = document.createElement("small");
     sites.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
-    sites.textContent = `${siteCount} recorded ${siteCount === 1 ? "site" : "sites"}`;
+    sites.textContent = `${occurrenceCount} occurrence ${occurrenceCount === 1 ? "record" : "records"}`;
     caption.append(sites);
   }
   el.append(figure, caption);

@@ -18,7 +18,7 @@ A production release must feel complete on desktop and mobile, remain useful whe
 ## Problems to solve
 
 1. **Understanding:** The map, list and dialog give too little explanation of a discovery. Age, location, formation, evidence, uncertainty and source need a clear hierarchy.
-2. **Trust:** The featured twelve are ranked by recorded findsites, which could be mistaken for completeness or importance. Fossil categories and artwork are inferred from names; unknowns may be misrepresented.
+2. **Trust:** Twelve map highlights use PBDB occurrence records and selected dinosaur coverage rules; this could be mistaken for scientific importance or unique fossil localities. Fossil categories and artwork still have name-based fallbacks when PBDB ranks are absent.
 3. **Exploration:** Three broad eras and twelve featured records do not provide a path into the wider evidence. Search only covers those featured records.
 4. **Interface quality:** CSS has accumulated conflicting overrides. The map, list, dialog, guide and collection need a shared component system. The guide and collection are still sections on one long page.
 5. **Map clarity:** Leader lines can cross; label density and framing vary by geography. Selected records need an obvious relation to their findspots at every viewport.
@@ -65,7 +65,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Design the unselected globe view with a clear invitation and a useful explanation of what DinoSpotter contains (this may be best placed on the new home page).
   - [x] Load the exploration globe on entry without an extra button press.
 - [x] Design the selected-country workspace: country/time heading, map, up to eight quiet markers, featured record list, filters and a clearly selected fossil. Set a deliberate relationship between map and records. Current selection is synchronized across map callouts, featured rows and the specimen dialog; map leaders have been tuned for clearer connections.
-- [x] Design a specimen view that can later accept richer evidence without a wholesale layout change. The field-plate layout groups the familiar and scientific names, PBDB taxonomic identification, recorded age range, country, formation, recorded-site count, save/share actions and source link.
+- [x] Design a specimen view that can later accept richer evidence without a wholesale layout change. The field-plate layout groups the familiar and scientific names, PBDB taxonomic identification, recorded age range, country, formation, occurrence-record count, save/share actions and source link.
 - [x] Design useful loading, no-results, no-records, upstream-error and saved-empty states with a recovery action where one exists. Loading uses six contextual skeleton rows; no-results can clear filters; no-records offers country and era changes; upstream errors offer retry; saved-empty links back into country exploration.
 - [x] Review each design at wide desktop, 768px tablet and 360–390px mobile. Check map area, panel order, scrolling, sticky elements and dialog behavior.
   - [x] Review Germany Mesozoic and Iceland Paleozoic at 390px, including a populated list and an empty result.
@@ -82,7 +82,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 - [x] Create a short vocabulary sheet for country, era, fossil group, recorded site, formation, featured records and source. Use the same terms in map, list, specimen view and guide. See [`product-language.md`](product-language.md).
 - [x] Replace generic or misleading labels, including copy that suggests all results are dinosaurs or that twelve featured groups are a country's complete record.
-- [x] Put brief provenance notes where they answer a real question: present-day coordinates by the map; recorded-site ranking and limited scope by the featured list; Paleobiology Database attribution by the evidence. Record ages and formations are labeled directly; the UI makes no data-freshness claim because the feed does not provide one.
+- [x] Put brief provenance notes where they answer a real question: present-day coordinates by the map; occurrence-record selection and limited scope by the featured list; Paleobiology Database attribution by the evidence. Record ages and formations are labeled directly; the UI makes no data-freshness claim because the feed does not provide one.
 - [x] Write specific empty and error messages with the next action. Review labels at narrow widths and with screen readers.
 
 **Review artifact:** A copy deck covering every visible state. **Acceptance:** No unexplained specialist term blocks the main journey; caveats are concise and close to the claim they qualify.
@@ -123,7 +123,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Use diagnostic bird orders and primate families when PBDB's broader class/order fields are missing or conflict; give specific plant orders precedence over broad or conflicting class values.
   - [x] Review live China Cenozoic, Germany Mesozoic and Madagascar Cenozoic records in the app. Confirm mammal families, ammonites, bivalves, ferns/horsetails, bryozoans, birds, turtles, crocodilians and echinoids resolve to the intended artwork.
 - [x] Separate the twelve map-featured taxa from a broader PBDB record sample; return compact taxon summaries with a representative findspot and lazy-render the drawer in 48-row batches.
-  - [x] Keep all occurrence sites on the twelve featured map cards; retain the actual recorded-site count on broader list rows and specimen dialogs.
+  - [x] Keep all occurrence coordinates on the twelve featured map cards; retain the PBDB occurrence-record count on broader list rows and specimen dialogs.
   - [x] Cap the compact broader sample at 500 taxa and label it as a PBDB sample, not a complete country inventory; verify the payload stays below the 250 KB response budget.
 - [x] Add evidence-aware category, formation and geological interval filters with counts and shareable URL state; label name-based classifications as estimates.
   - [x] Derive category counts from PBDB taxonomy fields where present; clearly disclose fallback name-based groupings and keep unknown groups under Other.
@@ -140,9 +140,9 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 ## Stage 3 — Evidence-rich fossil content
 
-- [x] Replace the generic large dialog with a specimen view prioritizing name, taxonomic status, age, location, formation, recorded sites and source. Reviewed at desktop and covered at desktop, 768px tablet and 390px mobile widths.
+- [x] Replace the generic large dialog with a specimen view prioritizing name, taxonomic status, age, location, formation, occurrence-record count and source. Reviewed at desktop and covered at desktop, 768px tablet and 390px mobile widths.
 - [x] Use PBDB classification fields where available and audit art mapping against real results from several countries; leave unsupported ranks on generic fallback art.
-- [ ] Explain how featured rank is calculated and distinguish occurrence count from scientific importance.
+- [x] Explain how map highlights are selected and distinguish occurrence-record counts from unique localities or scientific importance. Most picks use PBDB occurrence-record counts; Mesozoic dinosaur highlights balance major groups and favor named species or genera when available. Renamed the UI count from “sites” to “occurrence records” and retained backward compatibility for saved snapshots.
 - [ ] Build a field guide for fossil groups, geological time, PBDB records and the limits of modern-border maps.
 - [ ] Make saved finds robust without accounts: clear storage wording, reopen, removal and graceful storage failure. Evaluate account sync only if demand warrants it.
 

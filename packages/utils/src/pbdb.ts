@@ -28,6 +28,8 @@ export interface TaxonCard {
   lag: number;
   sfm: string;
   sites: FossilSite[];
+  occurrenceCount?: number;
+  /** @deprecated Kept to read saved snapshots made before occurrence terminology was corrected. */
   siteCount?: number;
   verifiedGroup?: "theropod" | "sauropod" | "ornithischian";
   phylum?: string;
@@ -55,6 +57,12 @@ export interface ParsedOccurrences {
   rows: FossilSite[];
   dropped: number;
   total: number;
+}
+
+export function taxonOccurrenceCount(
+  card: Pick<TaxonCard, "occurrenceCount" | "siteCount" | "sites">,
+): number {
+  return card.occurrenceCount ?? card.siteCount ?? card.sites.length;
 }
 
 function str(v: unknown, fallback = ""): string {
