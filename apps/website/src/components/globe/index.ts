@@ -243,51 +243,62 @@ export async function initGlobe(el: HTMLElement) {
     const sync = () => {
       const { countryCode, payload, status } = store.getState();
       if (countryCode !== focused) {
+        const initialGlobe = focused === undefined && countryCode === null;
         focused = countryCode;
-        loadFocusedBoundary(countryCode);
-        for (const small of [false, true]) {
-          const rankFilter = [small ? ">" : "<=", "LABELRANK", 3] as const;
-          map.setFilter(
-            small ? "labels-small" : "labels-big",
-            (countryCode
-              ? ["all", rankFilter, ["==", "ISO2", countryCode]]
-              : rankFilter) as unknown as Parameters<typeof map.setFilter>[1],
-          );
+        if (initialGlobe) {
+          boundaryCode = null;
+          el.dataset.boundaryScale = "110m";
+        } else {
+          loadFocusedBoundary(countryCode);
         }
-        map.setProjection({ type: countryCode ? "mercator" : "globe" });
-        el.dataset.projection = countryCode ? "mercator" : "globe";
-        if (map.getLayer("globe-water")) {
+        if (!initialGlobe) {
+          for (const small of [false, true]) {
+            const rankFilter = [small ? ">" : "<=", "LABELRANK", 3] as const;
+            map.setFilter(
+              small ? "labels-small" : "labels-big",
+              (countryCode
+                ? ["all", rankFilter, ["==", "ISO2", countryCode]]
+                : rankFilter) as unknown as Parameters<typeof map.setFilter>[1],
+            );
+          }
+        }
+        const projection = countryCode ? "mercator" : "globe";
+        if (map.getProjection().type !== projection) map.setProjection({ type: projection });
+        el.dataset.projection = projection;
+        if (!initialGlobe && map.getLayer("globe-water")) {
           map.setLayoutProperty("globe-water", "visibility", countryCode ? "none" : "visible");
         }
-        map.setPaintProperty("land", "fill-color", [
-          "case",
-          ["==", ["get", "ISO2"], countryCode ?? ""],
-          "#D4B97D",
-          "#F2F2E8",
-        ]);
-        map.setPaintProperty("land", "fill-opacity", [
-          "case",
-          ["==", ["get", "ISO2"], countryCode ?? ""],
-          1,
-          countryCode ? 0.44 : 1,
-        ]);
-        map.setPaintProperty("grain", "fill-opacity", countryCode ? 0.1 : 0.35);
-        map.setPaintProperty("land-relief", "fill-opacity", countryCode ? 0.06 : 0.19);
-        map.setPaintProperty("country-borders", "line-color", [
-          "case",
-          ["==", ["get", "ISO2"], countryCode ?? ""],
-          "#5B6545",
-          ["get", "BORDER_COLOR"],
-        ]);
-        map.setPaintProperty("country-borders", "line-opacity", [
-          "case",
-          ["==", ["get", "ISO2"], countryCode ?? ""],
-          1,
-          countryCode ? 0.42 : 0.95,
-        ]);
+        if (!initialGlobe) {
+          map.setPaintProperty("land", "fill-color", [
+            "case",
+            ["==", ["get", "ISO2"], countryCode ?? ""],
+            "#D4B97D",
+            "#F2F2E8",
+          ]);
+          map.setPaintProperty("land", "fill-opacity", [
+            "case",
+            ["==", ["get", "ISO2"], countryCode ?? ""],
+            1,
+            countryCode ? 0.44 : 1,
+          ]);
+          map.setPaintProperty("grain", "fill-opacity", countryCode ? 0.1 : 0.35);
+          map.setPaintProperty("land-relief", "fill-opacity", countryCode ? 0.06 : 0.19);
+          map.setPaintProperty("country-borders", "line-color", [
+            "case",
+            ["==", ["get", "ISO2"], countryCode ?? ""],
+            "#5B6545",
+            ["get", "BORDER_COLOR"],
+          ]);
+          map.setPaintProperty("country-borders", "line-opacity", [
+            "case",
+            ["==", ["get", "ISO2"], countryCode ?? ""],
+            1,
+            countryCode ? 0.42 : 0.95,
+          ]);
+        }
         const country = geo.features.find((f) => f.properties.ISO2 === countryCode);
         if (country) zoomTo(map, bboxFor(country.geometry.coordinates));
-        else map.easeTo({ center: [0, 20], zoom: 1.5, duration: 0 });
+        else if (!initialGlobe) map.easeTo({ center: [0, 20], zoom: 1.5, duration: 0 });
         el.dataset.country = countryCode ?? "";
         const backButton = el
           .closest("#map-panel")
@@ -305,7 +316,7 @@ export async function initGlobe(el: HTMLElement) {
         const citySource = map.getSource("cities") as GeoJSONSource;
         if (!countryCode) {
           el.dataset.cities = "";
-          void citySource.setData({ type: "FeatureCollection", features: [] });
+          if (!initialGlobe) void citySource.setData({ type: "FeatureCollection", features: [] });
         } else {
           void loadCities().then((cities) => {
             if (cityLoad !== cityRequest || store.getState().countryCode !== countryCode) return;
