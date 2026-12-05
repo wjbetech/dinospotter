@@ -158,7 +158,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Recheck the fix on the updated protected preview with three mobile-emulated runs: CLS 0, LCP 0.80–1.03s, warm TBT 186–223ms and warm occurrence API 99–112ms. The first cold pass was slower (TBT 1.12s, API 1.47s), so keep warm and cold results distinct.
   - [x] Add a Lighthouse CI regression assertion for CLS ≤0.1, alongside the existing LCP ≤2.5s assertion.
   - [ ] Investigate cold-start performance and validate representative physical mid-range mobile hardware. Lighthouse CI on the local production build failed its existing LCP ≤2.5s gate in all three selected-country runs (3.62–3.70s; TBT 1.92–2.21s); MapLibre dominated script evaluation and long tasks. Protected-preview runs were much faster, so reconcile that environment gap while improving cold-start performance before closing this item.
-- [ ] Verify exact geographic data versions, provenance, attribution and asset licenses.
+- [x] Verify exact geographic data versions, provenance, attribution and asset licenses. Pinned all Natural Earth files to v5.1.2, checked 177 globe geometries against source, reproduced 176 focused-country outlines byte-for-byte, and reproduced the 494-place dataset apart from its trailing newline. Confirmed the local style uses no external tiles and recorded MapLibre GL JS 6.7.0's BSD-3-Clause license in [`ATTRIBUTION.md`](../apps/website/public/geo/ATTRIBUTION.md).
 - [ ] Remove dead assets, obsolete code and stale documentation after replacement paths work.
 - [ ] Add privacy-conscious production error and usage visibility to detect broken routes and upstream failure rates.
 
