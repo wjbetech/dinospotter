@@ -1,6 +1,6 @@
 # Performance budgets
 
-Updated 2026-12-05. These budgets distinguish real-user targets from Lighthouse and build-time checks. Preview simulations are useful for comparisons, but do not substitute for field data or a physical-device review.
+Updated 2026-12-06. These budgets distinguish real-user targets from Lighthouse and build-time checks. Preview simulations are useful for comparisons, but do not substitute for field data or a physical-device review.
 
 ## Release targets
 
@@ -33,6 +33,10 @@ The focused-country route was also measured on the local full-stack `vercel dev`
 Three one-variable local production-preview probes did not improve on the post-sync-guard local TBT range of 3.08–3.15s: setting MapLibre to two workers produced 3.98–5.07s, delaying the focused-country boundary and city layers produced 3.33–4.14s, and capping the world GeoJSON source at zoom 5 produced 3.37–3.97s. These local Lighthouse runs are noisy and are directional only; none of these changes was retained. The lower zoom cap also risks reducing boundary detail when users zoom in.
 
 A canvas-composited grain and relief texture successfully combined two fill layers into one for both the globe and selected-country views, with borders and callouts intact. Three Lighthouse runs at 412×823 measured candidate LCP 3.47–3.64s and TBT 2.98–4.29s. Three immediately following baseline runs measured LCP 3.55–3.63s and TBT 3.96–4.30s. Because run order and machine load confound this comparison, it does not establish a performance gain; the extra canvas setup was reverted and the experiment was not sent to the deployed preview.
+
+On an interleaved local Lighthouse comparison at 412×823, suppressing the two country-label layers did not improve startup: median TBT was 3.12s with labels and 3.33s without; median LCP was 3.58s and 3.63s, respectively. The MapLibre-attributed script work remained about 4.7–5.1s. This rules against label placement as the dominant initial cost, so the temporary query toggle was removed.
+
+MapLibre 6.21.0's [release notes](https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.21.0) describe faster tile loading for large fill, line and circle layers. Testing it against 6.7.0 on the bundled country map did not confirm a benefit: 6.21.0 runs measured LCP 3.75–3.76s, TBT 6.78–8.11s and MapLibre-attributed script work 8.70–10.36s; the immediately following 6.7.0 baseline measured LCP 3.63–3.64s, TBT 3.53–3.99s and MapLibre script work 4.74–5.81s. These three-run local ranges are directional, but the larger result was consistent across all three runs. The 6.21.0 build also exceeded the existing globe bundle budget at 307,737 bytes against 307,200 bytes. The dependency was reverted to 6.7.0; the release upgrade was not sent to the deployed preview.
 
 The local Vite preview serves static JSON uncompressed, while the current protected Vercel preview serves it with Brotli. The 110m world geography is 458,581 bytes locally (about 72KB with local Brotli), the US 50m outline is 135,633 bytes (about 36KB compressed), and the places index is 75,120 bytes (about 9.7KB compressed). Vercel returned the world geography with `content-encoding: br` and a cache hit; initial US-boundary and occurrence requests were Brotli encoded but missed the edge cache. This explains much of the local/preview transfer and startup gap, though a stable cold-start comparison and physical-device measurements remain open.
 
