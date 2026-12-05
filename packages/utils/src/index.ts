@@ -9,9 +9,3 @@ export * from "./silhouette.ts";
 export * from "./countries.ts";
 export * from "./cities.ts";
 export * from "./place-callouts.ts";
-
-export const gate = "utils/gate";
-
-export function fn() {
-  return "Hello, tsdown!";
-}

@@ -159,7 +159,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Add a Lighthouse CI regression assertion for CLS ≤0.1, alongside the existing LCP ≤2.5s assertion.
   - [ ] Investigate cold-start performance and validate representative physical mid-range mobile hardware. Lighthouse CI on the local production build failed its existing LCP ≤2.5s gate in all three selected-country runs (3.62–3.70s; TBT 1.92–2.21s); MapLibre dominated script evaluation and long tasks. Protected-preview runs were much faster, so reconcile that environment gap while improving cold-start performance before closing this item.
 - [x] Verify exact geographic data versions, provenance, attribution and asset licenses. Pinned all Natural Earth files to v5.1.2, checked 177 globe geometries against source, reproduced 176 focused-country outlines byte-for-byte, and reproduced the 494-place dataset apart from its trailing newline. Confirmed the local style uses no external tiles and recorded MapLibre GL JS 6.7.0's BSD-3-Clause license in [`ATTRIBUTION.md`](../apps/website/public/geo/ATTRIBUTION.md).
-- [ ] Remove dead assets, obsolete code and stale documentation after replacement paths work.
+- [x] Remove dead assets, obsolete code and stale documentation. Removed the unused Inter dependency and catalog entry, orphaned era/paleo spike helpers and starter exports/test, empty handoff placeholders, and generic package metadata. Replaced the Vite+ starter READMEs and refreshed the performance, readiness and issue-tracker guidance.
 - [ ] Add privacy-conscious production error and usage visibility to detect broken routes and upstream failure rates.
 
 **Done when:** Preview performance meets agreed thresholds, failures are observable, and upstream outages have a documented recovery path.
@@ -169,6 +169,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [ ] Accept the full discovery, evidence, save and share journeys on a production preview at desktop and mobile widths.
 - [ ] Complete keyboard, screen-reader, contrast, map-alternative and reduced-motion reviews.
 - [ ] Review SEO and share metadata, source attribution, content accuracy, support/contact path and deployment settings.
+- [ ] Choose and declare a source-code license before presenting the repository as reusable open source; keep the internal utility package private until then.
 - [ ] Resolve the draft PR into a reviewable release scope; merge and deploy after these checks and human visual review.
 - [ ] Choose subsequent features from observed searches, behavior, load times and errors. Consider comparisons, collections and deeper time navigation when they improve the core journey.
 
