@@ -34,6 +34,33 @@ test("429 → rate_limited + Retry-After", async () => {
   expect(res.status).toBe(429);
 });
 
+test("normalizes malformed upstream retry guidance to a safe delay", async () => {
+  global.fetch = vi.fn(
+    async () =>
+      new Response("{}", {
+        status: 429,
+        headers: { "Retry-After": "not-a-number" },
+      }),
+  );
+
+  const response = await handler(new Request("http://test/api/occs?cc=US&era=Mesozoic"));
+  const payload = (await response.json()) as { retryAfterSeconds: number };
+
+  expect(response.status).toBe(429);
+  expect(response.headers.get("Retry-After")).toBe("2");
+  expect(payload.retryAfterSeconds).toBe(2);
+});
+
+test("rejects malformed primary occurrence payloads with a schema error", async () => {
+  global.fetch = vi.fn(async () => Response.json({ unexpected: [] }));
+
+  const response = await handler(new Request("http://test/api/occs?cc=US&era=Cenozoic"));
+  const payload = (await response.json()) as { error: string };
+
+  expect(response.status).toBe(502);
+  expect(payload.error).toBe("schema");
+});
+
 test("502 on 5xx", async () => {
   global.fetch = vi.fn(
     async () =>
@@ -62,26 +89,28 @@ test("returns only the 12 most-found taxa in deterministic order", async () => {
   global.fetch = vi.fn(async () => Response.json({ records }));
   const res = await handler(new Request("http://test/api/occs?cc=KR&era=Mesozoic"));
   const payload = (await res.json()) as {
-    cards: { tid: string }[];
+    cards: { tid: string; sites: unknown[]; occurrenceCount?: number }[];
     records: { tid: string; sites: unknown[]; occurrenceCount?: number }[];
     recordsTotal: number;
     recordsCapped: boolean;
   };
 
   expect(payload.cards).toHaveLength(12);
+  expect(res.headers.get("Cache-Control")).toContain("s-maxage=3600");
+  expect(res.headers.get("Cache-Control")).toContain("stale-while-revalidate=86400");
   expect(payload.cards.map((card) => card.tid)).toEqual(
     Array.from({ length: 12 }, (_, i) => String(15 - i)),
   );
   expect(payload.records).toHaveLength(15);
   expect(payload.recordsTotal).toBe(15);
   expect(payload.recordsCapped).toBe(false);
-  expect(payload.records[0]).toMatchObject({
-    occurrenceCount: 1,
-    sites: [{ lng: 121.4, lat: 35 }],
-  });
+  expect(payload.records[0]?.occurrenceCount).toBe(1);
+  expect(payload.records[0]?.sites).toHaveLength(0);
+  expect(payload.cards[0]?.occurrenceCount).toBe(1);
+  expect(payload.cards[0]?.sites).toMatchObject([{ lng: 121.4, lat: 35 }]);
 });
 
-test("broader records are compact and capped at 500 while featured cards retain full sites", async () => {
+test("broader records are compact and capped at 500 while featured cards retain a map anchor", async () => {
   global.fetch = vi.fn(async (input) => {
     const url = new URL(String(input));
     if (url.pathname.endsWith("/taxa/list.json")) return Response.json({ records: [] });
@@ -107,7 +136,7 @@ test("broader records are compact and capped at 500 while featured cards retain 
 
   const response = await handler(new Request("http://test/api/occs?cc=US&era=Cenozoic"));
   const payload = (await response.json()) as {
-    cards: { sites: unknown[] }[];
+    cards: { sites: unknown[]; occurrenceCount?: number }[];
     records: { sites: unknown[]; occurrenceCount?: number }[];
     recordsTotal: number;
     recordsCapped: boolean;
@@ -118,9 +147,10 @@ test("broader records are compact and capped at 500 while featured cards retain 
   expect(payload.records).toHaveLength(500);
   expect(payload.recordsTotal).toBe(1506);
   expect(payload.recordsCapped).toBe(true);
-  expect(payload.records[0]?.sites).toHaveLength(1);
+  expect(payload.records[0]?.sites).toHaveLength(0);
   expect(payload.records[0]?.occurrenceCount).toBe(3);
-  expect(payload.cards[0]?.sites).toHaveLength(3);
+  expect(payload.cards[0]?.sites).toHaveLength(1);
+  expect(payload.cards[0]?.occurrenceCount).toBe(3);
   expect(byteLength).toBeLessThan(250 * 1024);
 });
 
@@ -158,6 +188,28 @@ test("adds verified dinosaur occurrences without breaking the featured limit", a
       expect.objectContaining({ tid: "txn:300" }),
     ]),
   );
+});
+
+test("starts optional dinosaur enrichment alongside the primary Mesozoic queries", async () => {
+  let completedPrimary = 0;
+  const primaryCountAtEnrichmentStart: number[] = [];
+  global.fetch = vi.fn(async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/taxa/list.json")) return Response.json({ records: [] });
+    if (url.searchParams.has("base_name")) {
+      primaryCountAtEnrichmentStart.push(completedPrimary);
+      return Response.json({ records: [] });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    completedPrimary++;
+    return Response.json({ records: [] });
+  });
+
+  const response = await handler(new Request("http://test/api/occs?cc=US&era=Mesozoic"));
+
+  expect(response.status).toBe(200);
+  expect(primaryCountAtEnrichmentStart).toHaveLength(3);
+  expect(primaryCountAtEnrichmentStart).toEqual([0, 0, 0]);
 });
 
 test("prefers named dinosaur species over abundant broad clade records", async () => {

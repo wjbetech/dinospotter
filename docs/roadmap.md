@@ -150,7 +150,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 ## Stage 4 — Data and performance hardening
 
-- [ ] Audit proxy limits, upstream timeouts, retries, cache headers, stale behavior, schema validation and response size across common and sparse countries.
+- [x] Audit proxy limits, upstream timeouts, retries, cache headers, stale behavior, schema validation and response size across common and sparse countries. Era requests run in parallel with bounded optional dinosaur/name enrichment; 429 delays are normalized and manual retry remains user-driven. Validated occurrence/taxon payloads before mapping, enabled edge caching with an observable stale response, and compacted feature/list payloads while preserving counts. Live local checks: US Mesozoic 143 KB / 3.5s and Madagascar Cenozoic 93 KB / 3.1s, each returning 12 featured groups; response-size tests stay below 250 KiB.
 - [ ] Measure deployed focused-country LCP, CLS, API latency and interaction responsiveness on mid-range mobile hardware. Set evidence-based thresholds using the existing budget as a baseline.
 - [ ] Verify exact geographic data versions, provenance, attribution and asset licenses.
 - [ ] Remove dead assets, obsolete code and stale documentation after replacement paths work.

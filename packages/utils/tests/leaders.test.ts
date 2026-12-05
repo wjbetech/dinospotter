@@ -39,6 +39,36 @@ test("leaders: sorts by count, caps at max", () => {
   expect(leaders(cards as never, 8)[0].tid).toBe("1");
 });
 
+test("leaders: compact feature cards preserve occurrence weight and representative anchor", () => {
+  const result = leaders(
+    [
+      {
+        tid: "compact",
+        tna: "Taxon A",
+        oei: "",
+        eag: 70,
+        lag: 66,
+        sfm: "",
+        occurrenceCount: 12,
+        sites: [{ lng: -100, lat: 35 }],
+      },
+      {
+        tid: "other",
+        tna: "Taxon B",
+        oei: "",
+        eag: 70,
+        lag: 66,
+        sfm: "",
+        occurrenceCount: 3,
+        sites: [{ lng: 20, lat: 40 }],
+      },
+    ] as never,
+    2,
+  );
+
+  expect(result[0]).toMatchObject({ tid: "compact", count: 12, anchor: [-100, 35] });
+});
+
 test("leaders: defaults to the top 12 in fame/popularity order", () => {
   const cards = Array.from(
     {

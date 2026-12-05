@@ -1,4 +1,4 @@
-import type { TaxonCard } from "./pbdb.ts";
+import { taxonOccurrenceCount, type TaxonCard } from "./pbdb.ts";
 import { artworkFor } from "./silhouette.ts";
 
 export type Leader = {
@@ -45,27 +45,26 @@ export function fame(taxonName: string): number {
 export function leaders(cards: TaxonCard[], max = 12, selectedTid?: string | null): Leader[] {
   const group = new Map<string, Leader>();
 
-  for (const card of cards)
-    for (const site of card.sites) {
-      group.set(card.tid, {
-        tid: card.tid,
-        tna: card.tna,
-        commonName: card.commonName,
-        verifiedGroup: card.verifiedGroup,
-        phylum: card.phylum,
-        taxonClass: card.taxonClass,
-        taxonOrder: card.taxonOrder,
-        taxonFamily: card.taxonFamily,
-        rank: card.rank,
-        count: (group.get(card.tid)?.count ?? 0) + 1,
-        anchor: group.has(card.tid)
-          ? [group.get(card.tid)!.anchor, [site.lng, site.lat] as [number, number]].sort(
-              (a, b) => a[0] - b[0] || a[1] - b[1],
-            )[0]
-          : [site.lng, site.lat],
-        callout: [0, 0],
-      });
-    }
+  for (const card of cards) {
+    if (!card.sites.length) continue;
+    const site = card.sites.reduce((best, item) =>
+      item.lng < best.lng || (item.lng === best.lng && item.lat < best.lat) ? item : best,
+    );
+    group.set(card.tid, {
+      tid: card.tid,
+      tna: card.tna,
+      commonName: card.commonName,
+      verifiedGroup: card.verifiedGroup,
+      phylum: card.phylum,
+      taxonClass: card.taxonClass,
+      taxonOrder: card.taxonOrder,
+      taxonFamily: card.taxonFamily,
+      rank: card.rank,
+      count: taxonOccurrenceCount(card),
+      anchor: [site.lng, site.lat],
+      callout: [0, 0],
+    });
+  }
 
   const dinosaurs = new Set(["theropod", "sauropod", "ornithischian"]);
   const kindOf = (card: Leader) => artworkFor(card.tna, card);

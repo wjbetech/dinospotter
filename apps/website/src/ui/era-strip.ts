@@ -83,7 +83,7 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
   });
   if (!countryCode) return;
   try {
-    const res = await fetch(`/api/occs?cc=${countryCode}&era=${era}`, { cache: "no-cache" });
+    const res = await fetch(`/api/occs?cc=${countryCode}&era=${era}`);
     if (res.status === 429) {
       const retryAfterSeconds = Number(res.headers.get("Retry-After") ?? "2");
       store.setState({
@@ -100,7 +100,12 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
     if (!res.ok) throw new Error("upstream");
     const response = (await res.json()) as SitePayload;
     if (!Array.isArray(response.cards)) throw new Error("schema");
-    const payload = { ...response, cards: response.cards.slice(0, 12) };
+    const edgeStale = res.headers.get("x-vercel-cache")?.toUpperCase() === "STALE";
+    const payload = {
+      ...response,
+      stale: Boolean(response.stale || edgeStale),
+      cards: response.cards.slice(0, 12),
+    };
     store.setState({
       era,
       payload,

@@ -18,6 +18,32 @@ export type OccsJson = {
   records: Record<string, unknown>[];
 };
 
+function retryAfterHeader(value: string | null): string {
+  if (!value) return "2";
+  const seconds = Number(value);
+  const delay = Number.isFinite(seconds) ? seconds : (Date.parse(value) - Date.now()) / 1000;
+  return Number.isFinite(delay) && delay >= 0
+    ? String(Math.max(1, Math.min(3600, Math.ceil(delay))))
+    : "2";
+}
+
+async function readOccs(response: Response): Promise<OccsJson> {
+  const value: unknown = await response.json();
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !Array.isArray((value as { records?: unknown }).records) ||
+    !(value as { records: unknown[] }).records.every(
+      (record) => typeof record === "object" && record !== null && !Array.isArray(record),
+    )
+  ) {
+    const error = new Error("invalid PBDB occurrence response");
+    error.name = "SchemaError";
+    throw error;
+  }
+  return value as OccsJson;
+}
+
 async function addCommonNames<T extends { tid: string }>(
   cards: T[],
 ): Promise<Array<T & { commonName?: string }>> {
@@ -30,9 +56,10 @@ async function addCommonNames<T extends { tid: string }>(
   }).toString();
 
   try {
-    const response = await fetch(query, { signal: AbortSignal.timeout(2500) });
+    const response = await fetch(query, { signal: AbortSignal.timeout(1000) });
     if (!response.ok) return cards;
     const json = (await response.json()) as { records?: Record<string, unknown>[] };
+    if (!Array.isArray(json.records)) return cards;
     const names = new Map<string, string>();
     for (const record of json.records ?? []) {
       const field = (value: unknown) =>
@@ -75,26 +102,47 @@ export async function GET(req: Request): Promise<Response> {
     }
 
     const urls = buildOccsUrls(cc, era);
+    const groups = [
+      ["Theropoda", "theropod"],
+      ["Sauropoda", "sauropod"],
+      ["Ornithischia", "ornithischian"],
+    ] as const;
+    const supplementary =
+      era === "Mesozoic"
+        ? Promise.allSettled(
+            groups.map(async ([clade, verifiedGroup]) => {
+              const query = new URL("https://paleobiodb.org/data1.2/occs/list.json");
+              query.search = new URLSearchParams({
+                cc,
+                interval: era,
+                base_name: clade,
+                limit: "250",
+                show: "coords,ident,strat,class",
+              }).toString();
+              const response = await fetch(query, { signal: AbortSignal.timeout(3500) });
+              if (!response.ok) throw new Error("supplementary query failed");
+              const json = await readOccs(response);
+              return parseOccs(json).rows.map((site) => ({ ...site, verifiedGroup }));
+            }),
+          )
+        : Promise.resolve([]);
     const results = await Promise.all(
-      urls.map((url) =>
-        fetch(url, {
-          signal: AbortSignal.timeout(8000),
-        }),
-      ),
+      urls.map((url) => fetch(url, { signal: AbortSignal.timeout(6500) })),
     );
 
     for (const result of results) {
       if (result.status === 429) {
+        const retryAfter = retryAfterHeader(result.headers.get("Retry-After"));
         return Response.json(
           {
             error: "rate_limited",
             message: "rate limited!",
-            retryAfterSeconds: Number(result.headers.get("Retry-After") ?? "2"),
+            retryAfterSeconds: Number(retryAfter),
           } satisfies ApiError,
           {
             status: 429,
             headers: {
-              "Retry-After": result.headers.get("Retry-After") ?? "2",
+              "Retry-After": retryAfter,
             },
           },
         );
@@ -115,32 +163,12 @@ export async function GET(req: Request): Promise<Response> {
       }
     }
 
-    const parsed = await Promise.all(results.map((r) => r.json() as Promise<OccsJson>));
+    const parsed = await Promise.all(results.map(readOccs));
     const rows = parsed.flatMap((p) => parseOccs(p).rows);
     // Targeted PBDB clade queries expand the sample without making the main
     // fossil record depend on the supplementary requests succeeding.
-    const groups = [
-      ["Theropoda", "theropod"],
-      ["Sauropoda", "sauropod"],
-      ["Ornithischia", "ornithischian"],
-    ] as const;
     if (era === "Mesozoic") {
-      const extra = await Promise.allSettled(
-        groups.map(async ([clade, verifiedGroup]) => {
-          const query = new URL("https://paleobiodb.org/data1.2/occs/list.json");
-          query.search = new URLSearchParams({
-            cc,
-            interval: era,
-            base_name: clade,
-            limit: "250",
-            show: "coords,ident,strat,class",
-          }).toString();
-          const response = await fetch(query, { signal: AbortSignal.timeout(8000) });
-          if (!response.ok) throw new Error("supplementary query failed");
-          const json = (await response.json()) as OccsJson;
-          return parseOccs(json).rows.map((site) => ({ ...site, verifiedGroup }));
-        }),
-      );
+      const extra = await supplementary;
       const byOccurrence = new Map(rows.map((site) => [site.oid, site]));
       for (const result of extra) {
         if (result.status === "fulfilled") {
@@ -155,9 +183,9 @@ export async function GET(req: Request): Promise<Response> {
     const records = candidates.slice(0, 500).map((card) => ({
       ...card,
       occurrenceCount: card.sites.length,
-      // The broader list needs only a representative findspot; full site sets
-      // stay with the twelve map-featured cards to keep the response bounded.
-      sites: card.sites.slice(0, 1),
+      // These list summaries never place map leaders. The count is preserved;
+      // coordinates stay only on the twelve featured cards.
+      sites: [],
     }));
     const verified = candidates.filter((card) => card.verifiedGroup);
     const selected: typeof verified = [];
@@ -184,6 +212,16 @@ export async function GET(req: Request): Promise<Response> {
       if (selected.length >= 12) break;
     }
     const namedCards = await addCommonNames(selected);
+    const featuredCards = namedCards.map((card) => {
+      const anchor = [...card.sites].sort((a, b) => a.lng - b.lng || a.lat - b.lat)[0];
+      return {
+        ...card,
+        occurrenceCount: card.sites.length,
+        // The map uses one deterministic representative point per featured taxon;
+        // retain the full occurrence count without sending every coordinate twice.
+        sites: anchor ? [anchor] : [],
+      };
+    });
 
     return Response.json(
       {
@@ -196,16 +234,26 @@ export async function GET(req: Request): Promise<Response> {
         records,
         recordsTotal: candidates.length,
         recordsCapped: candidates.length > records.length,
-        cards: namedCards,
+        cards: featuredCards,
       },
       {
         headers: {
-          "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+          "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
         },
       },
     );
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
+
+    if (name === "SchemaError" || error instanceof SyntaxError) {
+      return Response.json(
+        {
+          error: "schema",
+          message: "The Paleobiology Database returned an invalid occurrence response.",
+        } satisfies ApiError,
+        { status: 502 },
+      );
+    }
 
     if (name === "AbortError" || name === "TimeoutError") {
       return Response.json(

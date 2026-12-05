@@ -85,8 +85,10 @@ test("explains rate limiting separately and offers retry", async ({ page }) => {
   await expect(retry).toBeEnabled({ timeout: 4000 });
 });
 
-test("labels stale responses and keeps their fossil records available", async ({ page }) => {
-  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response({ stale: true }) }));
+test("labels stale edge responses and keeps their fossil records available", async ({ page }) => {
+  await page.route("**/api/occs?*", (route) =>
+    route.fulfill({ json: response(), headers: { "x-vercel-cache": "STALE" } }),
+  );
   await page.goto("/?cc=KR&era=Mesozoic");
   await expect(page.locator('.badge[data-state="stale"]')).toContainText("older cached snapshot");
   await expect(page.locator(".card")).toHaveCount(1);
