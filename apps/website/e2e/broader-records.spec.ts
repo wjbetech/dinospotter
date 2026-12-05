@@ -53,6 +53,25 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator(".results-summary")).toContainText("12 featured on map");
   await expect(page.getByText(/Map picks use PBDB occurrence records/)).toBeVisible();
 
+  const guide = page.locator(".field-guide");
+  await guide.scrollIntoViewIfNeeded();
+  await expect(
+    guide.getByRole("heading", { name: "A short guide to the fossil record" }),
+  ).toBeVisible();
+  await expect(guide.locator(".guide-era")).toHaveCount(3);
+  await expect(guide.getByRole("heading", { name: "Fossil groups" })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "What a record count means" })).toBeVisible();
+  await expect(guide.getByRole("heading", { name: "Reading the map" })).toBeVisible();
+  await expect(guide.getByRole("link", { name: "Paleobiology Database" })).toHaveAttribute(
+    "href",
+    "https://paleobiodb.org/",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(guide.locator(".guide-era")).toHaveCount(3);
+  expect(await guide.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
+    true,
+  );
+
   await page.locator(".sentinel").scrollIntoViewIfNeeded();
   const broaderRecord = page.locator('.card[data-tid="txn:65"]');
   await expect(broaderRecord).toBeVisible();

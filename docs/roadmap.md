@@ -143,7 +143,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Replace the generic large dialog with a specimen view prioritizing name, taxonomic status, age, location, formation, occurrence-record count and source. Reviewed at desktop and covered at desktop, 768px tablet and 390px mobile widths.
 - [x] Use PBDB classification fields where available and audit art mapping against real results from several countries; leave unsupported ranks on generic fallback art.
 - [x] Explain how map highlights are selected and distinguish occurrence-record counts from unique localities or scientific importance. Most picks use PBDB occurrence-record counts; Mesozoic dinosaur highlights balance major groups and favor named species or genera when available. Renamed the UI count from “sites” to “occurrence records” and retained backward compatibility for saved snapshots.
-- [ ] Build a field guide for fossil groups, geological time, PBDB records and the limits of modern-border maps.
+- [x] Build a field guide for fossil groups, geological time, PBDB records and the limits of modern-border maps. Added a scannable three-era timeline, plain-language coverage of the groups represented, a clear explanation of occurrence-record counts, modern-coordinate/border limitations and a direct PBDB source link; styled responsively in the atlas visual system.
 - [ ] Make saved finds robust without accounts: clear storage wording, reopen, removal and graceful storage failure. Evaluate account sync only if demand warrants it.
 
 **Done when:** Visitors understand a find without leaving for basic context, and factual claims are traceable.

@@ -1099,6 +1099,87 @@ button:hover {
   font-size: var(--text-label);
 }
 
+.field-guide h2 {
+  margin-bottom: 8px;
+}
+
+.guide-intro {
+  max-width: 58ch;
+  margin: 0 0 22px;
+  color: var(--ink-soft);
+}
+
+.guide-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.guide-era {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--card) 76%, var(--moss) 24%);
+  box-shadow: var(--shadow-raised);
+}
+
+.guide-era dt {
+  margin: 0;
+  color: var(--moss-hover);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+.guide-era-range {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+}
+
+.guide-era dd {
+  margin: 10px 0 0;
+  font-size: var(--text-caption);
+}
+
+.guide-notes {
+  display: grid;
+  gap: 10px;
+}
+
+.guide-note {
+  padding: 13px 15px;
+  border-left: 3px solid var(--moss);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--card);
+  box-shadow: var(--shadow-raised);
+}
+
+.guide-note h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+}
+
+.guide-note p,
+.guide-source {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+}
+
+.guide-source {
+  margin-top: 16px;
+}
+
+.guide-source a {
+  color: var(--moss-hover);
+  font-weight: 600;
+}
+
 .eyebrow {
   color: var(--ink-soft);
   font-size: var(--text-caption);
@@ -1279,6 +1360,10 @@ button:hover {
     gap: var(--space-6);
     margin: 0;
     padding: var(--space-6);
+  }
+
+  .guide-timeline {
+    grid-template-columns: 1fr;
   }
 }
 
