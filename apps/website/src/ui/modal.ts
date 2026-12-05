@@ -1,4 +1,4 @@
-import { savedFinds, toggleSaved } from "./selection.ts";
+import { readSavedFinds, toggleSaved } from "./selection.ts";
 import { artworkFor, taxonNameLabels, taxonOccurrenceCount, COUNTRIES } from "utils";
 import type { TaxonCard, TaxonDetail } from "utils";
 import { parseUrl, serializeUrl } from "../url.ts";
@@ -83,24 +83,43 @@ export function openTaxon(
   age.append(ageLabel, ageRange, ageUnit);
   const save = document.createElement("button");
   save.className = "specimen-save";
+  save.type = "button";
+  const saveStatus = document.createElement("span");
+  saveStatus.className = "specimen-save-status";
+  saveStatus.setAttribute("role", "status");
   const updateSave = () => {
-    const saved = savedFinds().some(
+    const storage = readSavedFinds();
+    save.disabled = !storage.available;
+    saveStatus.textContent = storage.available
+      ? ""
+      : "Browser storage is unavailable. This find cannot be saved or removed.";
+    const saved = storage.finds.some(
       (find) =>
         find.card.tid === card.tid &&
         find.country === context.countryCode &&
         find.era === context.era,
     );
-    save.textContent = saved ? "Remove saved find" : "Save find";
+    save.textContent = storage.available
+      ? saved
+        ? "Remove saved find"
+        : "Save find"
+      : "Saving unavailable";
     save.setAttribute("aria-pressed", String(saved));
   };
   updateSave();
+  const syncSavedState = () => updateSave();
+  window.addEventListener("saved-finds-change", syncSavedState);
+  window.addEventListener("storage", syncSavedState);
   save.addEventListener("click", () => {
     if (
       context.countryCode &&
       toggleSaved({ card, country: context.countryCode, era: context.era })
-    )
+    ) {
       updateSave();
-    else save.textContent = "Storage unavailable in this browser";
+      saveStatus.textContent = "";
+    } else {
+      saveStatus.textContent = "This find could not be saved. Browser storage is unavailable.";
+    }
   });
   const facts = document.createElement("dl");
   facts.className = "specimen-facts";
@@ -143,7 +162,7 @@ export function openTaxon(
       shareStatus.textContent = "Copy unavailable in this browser";
     }
   });
-  actions.append(save, share, shareStatus);
+  actions.append(save, saveStatus, share, shareStatus);
   dialog.append(topbar, hero, age, facts, evidence, actions, link);
   dialog.addEventListener("click", (event) => {
     const rect = dialog.getBoundingClientRect();
@@ -161,6 +180,8 @@ export function openTaxon(
     () => {
       const returnToTid = returnTo.dataset.tid;
       dialog.remove();
+      window.removeEventListener("saved-finds-change", syncSavedState);
+      window.removeEventListener("storage", syncSavedState);
       document.body.style.overflow = "";
       history.replaceState(
         null,

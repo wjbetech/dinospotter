@@ -1,5 +1,5 @@
 import { taxonNameLabels } from "utils";
-import { savedFinds } from "./selection.ts";
+import { readSavedFinds, toggleSaved } from "./selection.ts";
 import { serializeUrl, type Era } from "../url.ts";
 import { renderStatePanel } from "./state-panel.ts";
 
@@ -15,7 +15,8 @@ export function renderSavedFinds(): HTMLElement {
   heading.textContent = "Saved finds";
 
   const introduction = document.createElement("p");
-  introduction.textContent = "Finds you save from a specimen view appear here.";
+  introduction.textContent =
+    "Saved finds stay in this browser. Clearing its site data will remove them.";
 
   const list = document.createElement("div");
   list.className = "saved-list";
@@ -23,20 +24,57 @@ export function renderSavedFinds(): HTMLElement {
   context.className = "saved-context";
   section.append(eyebrow, heading, introduction, list, context);
 
+  let storageMessage = "";
   const updateSaved = () => {
-    const finds = savedFinds();
+    const { finds, available } = readSavedFinds();
     list.replaceChildren();
+    context.replaceChildren();
+    if (!available) {
+      context.append(
+        renderStatePanel({
+          kind: "error",
+          icon: "CircleAlert",
+          title: "Saved finds unavailable",
+          description:
+            "Browser storage cannot be read right now. Saved finds cannot be loaded or changed.",
+        }),
+      );
+      return;
+    }
     for (const find of finds) {
+      const row = document.createElement("div");
+      row.className = "saved-list-item";
       const link = document.createElement("a");
       link.href = `?${serializeUrl(find.country, find.era as Era, find.card.tid)}`;
       const labels = taxonNameLabels(find.card);
       link.textContent = `${labels.primary}${labels.scientific ? ` (${labels.scientific})` : ""} · ${find.country} · ${find.era}`;
-      list.append(link);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "saved-list-remove";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", `Remove ${labels.primary} from saved finds`);
+      remove.addEventListener("click", () => {
+        storageMessage = toggleSaved(find)
+          ? ""
+          : "Browser storage refused the change. Check your browser settings and try again.";
+        updateSaved();
+      });
+      row.append(link, remove);
+      list.append(row);
     }
 
-    context.replaceChildren();
     if (finds.length) {
       context.textContent = `${finds.length} saved ${finds.length === 1 ? "find" : "finds"}`;
+      if (storageMessage) {
+        context.append(
+          renderStatePanel({
+            kind: "error",
+            icon: "CircleAlert",
+            title: "Could not update saved finds",
+            description: storageMessage,
+          }),
+        );
+      }
       return;
     }
 

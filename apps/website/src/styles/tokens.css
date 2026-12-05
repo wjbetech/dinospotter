@@ -981,18 +981,25 @@ button:hover {
   color: var(--on-moss);
 }
 
+.specimen-actions .specimen-save:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
 .specimen-actions .specimen-share {
   background: var(--surface-white);
   color: var(--ink);
 }
 
-.specimen-share-status {
+.specimen-share-status,
+.specimen-save-status {
   flex: 0 1 auto;
   color: var(--moss-hover);
   font-size: var(--text-caption);
 }
 
-.specimen-share-status:empty {
+.specimen-share-status:empty,
+.specimen-save-status:empty {
   display: none;
 }
 
@@ -1190,8 +1197,33 @@ button:hover {
 
 .saved-list a {
   display: block;
-  padding: 14px 0;
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  color: var(--moss-hover);
+}
+
+.saved-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   border-bottom: 1px solid var(--line);
+}
+
+.saved-list-remove {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-caption);
+}
+
+.saved-list-remove:hover {
+  border-color: var(--line-strong);
   color: var(--moss-hover);
 }
 
@@ -1438,7 +1470,8 @@ button:hover {
     padding-inline: 8px;
   }
 
-  .specimen-actions .specimen-share-status {
+  .specimen-actions .specimen-share-status,
+  .specimen-actions .specimen-save-status {
     grid-column: 1 / -1;
   }
 

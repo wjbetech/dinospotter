@@ -85,6 +85,15 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await page.reload();
   const saved = page.locator(".saved-list a");
   await expect(saved).toHaveCount(1);
+  await expect(page.locator("#saved-finds")).toContainText(
+    "Clearing its site data will remove them",
+  );
+  await page.locator(".saved-list-remove").click();
+  await expect(saved).toHaveCount(0);
+  await page.locator('.card[data-tid="txn:1"]').click();
+  await page.getByRole("button", { name: "Save find" }).click();
+  await page.getByRole("dialog").press("Escape");
+  await expect(saved).toHaveCount(1);
   await saved.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Remove saved find" }).click();
@@ -97,4 +106,74 @@ test("search, linked selection and persistent saved collection", async ({ page }
     .click();
   await expect(page.getByLabel("Country")).toBeFocused();
   expect(pageErrors).toEqual([]);
+});
+
+test("saved finds explain when browser storage is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Storage is blocked", "SecurityError");
+      },
+    });
+  });
+  await page.route("**/api/occs?*", (route) =>
+    route.fulfill({
+      json: {
+        cc: "KR",
+        era: "Mesozoic",
+        cards: [
+          {
+            tid: "txn:1",
+            tna: "Theropoda",
+            eag: 100,
+            lag: 90,
+            sites: [{ lng: 128, lat: 35.5 }],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/?cc=KR&era=Mesozoic");
+  await page.locator('.card[data-tid="txn:1"]').click();
+  await expect(page.getByRole("button", { name: "Saving unavailable" })).toBeDisabled();
+  await expect(page.locator(".specimen-save-status")).toContainText(
+    "Browser storage is unavailable",
+  );
+  await page.getByRole("dialog").press("Escape");
+  await page.locator("#saved-finds").scrollIntoViewIfNeeded();
+  await expect(page.locator(".state-panel--error")).toContainText("Saved finds unavailable");
+});
+
+test("saved finds report browser storage write failures without changing state", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage is full", "QuotaExceededError");
+    };
+  });
+  await page.route("**/api/occs?*", (route) =>
+    route.fulfill({
+      json: {
+        cc: "KR",
+        era: "Mesozoic",
+        cards: [
+          {
+            tid: "txn:1",
+            tna: "Theropoda",
+            eag: 100,
+            lag: 90,
+            sites: [{ lng: 128, lat: 35.5 }],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/?cc=KR&era=Mesozoic");
+  await page.locator('.card[data-tid="txn:1"]').click();
+  await page.getByRole("button", { name: "Save find" }).click();
+  await expect(page.locator(".specimen-save-status")).toContainText("This find could not be saved");
+  await expect(page.locator(".specimen-save-status")).toContainText("storage is unavailable");
+  await expect(page.getByRole("button", { name: "Save find" })).toBeEnabled();
 });

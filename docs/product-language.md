@@ -16,6 +16,7 @@ identify the evidence.
 | Occurrence location     | A location associated with a PBDB occurrence record. Avoid “findsite” and “findspot” in user-facing text.                                                                                                                                                      |
 | Formation               | A named geological rock unit, when the record supplies one. Say “Not recorded” when absent.                                                                                                                                                                    |
 | Source                  | The Paleobiology Database record that supports the displayed evidence. Link directly to it from the specimen view.                                                                                                                                             |
+| Saved finds             | Finds kept in this browser only. Tell visitors that clearing browser site data removes them; do not imply account sync or cloud backup.                                                                                                                        |
 
 ## Copy rules
 
