@@ -52,19 +52,23 @@ export async function initGlobe(el: HTMLElement) {
   const map = new Map({ container: el, style: "/styles/light.json", center: [0, 20], zoom: 1.5 });
   map.addControl(new ScaleControl({ unit: "metric" }), "bottom-left");
   map.on("load", async () => {
-    const [geo, places] = await Promise.all([
-      fetch("/geo/countries.geojson").then((r) => r.json()) as Promise<
-        FeatureCollection<Polygon | MultiPolygon, CountryProperties>
-      >,
-      fetch("/geo/places.geojson").then((r) => r.json()) as Promise<
-        FeatureCollection<Point, Omit<City, "lng" | "lat">>
-      >,
-    ]);
-    const cities: City[] = places.features.map((f) => ({
-      ...f.properties,
-      lng: f.geometry.coordinates[0],
-      lat: f.geometry.coordinates[1],
-    }));
+    const geo = (await fetch("/geo/countries.geojson").then((r) => r.json())) as FeatureCollection<
+      Polygon | MultiPolygon,
+      CountryProperties
+    >;
+    let citiesPromise: Promise<City[]> | undefined;
+    const loadCities = (): Promise<City[]> => {
+      citiesPromise ??= fetch("/geo/places.geojson")
+        .then((r) => r.json() as Promise<FeatureCollection<Point, Omit<City, "lng" | "lat">>>)
+        .then((places) =>
+          places.features.map((f) => ({
+            ...f.properties,
+            lng: f.geometry.coordinates[0],
+            lat: f.geometry.coordinates[1],
+          })),
+        );
+      return citiesPromise;
+    };
     geo.features.forEach((feature, index) => {
       feature.properties.BORDER_COLOR = borderPalette[index % borderPalette.length]!;
     });
@@ -200,6 +204,7 @@ export async function initGlobe(el: HTMLElement) {
     let focused: string | null | undefined;
     let boundaryCode: string | null | undefined;
     let boundaryRequest = 0;
+    let cityRequest = 0;
     let focusedGeometry: CountryFeatureCollection["features"] = [];
     const setBaseCountryFilter = (countryCode: string | null) => {
       const filter = countryCode ? (["!=", "ISO2", countryCode] as const) : null;
@@ -296,16 +301,26 @@ export async function initGlobe(el: HTMLElement) {
             store.setState({ countryCode: null, payload: null, status: "idle", dataSource: null });
           };
         }
-        const selected = countryCode ? majorCities(cities, countryCode) : [];
-        el.dataset.cities = selected.map((city) => city.name).join(", ");
-        void (map.getSource("cities") as GeoJSONSource).setData({
-          type: "FeatureCollection",
-          features: selected.map((city, order) => ({
-            type: "Feature",
-            properties: { name: city.name, order },
-            geometry: { type: "Point", coordinates: [city.lng, city.lat] },
-          })),
-        });
+        const cityLoad = ++cityRequest;
+        const citySource = map.getSource("cities") as GeoJSONSource;
+        if (!countryCode) {
+          el.dataset.cities = "";
+          void citySource.setData({ type: "FeatureCollection", features: [] });
+        } else {
+          void loadCities().then((cities) => {
+            if (cityLoad !== cityRequest || store.getState().countryCode !== countryCode) return;
+            const selected = majorCities(cities, countryCode);
+            el.dataset.cities = selected.map((city) => city.name).join(", ");
+            void citySource.setData({
+              type: "FeatureCollection",
+              features: selected.map((city, order) => ({
+                type: "Feature",
+                properties: { name: city.name, order },
+                geometry: { type: "Point", coordinates: [city.lng, city.lat] },
+              })),
+            });
+          });
+        }
       }
       const cards = status === "loading" || status === "idle" ? [] : (payload?.cards ?? []);
       redraw = renderCallouts(map, el, cards, (tid, button) => {

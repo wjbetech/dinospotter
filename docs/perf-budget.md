@@ -20,10 +20,14 @@ Updated 2026-12-05. These budgets distinguish real-user targets from Lighthouse 
 
 The protected preview was measured with Lighthouse 12 on a 390×844 mobile-emulated viewport with simulated throttling. After the shell-space fix, three runs reported CLS 0 and LCP 0.80–1.03s. Warm TBT was 186–223ms and warm occurrence API time was 99–112ms; the first cold pass measured 1.12s TBT and 1.47s API time. Before the fix, CLS was 0.149 in all three runs.
 
-Lighthouse CI on the local production build reported CLS 0, but its three selected-country runs had LCP 3.62–3.70s and TBT 1.92–2.21s, exceeding the LCP budget. MapLibre accounted for most script evaluation and long tasks. The local and protected-preview results differ materially and need investigation before using either as a user-wide performance claim.
+Fresh Lighthouse 12 runs against the local production preview (same viewport and simulated throttling) report CLS 0 and LCP 1.7–1.8s on both the unselected explorer globe and selected-country route. Selected-country TBT was 0.82–0.90s across three runs, well above the 200ms diagnostic target. Local TBT varied substantially between later runs, so this is not a stable device-level result. The trace attributes about 2.5 seconds of script evaluation to MapLibre across 17 long tasks.
+
+The local Vite preview serves static JSON uncompressed, while the current protected Vercel preview serves it with Brotli. The 110m world geography is 458,581 bytes locally (about 72KB with local Brotli), the US 50m outline is 135,633 bytes (about 36KB compressed), and the places index is 75,120 bytes (about 9.7KB compressed). Vercel returned the world geography with `content-encoding: br` and a cache hit; initial US-boundary and occurrence requests were Brotli encoded but missed the edge cache. This explains much of the local/preview transfer and startup gap, though a stable cold-start comparison and physical-device measurements remain open.
+
+The unselected explorer no longer requests the places index. Across three local production runs, it reduced the initial map load from 17 requests / 873,994 transferred bytes to 16 requests / 798,634 bytes (75,360 bytes less). LCP remained 1.7–1.8s and TBT remained around 0.9s, so this change reduces avoidable transfer without solving MapLibre's blocking work. Selecting a country loads the city labels once as before.
 
 ## Remaining validation
 
-- Reconcile local and preview cold-start results; investigate MapLibre startup work.
+- Re-run a directly comparable cold and warm production-preview measurement; the local Vite preview differs because it does not apply Vercel's Brotli compression or edge cache. Investigate MapLibre startup work, which still dominates the local trace.
 - Review the selected-country journey on representative physical mid-range mobile hardware.
 - Collect field LCP, CLS and INP by device class before declaring the production targets met.

@@ -5,10 +5,10 @@ Updated 2026-12-05. This page records operational constraints and current releas
 ## Current baseline
 
 - The application runs as a Vite+ workspace: `apps/website` for the MapLibre website, `packages/utils` for shared PBDB and map helpers, and root `api/` functions for PBDB proxy requests.
-- The website, field guide, browser-only saved finds, loading/error recovery, shared taxonomy artwork and self-hosted geography are implemented. Saved finds do not require accounts.
-- `vp check` passes; `vp test` passes 67 tests across 15 files. The Playwright suite passes 26 journeys serially; the globe-rotation assertion can miss its timing threshold when two workers compete.
+- The website, field guide, browser-only saved finds, loading/error recovery, shared taxonomy artwork and self-hosted geography are implemented. Saved finds do not require accounts. The unselected globe defers its places index until a country is selected.
+- `vp check` passes; `vp test` passes 67 tests across 15 files. The Playwright suite is being rerun serially with a regression check for deferred city-label data; the globe-rotation assertion can miss its timing threshold when two workers compete.
 - `vp run website#build` and `vp run website#check:budget` pass. The build emits a lazy MapLibre chunk-size advisory; the gzip budget remains below its configured limit.
-- Mobile performance is still in review. Protected-preview runs after the shell stability fix report CLS 0 and LCP 0.80–1.03s; local Lighthouse CI reports LCP 3.62–3.70s on the selected-country route. See [`perf-budget.md`](perf-budget.md) for methods and details.
+- Mobile performance is still in review. Protected-preview runs after the shell stability fix reported CLS 0 and LCP 0.80–1.03s. Fresh local production Lighthouse runs report CLS 0 and LCP 1.7–1.8s; selected-country TBT is 0.82–0.90s. Local preview serves geography uncompressed while Vercel preview uses Brotli and edge caching, so a directly comparable cold/warm deployment run and physical-device review remain open. See [`perf-budget.md`](perf-budget.md) for methods and details.
 - The current implementation is under draft [PR #19](https://github.com/wjbetech/dinospotter/pull/19).
 
 ## Recorded decisions
