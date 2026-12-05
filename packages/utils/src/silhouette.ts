@@ -22,6 +22,17 @@ export type SvgId =
   | "fern"
   | "leaf"
   | "invertebrate"
+  | "brachiopod"
+  | "bryozoan"
+  | "coral"
+  | "echinoid"
+  | "crinoid"
+  | "starfish"
+  | "sponge"
+  | "worm"
+  | "reptile"
+  | "turtle"
+  | "crocodile"
   | "fallback";
 
 export interface TaxonHints {
@@ -38,6 +49,42 @@ const MAMMAL_FAMILY_ART: Record<string, SvgId> = {
   rhinocerotidae: "rhino",
   suidae: "pig",
 };
+
+const PRIMATE_FAMILIES = new Set([
+  "cebidae",
+  "cercopithecidae",
+  "cheirogaleidae",
+  "daubentoniidae",
+  "hominidae",
+  "hylobatidae",
+  "indriidae",
+  "lemuridae",
+  "lorisidae",
+  "tarsiidae",
+]);
+
+const BIRD_ORDERS = new Set([
+  "aepyornithiformes",
+  "anseriformes",
+  "apodiformes",
+  "accipitriformes",
+  "charadriiformes",
+  "ciconiiformes",
+  "columbiformes",
+  "coraciiformes",
+  "cuculiformes",
+  "falconiformes",
+  "galliformes",
+  "gruiformes",
+  "passeriformes",
+  "pelecaniformes",
+  "psittaciformes",
+  "sphenisciformes",
+  "strigiformes",
+]);
+
+const FERN_ORDERS = new Set(["filicales", "polypodiales", "pteridales"]);
+const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales"]);
 
 export function artworkFor(
   taxonName: string,
@@ -63,6 +110,12 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   )
     return "trace";
 
+  // PBDB's lowest populated ranks can be more diagnostic than a broad or
+  // occasionally inconsistent class value (for example, Galliformes under
+  // Reptilia in one live occurrence sample).
+  if (BIRD_ORDERS.has(order)) return "bird";
+  if (PRIMATE_FAMILIES.has(family)) return "primate";
+
   // These families are diagnostic even when PBDB omits a higher rank.
   const familyArt = MAMMAL_FAMILY_ART[family];
   if (familyArt) return familyArt;
@@ -80,14 +133,14 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (order === "rodentia") return "rodent";
   if (order === "primates") return "primate";
 
-  // These plant classes can still identify the illustration when phylum is absent.
-  if (klass === "polypodiopsida") return "fern";
-  if (/cycadopsida|ginkgoopsida|pinopsida|magnoliopsida|equisetopsida/.test(klass)) return "leaf";
+  // More specific plant orders take priority over inconsistent higher ranks.
+  if (order === "equisetales") return "plant";
+  if (FERN_ORDERS.has(order) || /polypodiopsida|pteropsida|filicopsida/.test(klass)) return "fern";
+  if (LEAF_ORDERS.has(order) || /cycadopsida|ginkgoopsida|pinopsida|magnoliopsida/.test(klass))
+    return "leaf";
+  if (/equisetopsida/.test(klass)) return "plant";
   if (klass === "algae") return "plant";
 
-  if (phylum === "brachiopoda") return "invertebrate";
-  if (/cnidaria|echinodermata|arthropoda|bryozoa|porifera|annelida|hemichordata/.test(phylum))
-    return "invertebrate";
   if (phylum === "mollusca") {
     if (klass === "bivalvia") return "bivalve";
     if (klass === "gastropoda") return "gastropod";
@@ -96,8 +149,23 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
         return "ammonite";
       return "fallback";
     }
-    return "invertebrate";
   }
+  if (phylum === "brachiopoda") return "brachiopod";
+  if (phylum === "bryozoa") return "bryozoan";
+  if (phylum === "porifera") return "sponge";
+  if (phylum === "annelida") return "worm";
+  if (phylum === "cnidaria" && (klass === "anthozoa" || /rugosa|tabulata|scleractinia/.test(order)))
+    return "coral";
+  if (phylum === "echinodermata") {
+    if (klass === "echinoidea") return "echinoid";
+    if (klass === "crinoidea") return "crinoid";
+    if (klass === "asteroidea" || klass === "ophiuroidea") return "starfish";
+    return "fallback";
+  }
+  // The existing invertebrate sprite is a trilobite. Keep it for trilobites
+  // instead of reusing it for unrelated arthropods, corals, or brachiopods.
+  if (phylum === "arthropoda" && (klass === "trilobita" || /trilobit/.test(name)))
+    return "invertebrate";
   if (
     /tracheophyta|bryophyta|spermatophyta|pteridophyta|lycopodiophyta|lycophyta|cycadophyta|angiospermae/.test(
       phylum,
@@ -112,8 +180,13 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
       return /cetacea|sirenia|desmostylia/.test(order) ? "marine" : "synapsid";
     }
     if (klass === "reptilia") {
+      if (name === "dinosauria") return "fallback";
       if (/pterosauria/.test(order)) return "pterosaur";
       if (/sauropterygia|plesiosauria|ichthyosauria|mosasauria/.test(order)) return "marine";
+      if (/crocodylia|crocodilia/.test(order)) return "crocodile";
+      if (/testudines|chelonia/.test(order)) return "turtle";
+      if (/squamata|sauria/.test(order)) return "reptile";
+      return "reptile";
     }
   }
 

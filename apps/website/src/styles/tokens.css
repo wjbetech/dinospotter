@@ -450,6 +450,23 @@ button:hover {
   --art-color: var(--art-shell);
 }
 
+.taxon-art[data-kind="brachiopod"],
+.taxon-art[data-kind="bryozoan"],
+.taxon-art[data-kind="coral"],
+.taxon-art[data-kind="echinoid"],
+.taxon-art[data-kind="crinoid"],
+.taxon-art[data-kind="starfish"],
+.taxon-art[data-kind="sponge"],
+.taxon-art[data-kind="worm"] {
+  --art-color: var(--art-shell);
+}
+
+.taxon-art[data-kind="reptile"],
+.taxon-art[data-kind="turtle"],
+.taxon-art[data-kind="crocodile"] {
+  --art-color: var(--art-reptile);
+}
+
 .callout-art[data-kind="plant"],
 .callout-art[data-kind="fern"],
 .callout-art[data-kind="leaf"] {
@@ -469,6 +486,23 @@ button:hover {
 .callout-art[data-kind="bivalve"],
 .callout-art[data-kind="gastropod"] {
   --art-color: var(--art-shell);
+}
+
+.callout-art[data-kind="brachiopod"],
+.callout-art[data-kind="bryozoan"],
+.callout-art[data-kind="coral"],
+.callout-art[data-kind="echinoid"],
+.callout-art[data-kind="crinoid"],
+.callout-art[data-kind="starfish"],
+.callout-art[data-kind="sponge"],
+.callout-art[data-kind="worm"] {
+  --art-color: var(--art-shell);
+}
+
+.callout-art[data-kind="reptile"],
+.callout-art[data-kind="turtle"],
+.callout-art[data-kind="crocodile"] {
+  --art-color: var(--art-reptile);
 }
 
 .callout-art[data-kind="theropod"] {

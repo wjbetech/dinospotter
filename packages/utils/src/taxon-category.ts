@@ -74,7 +74,23 @@ function normalize(value: string | undefined): string {
 function categoryForArtwork(kind: SvgId): FossilCategory {
   if (["theropod", "sauropod", "ornithischian"].includes(kind)) return "dinosaur";
   if (["plant", "fern", "leaf"].includes(kind)) return "plant";
-  if (["invertebrate", "ammonite", "bivalve", "gastropod"].includes(kind)) return "invertebrate";
+  if (
+    [
+      "invertebrate",
+      "ammonite",
+      "bivalve",
+      "gastropod",
+      "brachiopod",
+      "bryozoan",
+      "coral",
+      "echinoid",
+      "crinoid",
+      "starfish",
+      "sponge",
+      "worm",
+    ].includes(kind)
+  )
+    return "invertebrate";
   if (["horse", "deer", "bovid", "rhino", "pig", "rodent", "primate", "synapsid"].includes(kind))
     return "mammal";
   if (kind === "trace") return "trace";

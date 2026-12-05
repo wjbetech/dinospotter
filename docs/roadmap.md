@@ -112,14 +112,16 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Prioritize named dinosaur species and genera in the featured Mesozoic records when PBDB supplies them, retaining broader finds where necessary.
 - [x] Use PBDB common names when available, keep the accepted scientific species name visible, and use familiar aliases only for exact taxa; fall back to the scientific name when PBDB has no common name.
 - [x] Redraw all twelve animal-group icons for the atlas. Review the shared artwork at compact marker and record-row sizes.
-- [ ] Expand taxonomy-backed artwork beyond the three dinosaur groups and replace remaining name-based classification with verified classifications where available.
+- [x] Expand taxonomy-backed artwork beyond the three dinosaur groups and prefer verified PBDB classifications where they are present.
   - [x] Carry PBDB phylum, class and order into record and callout artwork, with a fallback when the classification is too broad.
   - [x] Add family-aware mammal artwork for horses, deer, bovids, rhinos and pigs, plus rodent and primate profiles where the order is known.
   - [x] Resolve supported mammal family and dinosaur clade artwork when PBDB supplies those ranks without higher-rank fields; narrow pterosaur name matching to avoid unrelated genera.
   - [x] Map PBDB angiosperm, cycad, lycophyte and fern class labels to existing plant art; keep broad Saurischia unclassified at silhouette level.
   - [x] Centralize record filter categories in shared utilities; use PBDB family and rank evidence and keep broad, unclassified reptiles from being labeled as marine.
   - [x] Enlarge callout artwork and restore distinct fossil-group colors. Review Germany, Denmark, South Korea and the United States.
-  - [ ] Extend classification coverage for groups that PBDB does not resolve at these ranks and review misleading generic artwork.
+  - [x] Add specific artwork for PBDB-resolved brachiopods, bryozoans, anthozoans, echinoids, crinoids, asteroids, sponges, annelids, turtles, crocodilians and squamates; keep unrelated or unresolved groups on the neutral fossil fallback instead of showing a misleading trilobite.
+  - [x] Use diagnostic bird orders and primate families when PBDB's broader class/order fields are missing or conflict; give specific plant orders precedence over broad or conflicting class values.
+  - [x] Review live China Cenozoic, Germany Mesozoic and Madagascar Cenozoic records in the app. Confirm mammal families, ammonites, bivalves, ferns/horsetails, bryozoans, birds, turtles, crocodilians and echinoids resolve to the intended artwork.
 - [x] Separate the twelve map-featured taxa from a broader PBDB record sample; return compact taxon summaries with a representative findspot and lazy-render the drawer in 48-row batches.
   - [x] Keep all occurrence sites on the twelve featured map cards; retain the actual recorded-site count on broader list rows and specimen dialogs.
   - [x] Cap the compact broader sample at 500 taxa and label it as a PBDB sample, not a complete country inventory; verify the payload stays below the 250 KB response budget.
@@ -139,7 +141,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 ## Stage 3 — Evidence-rich fossil content
 
 - [x] Replace the generic large dialog with a specimen view prioritizing name, taxonomic status, age, location, formation, recorded sites and source. Reviewed at desktop and covered at desktop, 768px tablet and 390px mobile widths.
-- [ ] Use PBDB classification fields where available and audit art mapping against real results from several countries; leave unknowns unclassified.
+- [x] Use PBDB classification fields where available and audit art mapping against real results from several countries; leave unsupported ranks on generic fallback art.
 - [ ] Explain how featured rank is calculated and distinguish occurrence count from scientific importance.
 - [ ] Build a field guide for fossil groups, geological time, PBDB records and the limits of modern-border maps.
 - [ ] Make saved finds robust without accounts: clear storage wording, reopen, removal and graceful storage failure. Evaluate account sync only if demand warrants it.

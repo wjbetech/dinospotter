@@ -38,7 +38,7 @@ test("taxonomy fills groups the name keywords miss", () => {
   expect(silhouetteFor("Rissoa", { phylum: "Mollusca", taxonClass: "Gastropoda" })).toBe(
     "gastropod",
   );
-  expect(silhouetteFor("Terebratula", { phylum: "Brachiopoda" })).toBe("invertebrate");
+  expect(silhouetteFor("Terebratula", { phylum: "Brachiopoda" })).toBe("brachiopod");
   expect(silhouetteFor("Carcharodon", { phylum: "Chordata", taxonClass: "Chondrichthyes" })).toBe(
     "marine",
   );
@@ -53,6 +53,65 @@ test("taxonomy fills groups the name keywords miss", () => {
   expect(silhouetteFor("Rana", { phylum: "Chordata", taxonClass: "Amphibia" })).toBe("amphibian");
   expect(silhouetteFor("Pinus", { phylum: "Spermatophyta", taxonClass: "Pinopsida" })).toBe("leaf");
   expect(silhouetteFor("Grallator", { phylum: "Chordata", taxonClass: "Reptilia" })).toBe("trace");
+});
+
+test("verified lower ranks select specific bird and primate silhouettes", () => {
+  expect(
+    silhouetteFor("Numida meleagris", {
+      phylum: "Chordata",
+      taxonClass: "Reptilia",
+      taxonOrder: "Galliformes",
+      taxonFamily: "Numididae",
+    }),
+  ).toBe("bird");
+  expect(
+    silhouetteFor("Macaca", {
+      phylum: "Chordata",
+      taxonClass: "Mammalia",
+      taxonFamily: "Cercopithecidae",
+    }),
+  ).toBe("primate");
+});
+
+test("specific plant orders override broad or conflicting class values", () => {
+  expect(
+    silhouetteFor("Equisetites", {
+      phylum: "Pteridophyta",
+      taxonClass: "Polypodiopsida",
+      taxonOrder: "Equisetales",
+    }),
+  ).toBe("plant");
+  expect(
+    silhouetteFor("Neuropteridium", { phylum: "Pteridophyta", taxonClass: "Pteropsida" }),
+  ).toBe("fern");
+  expect(silhouetteFor("Ginkgo", { taxonOrder: "Ginkgoales" })).toBe("leaf");
+});
+
+test("generic trilobite art is not reused for unrelated invertebrate phyla", () => {
+  expect(silhouetteFor("Trilobita", { phylum: "Arthropoda", taxonClass: "Trilobita" })).toBe(
+    "invertebrate",
+  );
+  expect(silhouetteFor("Echinoidea", { phylum: "Echinodermata", taxonClass: "Echinoidea" })).toBe(
+    "echinoid",
+  );
+  expect(silhouetteFor("Isocrinus", { phylum: "Echinodermata", taxonClass: "Crinoidea" })).toBe(
+    "crinoid",
+  );
+  expect(silhouetteFor("Asteroidea", { phylum: "Echinodermata", taxonClass: "Asteroidea" })).toBe(
+    "starfish",
+  );
+  expect(silhouetteFor("Pustulopora", { phylum: "Bryozoa" })).toBe("bryozoan");
+  expect(silhouetteFor("Coral", { phylum: "Cnidaria", taxonClass: "Anthozoa" })).toBe("coral");
+  expect(silhouetteFor("Sponge", { phylum: "Porifera" })).toBe("sponge");
+  expect(silhouetteFor("Unknown arthropod", { phylum: "Arthropoda" })).toBe("fallback");
+});
+
+test("reptile artwork follows specific PBDB orders before broad class", () => {
+  const reptile = { phylum: "Chordata", taxonClass: "Reptilia" };
+  expect(silhouetteFor("Crocodylia", { ...reptile, taxonOrder: "Crocodylia" })).toBe("crocodile");
+  expect(silhouetteFor("Aldabrachelys", { ...reptile, taxonOrder: "Testudines" })).toBe("turtle");
+  expect(silhouetteFor("Varanus", { ...reptile, taxonOrder: "Squamata" })).toBe("reptile");
+  expect(silhouetteFor("Unclassified Reptilia", reptile)).toBe("reptile");
 });
 
 test("mammal artwork follows verified family and order", () => {
