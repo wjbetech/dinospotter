@@ -29,6 +29,16 @@ body {
   line-height: var(--leading-body);
 }
 
+/* Keep the app shell's layout stable while JavaScript fills the header/footer. */
+#header-mount {
+  min-height: 4.75rem;
+}
+
+#footer-mount {
+  min-height: 4.75rem;
+  margin-top: auto;
+}
+
 button,
 select,
 input {
@@ -1553,6 +1563,16 @@ button:hover {
 
   .home-content h1 {
     font-size: var(--text-page-mobile);
+  }
+}
+
+@media (max-width: 767px) {
+  #header-mount {
+    min-height: 8rem;
+  }
+
+  #footer-mount {
+    min-height: 7.125rem;
   }
 }
 
