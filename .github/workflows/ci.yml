@@ -2,7 +2,7 @@ name: ci
 on: [push]
 jobs:
   perf:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -10,12 +10,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: "pnpm" }
       - uses: voidzero-dev/setup-vp@v1
-        with: { node-manager: false, cache: true, run-install: true }
+        with: { cache: true, run-install: true }
       - run: vp run -r build
       - run: vp run website#check:budget
 
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.48.0-jammy
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
 
@@ -26,9 +30,8 @@ jobs:
         with: { node-version: 22, cache: "pnpm" }
 
       - uses: voidzero-dev/setup-vp@v1
-        with: { node-manager: false, cache: true, run-install: true }
+        with: { cache: true, run-install: true }
       - run: vp run utils#build
-      - run: pnpm exec playwright install --with-deps
       - run: vp check
       - run: vp test
       - run: vp exec playwright test --config apps/website/playwright.config.ts

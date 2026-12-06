@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <path fill="currentColor" d="M12 73V37q0-11 10-11t10 11v36zM35 73V18q0-13 12-13t12 13v55zM60 73V31q0-11 11-11t11 11v42zM80 73V42q0-10 9-10t9 10v31z"/>
+  <g fill="var(--paper, #f8f6ee)"><ellipse cx="22" cy="39" rx="3" ry="6"/><ellipse cx="47" cy="21" rx="4" ry="7"/><ellipse cx="71" cy="34" rx="3" ry="5"/><ellipse cx="93" cy="44" rx="2.5" ry="4"/></g>
+  <path fill="currentColor" d="M8 73h86v5H8z"/>
+</svg>

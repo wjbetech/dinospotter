@@ -1,91 +1,52 @@
 # Implementation readiness
 
-Updated 2026-11-27. The starter-era preflight has been superseded by the
-implemented application. R5 art is complete locally. The current feature
-frontier is R6 visual sign-off and release verification; see the roadmap
-handoff for exact progress.
+Updated 2026-12-06. This page records operational constraints and current release risks. The product plan and task status live in the [roadmap](roadmap.md); visual and real-data review remain part of the release process.
 
 ## Current baseline
 
-- The website, shared utilities, Vercel `/api/occs` and `/api/taxon`, country
-  geography, seed, sprites, browser runner, and CI configuration all exist.
-- `vp install` succeeds. Build `utils` before checking a fresh checkout: its
-  workspace public export points to `dist/index.mjs`, with generated declarations.
-- `vp check` passes after the utility build. `vp test` passes 31 tests across
-  13 files. The browser suite passes 12 tests, including mocked KR CountryFocus
-  at desktop and 390px widths and an axe WCAG check.
-- `vp run --no-cache -r build` and `vp run website#check:budget` pass. Normal
-  cached task execution can fail on this Windows host with OS error 123 even
-  after compilation succeeds; this is a local Vite+ cache limitation.
-- `vp env doctor` resolves managed Node 26.13.1 and pnpm 12.4.1, but reports
-  that PATH's `node`, `npm`, and `npx` point at the system installation rather
-  than Vite+ shims. Vercel CLI reports Node 24.13.0. CI currently uses Node 22.
+- The application runs as a Vite+ workspace: `apps/website` for the MapLibre website, `packages/utils` for shared PBDB and map helpers, and root `api/` functions for PBDB proxy requests.
+- The website, field guide, browser-only saved finds, loading/error recovery, shared taxonomy artwork and self-hosted geography are implemented. Saved finds do not require accounts. The unselected globe defers its places index until a country is selected.
+- `vp check` passes; `vp test` passes 70 tests across 17 files. The full Playwright suite passes 27 journeys serially, including deferred city-label loading and back-to-globe behavior; the globe-rotation assertion can miss its timing threshold when two workers compete.
+- `vp run website#build` and `vp run website#check:budget` pass. The build emits a lazy MapLibre chunk-size advisory; the gzip budget remains below its configured limit.
+- Mobile performance is still in review. A directly comparable protected-preview check showed unselected-globe median TBT improve 14% (2.98s to 2.57s), while LCP improved from 3.3s to 3.2s and CLS remained 0. Selected-route API time was 34ms warm and 1.57s cold; the full interaction remains above the TBT target. Physical-device and field Core Web Vitals review remain open. See [`perf-budget.md`](perf-budget.md) for methods and details.
+- The current implementation is under draft [PR #19](https://github.com/wjbetech/dinospotter/pull/19).
+- Production observability code now includes privacy-filtered Vercel page-view integration and bounded PBDB proxy failure logs. Web Analytics is enabled on the Hobby project; deployed intake and log verification remain open until PR #19 is live; see [`observability.md`](observability.md).
 
-## Recorded infrastructure choices
+## Recorded decisions
 
-| ID  | Recorded decision                                                                                                                             | Current evidence                                                                                                                                                                 |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D4  | Self-host the light style, country polygons, and trimmed Natural Earth places; no external tiles, rivers, regional borders, or island insets. | Style and geography load locally. Phase 7 uses 50m places because the 110m file only contained Seoul for KR. See `public/geo/ATTRIBUTION.md`.                                    |
-| D5  | Use `vercel dev --listen 3000` from the repository root for full-stack work; `vp run dev` is frontend-only.                                   | Live KR occurrence and taxon routes responded successfully. `vercel.json` invokes Vite+ with the website root directly.                                                          |
-| D6  | CDN cache headers do not prove a stale payload. Proxy returns `stale=false`; matching session/seed fallback belongs to the client.            | This is the existing proxy/client design, not a persistent stale-response cache. Broader retry/cache guarantees have not been re-certified in this refurb.                       |
-| D7  | Vitest for pure/proxy tests; pinned Playwright for browser paths; axe for DOM checks; Lighthouse against a production preview.                | Playwright now starts its own frontend on port 4175, uses mocked API responses for the new feature, and is invoked in CI. Lighthouse was run locally; CI does not yet invoke it. |
+| ID  | Decision                                                                                                                       | Evidence and constraint                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D4  | Self-host the light MapLibre style, Natural Earth country outlines and selected places. Do not rely on external basemap tiles. | All geography is pinned to Natural Earth v5.1.2 and verified against its source. Licensing and regeneration steps are in [`ATTRIBUTION.md`](../apps/website/public/geo/ATTRIBUTION.md).   |
+| D5  | Use `vercel dev --listen 3000` from the repository root for full-stack local work.                                             | `vp run dev` starts the frontend only; its `/api` proxy expects the Vercel server on port 3000. `vercel.json` starts the configured website and API functions.                            |
+| D6  | Keep PBDB requests behind the Vercel API and treat stale edge responses distinctly from session/seed fallback.                 | The proxy uses bounded upstream requests and edge caching. The client reads `x-vercel-cache: STALE`, while cached browser records and the US Mesozoic seed have separate degraded states. |
+| D7  | Use Vite+ checks, Vitest, Playwright and Lighthouse CI as the automated quality gates.                                         | `lighthouserc.json` asserts LCP ≤2.5s and CLS ≤0.1; its navigation-only INP check is a warning because no interaction is sampled. Field/device validation is not replaced by CI.          |
 
-## Reproducible local checks
+## Fresh checkout and local checks
 
-Run these from `C:\WebDev\my-apps\dinospotter` in this order:
+Run commands from the repository root. Build the shared package before the first website build because its package export points to generated `dist/` files.
 
-```powershell
+```sh
 vp install
 vp run utils#build
 vp check
 vp test
-vp exec playwright test --config apps/website/playwright.config.ts
+vp exec playwright test --config apps/website/playwright.config.ts --workers=1
 vp run --no-cache -r build
 vp run website#check:budget
 ```
 
-The browser runner starts its own server; it does not require live PBDB. The
-new KR fixture covers stable placement, 12 named callouts with no overflow chip, city
-selection, metric scale, keyboard modal/focus return, era clearing, and the
-mobile rail. The existing navigation-only F1 smoke can still use seed fallback.
+`vp run dev` starts the frontend only. For the configured full-stack session, use `vercel dev --listen 3000`. `vp run dev:all` starts the frontend, Vercel server and production preview together.
 
 ## Deployment contract
 
-- Vercel project root: repository root; production frontend output:
-  `apps/website/dist`.
-- Build: utilities first, website second, as recorded in `vercel.json`.
-- API functions remain under root `api/`, importing the built utility export.
-- Frontend requests are relative `/api/*`; the browser never requests PBDB directly.
-- The local server is not a production deployment or proof of preview settings.
-  Remote project runtime/environment settings were not changed or re-certified.
+- Vercel project root is the repository root.
+- `vercel.json` builds `utils` before `website` and publishes `apps/website/dist`.
+- API functions remain under root `api/`; browser requests use relative `/api/*` routes and do not call PBDB directly.
+- The map plots fossil findings over modern boundaries and present-day coordinates. It does not depict ancient coastlines or land positions.
 
-## Remaining release checks
+## Remaining release risks
 
-- R5 is implemented with eight original single-fill clade SVGs plus
-  `footprint.svg`; each callout renders a moss silhouette and an `aria-hidden`
-  footprint. CountryFocus switches to Mercator and uses extra sea-margin
-  padding to keep the selected country framed among floating desktop callouts.
-- R6.3 visual adjustments are implemented: dimensional atlas surface, stronger
-  colored borders, globe return control, top-12-only map and drawer, and desktop
-  floating cards. R6.2 still needs human comparison against `example.png`.
-- Visual refinement follow-up adds plant, bird, trace-fossil, and invertebrate
-  silhouettes, context-appropriate footprint marks, map contour textures,
-  collision-safe callout spacing, active leader highlighting, and compact shared
-  specimen artwork in the map and drawer.
-- `places.geojson` retains all 494 features and is compacted to 75,120 bytes;
-  the JSON content is semantically identical to the checked-in source.
-- R6's final human comparison against `docs/research/asset/example.png` remains
-  open. Agent live checks of KR, US, and CH do not substitute for that sign-off.
-- The exact version of the original country-polygon extract is not recorded.
-  Its Natural Earth provenance is documented; exact version confirmation remains.
-- A local Lighthouse mobile-profile homepage run measured LCP 1.37s, TBT 0ms,
-  and CLS 0.0052. INP was absent from the navigation-only report, so neither this
-  run nor the existing Lighthouse config proves the INP threshold.
-- After R5, three Lighthouse production-preview homepage runs measured LCP
-  1.359–1.362s and TTFB 1.5–2.3ms; INP remained unmeasured. A separate KR URL
-  probe measured 2.97s LCP while the local `/api/occs` request took about 2.9s;
-  remeasure that route against a deployed preview before release.
-- Production build, artifact budget, browser/axe checks, and homepage Lighthouse
-  pass locally. Before release, verify remote preview settings, recheck the KR
-  route against the deployed API, and perform a production smoke check. No
-  deployment was performed in this session.
+- Resolve the local/preview mobile cold-start performance gap and review on a physical mid-range device.
+- Add privacy-conscious production error and usage visibility for broken routes and upstream failure rates.
+- Complete production smoke, accessibility, source/content and human visual review as listed in the roadmap.
+- The repository currently has no source-code license file; choose and document one before treating the code as reusable open source. Map data licensing is documented separately.
