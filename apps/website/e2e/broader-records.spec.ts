@@ -47,11 +47,8 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await page.goto("/?cc=KR&era=Mesozoic");
   await expect(page.locator(".callout")).toHaveCount(8);
   await expect(page.locator(".card")).toHaveCount(48);
-  await expect(page.locator(".results-summary")).toContainText(
-    "65 fossil groups in this PBDB sample",
-  );
-  await expect(page.locator(".results-summary")).toContainText("12 featured on map");
-  await expect(page.getByText(/Map picks use PBDB occurrence records/)).toBeVisible();
+  await expect(page.locator(".results-summary")).toContainText("65 of 65 groups");
+  await expect(page.locator(".results-summary")).toContainText("12 on map");
   const results = page.locator(".workspace-results");
   const initialViewportY = await page.evaluate(() => window.scrollY);
   const scrollMetrics = await results.evaluate((element) => ({

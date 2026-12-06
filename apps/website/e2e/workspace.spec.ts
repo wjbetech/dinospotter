@@ -42,7 +42,7 @@ test("Lithuania era categories follow PBDB taxonomy and filter the matching rows
     });
   });
   await page.goto("/?cc=LT&era=Cenozoic");
-  const category = page.getByLabel("Fossil category");
+  const category = page.getByLabel("Fossil group");
   await expect(category.locator('option[value="invertebrate"]')).toHaveText("Invertebrates (2)");
   await expect(category.locator('option[value="plant"]')).toHaveCount(0);
 
@@ -54,13 +54,13 @@ test("Lithuania era categories follow PBDB taxonomy and filter the matching rows
   await expect(page.locator(".callout")).toHaveCount(2);
   await expect(page.locator(".callout")).toContainText(["Sample shark A", "Sample shark B"]);
   await expect(page.locator('.callout[aria-label="Sample fern"]')).toHaveCount(0);
-  await expect(page.locator(".results-summary")).toContainText("2 of 5 fossil groups");
+  await expect(page.locator(".results-summary")).toContainText("2 of 5 groups");
   await expect(page).toHaveURL(/category=marine/);
 
   await category.selectOption("plant");
   await expect(page.locator(".card")).toHaveCount(1);
   await expect(page.locator('.callout[aria-label="Sample fern"]')).toHaveCount(1);
-  await expect(page.locator(".results-summary")).toContainText("1 of 5 fossil groups");
+  await expect(page.locator(".results-summary")).toContainText("1 of 5 groups");
 
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(page.locator(".card")).toHaveCount(5);
@@ -113,7 +113,7 @@ test("dinosaur-rich and plant-rich countries keep map picks aligned with filters
   });
 
   await page.goto("/?cc=US&era=Mesozoic");
-  const category = page.getByLabel("Fossil category");
+  const category = page.getByLabel("Fossil group");
   await expect(category.locator('option[value="dinosaur"]')).toHaveText("Dinosaurs (3)");
   await category.selectOption("dinosaur");
   await expect(page.locator(".card")).toHaveCount(3);
@@ -167,14 +167,15 @@ test("search, linked selection and persistent saved collection", async ({ page }
   );
   await page.goto("/?cc=KR&era=Mesozoic");
   await expect(page.locator(".callout")).toHaveCount(2);
-  const category = page.getByLabel("Fossil category");
+  const category = page.getByLabel("Fossil group");
   await expect(category).toHaveAttribute("aria-describedby", "category-help");
-  await expect(page.locator("#category-help")).toContainText("PBDB classification where available");
-  const search = page.getByRole("searchbox", { name: "Find ancient life" });
+  await expect(page.locator("#category-help")).toContainText("PBDB taxonomy where available");
+  const search = page.getByRole("searchbox", { name: "Search records" });
   await search.fill("ammon");
   await expect(page.locator(".card")).toHaveCount(1);
   await expect(page).toHaveURL(/q=ammon/);
   await search.fill("");
+  await page.getByText("Formation and interval", { exact: true }).click();
   await page.getByLabel("Geological formation").selectOption({ label: "Gyeongsang (1)" });
   await expect(page.locator(".card")).toHaveCount(1);
   await page.getByLabel("Geological interval").selectOption({ label: "Cretaceous (2)" });
@@ -195,7 +196,7 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.locator(".card")).toHaveCount(2);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await page.getByLabel("Fossil category").selectOption("dinosaur");
+  await page.getByLabel("Fossil group").selectOption("dinosaur");
   await expect(page.locator(".card")).toHaveCount(1);
   await expect(page).toHaveURL(/category=dinosaur/);
   await page.locator('.card[data-tid="txn:1"]').hover();

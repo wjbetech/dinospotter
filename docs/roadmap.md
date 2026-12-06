@@ -71,11 +71,11 @@ Keep the muted green atlas visual language, evidence from the Paleobiology Datab
 
 **Scope:** Concern 8. Improve the country and records panel after its content and scroll behavior are correct.
 
-- [ ] Review the current panel at desktop, tablet and mobile widths. Mark where the country/era context, filters, match count, result list and recovery states compete for attention.
-- [ ] Group controls and results into clear sections with concise labels, consistent spacing and stronger distinction between primary context, secondary filters and supporting metadata.
-- [ ] Improve record-row scanability: make the familiar taxon name the first read, preserve accepted scientific identification, and de-emphasize formation, age and occurrence count without sacrificing contrast.
-- [ ] Tune surface depth, borders, selected/focus states and control density using shared design tokens. Keep the muted green atlas palette and keep the map visually dominant.
-- [ ] Review loading, empty, error, no-results and saved states alongside populated rows so the panel feels like one coherent system.
+- [x] Review the current panel at desktop, tablet and mobile widths. The desktop review found excessive vertical filter weight and an irrelevant dinosaur-specific note on plant pages; tablet/mobile list measurements and state flows were checked in the browser suite.
+- [x] Group controls and results into clear sections with concise labels, consistent spacing and stronger distinction between primary context, secondary filters and supporting metadata. Search and fossil group stay prominent; formation and interval live under an accessible disclosure.
+- [x] Improve record-row scanability: make the familiar taxon name the first read, preserve accepted scientific identification, and group formation, age and occurrence count into quieter compact metadata.
+- [x] Tune surface depth, borders, selected/focus states and control density using shared design tokens. Keep the muted green atlas palette and keep the map visually dominant.
+- [x] Review loading, empty, error, no-results and saved states alongside populated rows so the panel feels like one coherent system. Loading, empty, error and no-results states occupy the same bounded list area; saved finds remain in the matching raised card treatment.
 
 **Acceptance:** At a glance, visitors can tell which country and era they are viewing, how to narrow results, how many results match, and where the list begins. Typography and contrast remain readable at all target widths; the refreshed panel does not compete with the map or specimen dialog.
 

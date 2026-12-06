@@ -57,7 +57,7 @@ test("shows a familiar label beside the accepted species name", async ({ page })
   await expect(page.locator(".card").filter({ hasText: "Allosaurus" })).toContainText(
     "Allosaurus fragilis",
   );
-  const search = page.getByRole("searchbox", { name: "Find ancient life" });
+  const search = page.getByRole("searchbox", { name: "Search records" });
   await search.fill("tyrant lizard king");
   await expect(page.locator(".card")).toHaveCount(1);
   await expect(page.locator(".card")).toContainText("T. rex");
