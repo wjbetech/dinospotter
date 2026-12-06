@@ -1,5 +1,5 @@
 import { taxonUrl, toTaxonDetail } from "../packages/utils/dist/index.mjs";
-import { logProxyFailure } from "./observability.ts";
+import { logProxyFailure } from "./observability.js";
 
 function retryAfterHeader(value: string | null): string {
   if (!value) return "2";

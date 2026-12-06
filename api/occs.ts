@@ -7,7 +7,7 @@ import {
   artworkFor,
 } from "../packages/utils/dist/index.mjs";
 import type { Era } from "../packages/utils/dist/index.mjs";
-import { logProxyFailure } from "./observability.ts";
+import { logProxyFailure } from "./observability.js";
 
 export interface ApiError {
   error: "invalid_request" | "rate_limited" | "upstream" | "timeout" | "schema";
