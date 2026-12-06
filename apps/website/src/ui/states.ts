@@ -24,11 +24,3 @@ export function copyFor(status: Status, country: string | null, era: Era): strin
 
   return "";
 }
-
-export function renderFootnote(): HTMLElement {
-  const footnoteEl = document.createElement("p");
-
-  footnoteEl.textContent = "Fossil sites are shown at their present-day coordinates.";
-
-  return footnoteEl;
-}

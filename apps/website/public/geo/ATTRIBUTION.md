@@ -29,5 +29,6 @@
   not current population estimates.
 - The local `styles/light.json` uses no external tile, sprite or glyph sources;
   map geography is served from the bundled GeoJSON above. MapLibre GL JS 6.7.0
-  is BSD-3-Clause licensed (see its package `LICENSE.txt`). Its attribution
-  control remains visible in the map UI.
+  is BSD-3-Clause licensed (see its package `LICENSE.txt`). Source and license
+  details are available from the site's persistent **Map sources** link; the
+  map canvas does not show a separate attribution control.

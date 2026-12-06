@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("KR: top taxa, floating callouts, cities, scale, modal and globe return", async ({ page }) => {
+test("KR: top taxa, floating callouts, cities, modal and globe return", async ({ page }) => {
   await page.goto("/?cc=KR&era=Mesozoic");
   const callouts = page.locator(".callout");
   await expect(callouts).toHaveCount(8);
@@ -84,7 +84,12 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
     (nodes) => new Set(nodes.map((node) => (node as HTMLElement).style.top)).size,
   );
   expect(heights).toBeGreaterThan(2);
-  await expect(page.locator(".maplibregl-ctrl-scale")).toBeVisible();
+  await expect(page.locator(".maplibregl-ctrl-scale")).toHaveCount(0);
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toHaveCount(0);
+  await expect(page.locator("#hint")).toHaveCount(0);
+  await expect(
+    page.getByText("Fossil sites are shown at their present-day coordinates."),
+  ).toHaveCount(0);
   await expect(page.locator("#globe")).toHaveAttribute("data-country", "KR");
   await expect(page.locator("#globe")).toHaveAttribute("data-projection", "mercator");
   await expect(page.locator("#globe")).toHaveAttribute(
@@ -158,7 +163,18 @@ test("KR: top taxa, floating callouts, cities, scale, modal and globe return", a
   await expect(page.locator("#globe")).toHaveAttribute("data-country", "");
   await expect(page.locator("#globe")).toHaveAttribute("data-projection", "globe");
   await expect(page.locator("#globe")).toHaveAttribute("data-boundary-scale", "110m");
+  await expect(page.locator("#globe")).toHaveAttribute("data-globe-center", /127\./);
   await expect(page.getByRole("button", { name: "Back to globe" })).toBeHidden();
+  await expect(page).not.toHaveURL(/cc=/);
+
+  const koreaCenter = await page.locator("#globe").getAttribute("data-globe-center");
+  await page.locator('select[aria-label="Country"]').selectOption("DE");
+  await expect(page.locator("#globe")).toHaveAttribute("data-country", "DE");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Back to globe" }).click();
+  await expect(page.locator("#globe")).toHaveAttribute("data-projection", "globe");
+  await expect(page.locator("#globe")).toHaveAttribute("data-globe-center", /,/);
+  expect(await page.locator("#globe").getAttribute("data-globe-center")).not.toBe(koreaCenter);
   await expect(page).not.toHaveURL(/cc=/);
 });
 

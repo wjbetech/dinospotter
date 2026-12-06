@@ -21,11 +21,11 @@ Keep the muted green atlas visual language, evidence from the Paleobiology Datab
 
 **Scope:** Concerns 1–4. Remove map clutter, retain required source information elsewhere, and make globe return preserve the selected location.
 
-- [ ] Remove the MapLibre metric scale from Explore and the MapLibre label/icon from the map frame. Check the MapLibre and Natural Earth notices in `apps/website/public/geo/ATTRIBUTION.md`; keep any required license/source links available in the site’s Map sources destination.
-- [ ] Remove the separate present-day-coordinate bar beneath the map and reclaim its space. Keep the modern-coordinate explanation in the field guide or another unobtrusive explanatory location so removing the bar does not make the map misleading.
-- [ ] On “Back to globe,” capture the focused country’s geographic center before clearing country selection. Return to globe projection at a world-scale zoom centered on that country; do not jump to `[0, 20]`.
-- [ ] Restyle the button with the shared app control tokens and Lucide arrow icon. Preserve a clear label, focus ring, hit target, and placement above map content.
-- [ ] Respect reduced motion when animating from country view to globe view.
+- [x] Remove the MapLibre metric scale from Explore and the MapLibre label/icon from the map frame. Check the MapLibre and Natural Earth notices in `apps/website/public/geo/ATTRIBUTION.md`; keep any required license/source links available in the site’s Map sources destination.
+- [x] Remove the separate present-day-coordinate bar beneath the map and reclaim its space. Keep the modern-coordinate explanation in the field guide or another unobtrusive explanatory location so removing the bar does not make the map misleading.
+- [x] On “Back to globe,” capture the focused country’s geographic center before clearing country selection. Return to globe projection at a world-scale zoom centered on that country; do not jump to `[0, 20]`.
+- [x] Restyle the button with the shared app control tokens and Lucide arrow icon. Preserve a clear label, focus ring, hit target, and placement above map content.
+- [x] Respect reduced motion when animating from country view to globe view.
 
 **Acceptance:** No scale, MapLibre logo/attribution, or footnote bar remains inside or under the Explore map; source credits remain discoverable. Returning from several different countries clears selected-country UI and URL state while showing the globe with the former country at its center. The transition works with reduced motion, mouse, touch and keyboard at desktop and mobile widths.
 

@@ -101,19 +101,24 @@ button {
   z-index: 4;
   top: 14px;
   left: 14px;
-  border: 1px solid var(--surface-sheen);
-  background: var(--surface-overlay);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
   color: var(--ink);
   box-shadow: var(--shadow-control);
-  backdrop-filter: blur(8px);
+  font-weight: 600;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
 }
 
-#hint {
-  margin: 0;
-  padding: 10px 16px;
-  background: var(--paper);
-  color: var(--ink-soft);
-  font-size: var(--text-caption);
+#back-to-globe:hover {
+  transform: translateY(-1px);
+  background: var(--surface-warm);
+  box-shadow: var(--shadow-raised);
 }
 
 #drawer {
@@ -1272,10 +1277,6 @@ button:hover {
   box-shadow: 0 24px 80px var(--shadow-ink);
   opacity: 0.9;
   pointer-events: none;
-}
-
-.is-home .maplibregl-ctrl-scale {
-  display: none;
 }
 
 .home-screen::after {
