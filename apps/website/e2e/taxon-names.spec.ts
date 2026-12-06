@@ -24,6 +24,15 @@ test("shows a familiar label beside the accepted species name", async ({ page })
             sfm: "Example Formation",
             sites: [{ lng: -103.8, lat: 47.1 }],
           },
+          {
+            tid: "txn:1",
+            tna: "Allosaurus fragilis",
+            commonName: "allosaur",
+            eag: 155,
+            lag: 145,
+            sfm: "Morrison Formation",
+            sites: [{ lng: -105, lat: 39 }],
+          },
         ],
       },
     }),
@@ -40,6 +49,23 @@ test("shows a familiar label beside the accepted species name", async ({ page })
   await expect(page.locator(".card").filter({ hasText: "T. rex" })).toContainText(
     "Tyrannosaurus rex",
   );
+  const allosaurusCallout = page.locator('.callout[aria-label="Allosaurus, Allosaurus fragilis"]');
+  await expect(allosaurusCallout.locator(".callout-name")).toContainText("Allosaurus");
+  await expect(allosaurusCallout.locator(".callout-scientific-name")).toHaveText(
+    "Allosaurus fragilis",
+  );
+  await expect(page.locator(".card").filter({ hasText: "Allosaurus" })).toContainText(
+    "Allosaurus fragilis",
+  );
+  const search = page.getByRole("searchbox", { name: "Find ancient life" });
+  await search.fill("tyrant lizard king");
+  await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page.locator(".card")).toContainText("T. rex");
+  await search.fill("Tyrannosaurus rex");
+  await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page.locator(".card")).toContainText("T. rex");
+  await search.fill("");
+  await expect(page.locator(".card")).toHaveCount(3);
 
   const ammoniteCallout = page.getByRole("button", { name: "Phyllopachyceras infundibulum" });
   await expect(ammoniteCallout.locator(".callout-name")).toHaveText(
@@ -50,4 +76,8 @@ test("shows a familiar label beside the accepted species name", async ({ page })
   await rexCallout.click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: "T. rex" })).toBeVisible();
   await expect(page.locator(".taxon-scientific-name")).toHaveText("Tyrannosaurus rex");
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.locator(".card").filter({ hasText: "Allosaurus" }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Allosaurus" })).toBeVisible();
+  await expect(page.locator(".taxon-scientific-name")).toHaveText("Allosaurus fragilis");
 });
