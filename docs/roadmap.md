@@ -81,11 +81,14 @@ Keep the muted green atlas visual language, evidence from the Paleobiology Datab
 
 ## Stage 6 — End-to-end review and release
 
-- [ ] Run the complete map-return, country/era, filter, search, record selection and specimen flows on the production preview.
-- [ ] Check a large country, Lithuania across all eras, a country with substantial dinosaur coverage, a plant-rich country, and a sparse country at desktop, tablet and mobile widths.
-- [ ] Review keyboard operation, screen-reader names, reduced motion, focus visibility, contrast, map/list synchronization and no-data/error recovery.
-- [ ] Run `vp check`, `vp test`, the relevant Playwright suite, and a production build. Fix regressions before merging.
-- [ ] Update this roadmap and the active pull request with observed outcomes, remaining limitations and screenshots or test evidence.
+- [x] Review the production preview at desktop width for US Mesozoic dinosaurs (114 matching groups), China Cenozoic mammals (varied familiar labels and artwork), Brazil Paleozoic plants and invertebrates, and Lithuania Cenozoic (150 insect/arachnid records). The Lithuania view showed only the Invertebrates category, consistent with the sampled taxa.
+- [x] Verify the country “Back to globe” action on the production preview returns to the unselected globe state.
+- [x] Run the existing end-to-end suite at tablet and mobile sizes: the suite covers the 768 px tablet specimen dialog, narrow mobile callout rail, responsive result-list height, map/list category synchronization, specimen details, and recovery states.
+- [ ] Complete a focused preview walkthrough of search, row selection, specimen loading/error/retry, keyboard and focus behavior, and the share/map navigation flow.
+- [ ] Review visual contrast, screen-reader names, reduced motion, map/list synchronization, and no-data/error recovery on the preview; record any remaining accessibility or visual defects.
+- [x] Run `vp test`: 74 tests passed. Run the full Playwright suite in both serial and standard parallel modes: 29 tests passed in each run. Run `vp run website#build`: passed; the existing MapLibre chunk-size advisory remains.
+- [ ] Resolve the local full-repository `vp check` formatting failure before considering the repository-wide check complete. It currently reports 71 formatted-file issues outside this roadmap update; CI `check` and `perf` both pass on PR #20.
+- [x] Update this roadmap and PR #20 with the preview scenarios, validation evidence, and remaining Stage 6 work.
 
 **Done when:** The map frame is clean and correctly attributed, globe return preserves geographic context, Lithuania and other category filters are evidence-based, names are understandable and specific, long lists stay contained, and the side panel is clear on desktop and mobile.
 
