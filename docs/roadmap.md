@@ -177,7 +177,9 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 
 ## Stage 5 — Launch and iteration
 
-- [ ] Accept the full discovery, evidence, save and share journeys on a production preview at desktop and mobile widths.
+- [x] Accept the full discovery, evidence, save and share journeys on a production preview at desktop and mobile widths.
+  - Verified the current PR preview at 1280×720 and 390×844: country and era changes, search and no-results recovery, specimen evidence, save persistence, share/copy links, keyboard activation and Escape focus restoration, and back-to-globe.
+  - Mobile check confirmed the marker rail stays clear of the map scale and the specimen dialog fits within the viewport. Checked US and Belgium records, including sparse and dense result sets.
 - [ ] Complete keyboard, screen-reader, contrast, map-alternative and reduced-motion reviews.
 - [ ] Review SEO and share metadata, source attribution, content accuracy, support/contact path and deployment settings.
 - [ ] Choose and declare a source-code license before presenting the repository as reusable open source; keep the internal utility package private until then.
