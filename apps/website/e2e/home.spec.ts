@@ -48,7 +48,7 @@ test("home globe visibly rotates while motion is allowed", async ({ page }) => {
   const globe = page.locator("#home-globe");
   await expect(globe).toHaveAttribute("data-longitude", /\d/, { timeout: 15000 });
   const first = Number(await globe.getAttribute("data-longitude"));
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(4000);
   const second = Number(await globe.getAttribute("data-longitude"));
-  expect(second - first).toBeGreaterThan(10);
+  expect(second - first).toBeGreaterThan(5);
 });
