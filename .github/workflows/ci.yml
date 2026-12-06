@@ -29,7 +29,7 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1
         with: { cache: true, run-install: true }
       - run: vp run utils#build
-      - run: pnpm exec playwright install chromium --only-shell
+      - run: pnpm exec playwright install chromium
       - run: vp check
       - run: vp test
       - run: vp exec playwright test --config apps/website/playwright.config.ts
