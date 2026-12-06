@@ -83,8 +83,7 @@ button {
 }
 
 #globe {
-  height: clamp(520px, calc(100dvh - 150px), 840px);
-  min-height: 0;
+  height: clamp(520px, calc(100dvh - 112px), 1000px);
 }
 
 #globe[data-projection="globe"] {
@@ -99,8 +98,8 @@ button {
 #back-to-globe {
   position: absolute;
   z-index: 4;
-  top: 14px;
-  left: 14px;
+  top: 8px;
+  left: 8px;
   min-height: 44px;
   padding: 10px 16px;
   border: 1px solid var(--line);
@@ -1511,6 +1510,8 @@ button:hover {
 @media (max-width: 850px) {
   #app {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
   }
 
   #map-panel {

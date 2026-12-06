@@ -49,6 +49,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("KR: top taxa, floating callouts, cities, modal and globe return", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?cc=KR&era=Mesozoic");
   const callouts = page.locator(".callout");
   await expect(callouts).toHaveCount(8);
@@ -65,6 +66,13 @@ test("KR: top taxa, floating callouts, cities, modal and globe return", async ({
     const { x, y, width, height } = node.getBoundingClientRect();
     return { x, y, width, height };
   });
+  const mapBox = await page.locator("#map-panel").evaluate((node) => {
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  expect(backBox.x - mapBox.x).toBe(9);
+  expect(backBox.y - mapBox.y).toBe(9);
+  expect(mapBox.height).toBeGreaterThanOrEqual(686);
   const calloutBoxes = await callouts.evaluateAll((nodes) =>
     nodes.map((node) => {
       const { x, y, width, height } = node.getBoundingClientRect();
