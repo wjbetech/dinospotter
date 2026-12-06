@@ -34,12 +34,15 @@ export async function loadBlurbs(): Promise<EpochBlurb[]> {
 
 export function renderEraStrip(active: Era, dots: Record<Era, string>): HTMLElement {
   const group = document.createElement("div");
+  group.className = "my-4 flex gap-2";
 
   group.setAttribute("role", "radiogroup");
   group.setAttribute("aria-label", "Geological era");
 
   for (const era of ["Paleozoic", "Mesozoic", "Cenozoic"] as Era[]) {
     const btn = document.createElement("button");
+    btn.className =
+      "min-h-11 min-w-0 flex-1 rounded-[var(--radius-control)]! border-boundary! bg-surface! px-2! py-2! text-[length:var(--text-caption)]! font-semibold! text-ink! transition-colors hover:border-moss! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[checked=true]:border-moss! aria-[checked=true]:bg-moss! aria-[checked=true]:text-on-moss!";
     btn.setAttribute("role", "radio");
     btn.setAttribute("aria-checked", String(era === active));
     btn.textContent = era;
@@ -57,30 +60,72 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
   const key = `${countryCode}:${era}`;
   const current = parseUrl(location.search);
   const txn = current.countryCode === countryCode && current.era === era ? current.txn : null;
+  const filters =
+    current.countryCode !== countryCode
+      ? { query: "", category: "all" as const, formation: "", interval: "" }
+      : current.era === era
+        ? current.filters
+        : { ...current.filters, formation: "", interval: "" };
   if (pushHistory && (current.countryCode !== countryCode || current.era !== era)) {
-    history.pushState(null, "", "?" + serializeUrl(countryCode, era, txn));
+    history.pushState(null, "", "?" + serializeUrl(countryCode, era, txn, filters));
   }
   const cached = store.loadSession(key) as { payload?: SitePayload | null } | null;
-  store.setState({ era, payload: null, status: countryCode ? "loading" : "idle", sequence });
+  const cachedPayload = Array.isArray(cached?.payload?.cards)
+    ? { ...cached.payload, cards: cached.payload.cards.slice(0, 12) }
+    : null;
+  store.setState({
+    era,
+    payload: cachedPayload,
+    status: !countryCode ? "idle" : cachedPayload ? "cached" : "loading",
+    dataSource: cachedPayload ? "session" : null,
+    retryAfterSeconds: 0,
+    sequence,
+  });
   if (!countryCode) return;
-  if (Array.isArray(cached?.payload?.cards)) {
-    const payload = { ...cached.payload, cards: cached.payload.cards.slice(0, 12) };
-    store.setState({
-      era,
-      payload,
-      status: payload.cards.length ? "ready" : "empty",
-      sequence,
-    });
-    return;
-  }
   try {
     const res = await fetch(`/api/occs?cc=${countryCode}&era=${era}`);
+    if (res.status === 429) {
+      const retryAfterSeconds = Number(res.headers.get("Retry-After") ?? "2");
+      store.setState({
+        era,
+        payload: cachedPayload,
+        status: "rate-limited",
+        dataSource: cachedPayload ? "session" : null,
+        retryAfterSeconds:
+          Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0 ? retryAfterSeconds : 2,
+        sequence,
+      });
+      return;
+    }
     if (!res.ok) throw new Error("upstream");
     const response = (await res.json()) as SitePayload;
     if (!Array.isArray(response.cards)) throw new Error("schema");
-    const payload = { ...response, cards: response.cards.slice(0, 12) };
-    store.setState({ era, payload, status: payload.cards.length ? "ready" : "empty", sequence });
+    const edgeStale = res.headers.get("x-vercel-cache")?.toUpperCase() === "STALE";
+    const payload = {
+      ...response,
+      stale: Boolean(response.stale || edgeStale),
+      cards: response.cards.slice(0, 12),
+    };
+    store.setState({
+      era,
+      payload,
+      status:
+        payload.stale && payload.cards.length ? "stale" : payload.cards.length ? "ready" : "empty",
+      dataSource: "network",
+      retryAfterSeconds: 0,
+      sequence,
+    });
   } catch {
+    if (cachedPayload) {
+      store.setState({
+        era,
+        payload: cachedPayload,
+        status: "degraded",
+        dataSource: "session",
+        sequence,
+      });
+      return;
+    }
     if (countryCode === "US" && era === "Mesozoic") {
       try {
         const seed = (await fetch("/data/seed/US-Mesozoic.json").then((r) =>
@@ -90,6 +135,7 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
           era,
           payload: { ...seed, cards: seed.cards.slice(0, 12) },
           status: "degraded",
+          dataSource: "seed",
           sequence,
         });
         return;
@@ -97,15 +143,19 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
         /* The regular error state also covers a missing seed. */
       }
     }
-    store.setState({ era, payload: null, status: "degraded", sequence });
+    store.setState({ era, payload: null, status: "error", dataSource: null, sequence });
   }
 }
 
 const init = parseUrl(location.search);
 if (location.pathname !== "/" || init.countryCode)
-  history.replaceState(null, "", "?" + serializeUrl(init.countryCode, init.era, init.txn));
+  history.replaceState(
+    null,
+    "",
+    "?" + serializeUrl(init.countryCode, init.era, init.txn, init.filters),
+  );
 window.addEventListener("popstate", () => {
   const { countryCode, era } = parseUrl(location.search);
-  store.setState({ countryCode, payload: null, status: "idle" });
+  store.setState({ countryCode, payload: null, status: "idle", dataSource: null });
   void selectEra(era, false);
 });

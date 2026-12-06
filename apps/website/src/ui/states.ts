@@ -3,7 +3,7 @@ import type { Status } from "../store.ts";
 
 export function copyFor(status: Status, country: string | null, era: Era): string {
   if (!country) {
-    return "Pick a country to start!";
+    return "Choose a country to see its featured fossil records.";
   }
 
   if (status == "loading") {
@@ -11,15 +11,15 @@ export function copyFor(status: Status, country: string | null, era: Era): strin
   }
 
   if (status === "degraded") {
-    return "PBDB Dinosaur Database is unavailable. Showing cached data.";
+    return "The Paleobiology Database is unavailable. Try again to load fossil records.";
   }
 
   if (status === "empty") {
-    return `No recorded taxonomical data for ${country} in the ${era} Era. Try another era!`;
+    return `No fossil records found for ${country} in the ${era}. Choose another era to explore more records.`;
   }
 
   if (status === "error") {
-    return "Error occurred. Please try again.";
+    return "Fossil records could not be loaded. Try again.";
   }
 
   return "";
@@ -28,7 +28,7 @@ export function copyFor(status: Status, country: string | null, era: Era): strin
 export function renderFootnote(): HTMLElement {
   const footnoteEl = document.createElement("p");
 
-  footnoteEl.textContent = "Sites plotted at modern coordinates.";
+  footnoteEl.textContent = "Fossil sites are shown at their present-day coordinates.";
 
   return footnoteEl;
 }

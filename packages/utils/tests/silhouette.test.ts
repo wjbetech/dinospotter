@@ -1,5 +1,13 @@
 import { expect, test } from "vite-plus/test";
-import { silhouetteFor } from "utils";
+import { artworkFor, silhouetteFor } from "../src/silhouette.ts";
+
+test("specific birds and trace fossils retain their artwork within dinosaur clades", () => {
+  expect(artworkFor("Aves", { taxonClass: "Aves", verifiedGroup: "theropod" })).toBe("bird");
+  expect(artworkFor("Grallator", { verifiedGroup: "theropod" })).toBe("trace");
+  expect(silhouetteFor("Nautilus", { phylum: "Mollusca", taxonClass: "Cephalopoda" })).toBe(
+    "fallback",
+  );
+});
 
 test("silhouetteFor pins order", () => {
   expect(silhouetteFor("Pterodactylus")).toBe("pterosaur");
@@ -23,4 +31,138 @@ test("shells and plant organs receive distinct specimen art", () => {
   expect(silhouetteFor("Cladophlebis")).toBe("fern");
   expect(silhouetteFor("Nilsonia")).toBe("leaf");
   expect(silhouetteFor("Mystery animal")).toBe("fallback");
+});
+
+test("taxonomy fills groups the name keywords miss", () => {
+  expect(silhouetteFor("Cardium", { phylum: "Mollusca", taxonClass: "Bivalvia" })).toBe("bivalve");
+  expect(silhouetteFor("Rissoa", { phylum: "Mollusca", taxonClass: "Gastropoda" })).toBe(
+    "gastropod",
+  );
+  expect(silhouetteFor("Terebratula", { phylum: "Brachiopoda" })).toBe("brachiopod");
+  expect(silhouetteFor("Carcharodon", { phylum: "Chordata", taxonClass: "Chondrichthyes" })).toBe(
+    "marine",
+  );
+  expect(silhouetteFor("Equus", { phylum: "Chordata", taxonClass: "Mammalia" })).toBe("synapsid");
+  expect(
+    silhouetteFor("Mysticeti", {
+      phylum: "Chordata",
+      taxonClass: "Mammalia",
+      taxonOrder: "Cetacea",
+    }),
+  ).toBe("marine");
+  expect(silhouetteFor("Rana", { phylum: "Chordata", taxonClass: "Amphibia" })).toBe("amphibian");
+  expect(silhouetteFor("Pinus", { phylum: "Spermatophyta", taxonClass: "Pinopsida" })).toBe("leaf");
+  expect(silhouetteFor("Grallator", { phylum: "Chordata", taxonClass: "Reptilia" })).toBe("trace");
+});
+
+test("verified lower ranks select specific bird and primate silhouettes", () => {
+  expect(
+    silhouetteFor("Numida meleagris", {
+      phylum: "Chordata",
+      taxonClass: "Reptilia",
+      taxonOrder: "Galliformes",
+      taxonFamily: "Numididae",
+    }),
+  ).toBe("bird");
+  expect(
+    silhouetteFor("Macaca", {
+      phylum: "Chordata",
+      taxonClass: "Mammalia",
+      taxonFamily: "Cercopithecidae",
+    }),
+  ).toBe("primate");
+});
+
+test("specific plant orders override broad or conflicting class values", () => {
+  expect(
+    silhouetteFor("Equisetites", {
+      phylum: "Pteridophyta",
+      taxonClass: "Polypodiopsida",
+      taxonOrder: "Equisetales",
+    }),
+  ).toBe("plant");
+  expect(
+    silhouetteFor("Neuropteridium", { phylum: "Pteridophyta", taxonClass: "Pteropsida" }),
+  ).toBe("fern");
+  expect(silhouetteFor("Ginkgo", { taxonOrder: "Ginkgoales" })).toBe("leaf");
+});
+
+test("generic trilobite art is not reused for unrelated invertebrate phyla", () => {
+  expect(silhouetteFor("Trilobita", { phylum: "Arthropoda", taxonClass: "Trilobita" })).toBe(
+    "invertebrate",
+  );
+  expect(silhouetteFor("Echinoidea", { phylum: "Echinodermata", taxonClass: "Echinoidea" })).toBe(
+    "echinoid",
+  );
+  expect(silhouetteFor("Isocrinus", { phylum: "Echinodermata", taxonClass: "Crinoidea" })).toBe(
+    "crinoid",
+  );
+  expect(silhouetteFor("Asteroidea", { phylum: "Echinodermata", taxonClass: "Asteroidea" })).toBe(
+    "starfish",
+  );
+  expect(silhouetteFor("Pustulopora", { phylum: "Bryozoa" })).toBe("bryozoan");
+  expect(silhouetteFor("Coral", { phylum: "Cnidaria", taxonClass: "Anthozoa" })).toBe("coral");
+  expect(silhouetteFor("Sponge", { phylum: "Porifera" })).toBe("sponge");
+  expect(silhouetteFor("Unknown arthropod", { phylum: "Arthropoda" })).toBe("fallback");
+});
+
+test("reptile artwork follows specific PBDB orders before broad class", () => {
+  const reptile = { phylum: "Chordata", taxonClass: "Reptilia" };
+  expect(silhouetteFor("Crocodylia", { ...reptile, taxonOrder: "Crocodylia" })).toBe("crocodile");
+  expect(silhouetteFor("Aldabrachelys", { ...reptile, taxonOrder: "Testudines" })).toBe("turtle");
+  expect(silhouetteFor("Varanus", { ...reptile, taxonOrder: "Squamata" })).toBe("reptile");
+  expect(silhouetteFor("Unclassified Reptilia", reptile)).toBe("reptile");
+});
+
+test("mammal artwork follows verified family and order", () => {
+  const mammal = { phylum: "Chordata", taxonClass: "Mammalia" };
+  expect(silhouetteFor("Hipparion", { ...mammal, taxonFamily: "Equidae" })).toBe("horse");
+  expect(silhouetteFor("Cervus", { ...mammal, taxonFamily: "Cervidae" })).toBe("deer");
+  expect(silhouetteFor("Gazella", { ...mammal, taxonFamily: "Bovidae" })).toBe("bovid");
+  expect(silhouetteFor("Rhinoceros", { ...mammal, taxonFamily: "Rhinocerotidae" })).toBe("rhino");
+  expect(silhouetteFor("Sus", { ...mammal, taxonFamily: "Suidae" })).toBe("pig");
+  expect(silhouetteFor("Hystrix", { ...mammal, taxonOrder: "Rodentia" })).toBe("rodent");
+  expect(silhouetteFor("Macaca", { ...mammal, taxonOrder: "Primates" })).toBe("primate");
+  expect(silhouetteFor("Unknown mammal", mammal)).toBe("synapsid");
+});
+
+test("specific PBDB family and dinosaur clade ranks select matching existing art", () => {
+  expect(silhouetteFor("Hipparion", { taxonFamily: "Equidae" })).toBe("horse");
+  expect(silhouetteFor("Cervus", { taxonFamily: "Cervidae" })).toBe("deer");
+  expect(silhouetteFor("Gazella", { taxonFamily: "Bovidae" })).toBe("bovid");
+  expect(silhouetteFor("Sus scrofa", { taxonFamily: "Suidae" })).toBe("pig");
+
+  const reptile = { phylum: "Chordata", taxonClass: "Reptilia" };
+  expect(silhouetteFor("Unfamiliar species", { ...reptile, taxonOrder: "Theropoda" })).toBe(
+    "theropod",
+  );
+  expect(silhouetteFor("Unfamiliar species", { ...reptile, taxonOrder: "Sauropoda" })).toBe(
+    "sauropod",
+  );
+  expect(silhouetteFor("Unfamiliar species", { ...reptile, taxonOrder: "Ornithischia" })).toBe(
+    "ornithischian",
+  );
+  expect(silhouetteFor("Dinosauria", { ...reptile })).toBe("fallback");
+});
+
+test("pterosaur name fallback avoids unrelated ptero genera", () => {
+  expect(silhouetteFor("Pterodactylus")).toBe("pterosaur");
+  expect(silhouetteFor("Pterophyllum")).toBe("fallback");
+  expect(silhouetteFor("Pterophyllum", { phylum: "Tracheophyta", taxonClass: "Cycadopsida" })).toBe(
+    "leaf",
+  );
+});
+
+test("PBDB class and order fields cover dinosaur and plant labels seen in live records", () => {
+  expect(silhouetteFor("Unfamiliar species", { taxonClass: "Theropoda" })).toBe("theropod");
+  expect(silhouetteFor("Unfamiliar species", { taxonClass: "Ornithischia" })).toBe("ornithischian");
+  expect(silhouetteFor("Unfamiliar species", { taxonClass: "Saurischia" })).toBe("fallback");
+
+  expect(silhouetteFor("Angiospermae", { phylum: "Angiospermae" })).toBe("plant");
+  expect(silhouetteFor("Cycadophyta", { phylum: "Cycadophyta", taxonClass: "Cycadopsida" })).toBe(
+    "leaf",
+  );
+  expect(silhouetteFor("Lycophyta", { phylum: "Lycophyta" })).toBe("plant");
+  expect(silhouetteFor("Polypodiopsida", { taxonClass: "Polypodiopsida" })).toBe("fern");
+  expect(silhouetteFor("Algae", { taxonClass: "Algae" })).toBe("plant");
 });

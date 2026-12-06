@@ -1,8 +1,27 @@
 import { expect, test } from "@playwright/test";
 
+test("the explorer loads city labels only after a country is selected", async ({ page }) => {
+  const placeRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/geo/places.geojson")) placeRequests.push(request.url());
+  });
+  await page.route("**/api/occs?*", (route) =>
+    route.fulfill({ json: { cc: "KR", era: "Mesozoic", cards: [] } }),
+  );
+
+  await page.goto("/explore");
+  await expect(page.locator("#globe .maplibregl-canvas")).toBeVisible();
+  await expect(page.locator("#globe")).toHaveAttribute("data-projection", "globe");
+  expect(placeRequests).toHaveLength(0);
+
+  await page.locator('select[aria-label="Country"]').selectOption("KR");
+  await expect(page.locator("#globe")).toHaveAttribute("data-cities", /Seoul/);
+  expect(placeRequests).toHaveLength(1);
+});
+
 test("home introduces the atlas and opens exploration", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Every place has a deeper past." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your local dinosaurs." })).toBeVisible();
   await expect(page.locator("#home-globe .maplibregl-canvas")).toBeVisible();
   await expect(page.locator("#app")).toBeHidden();
   await page.getByRole("link", { name: "Get started" }).click();

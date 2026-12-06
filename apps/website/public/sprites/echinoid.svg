@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <path fill="currentColor" d="m49 4 6 12 10-9 1 15 14-4-5 14 15 3-11 11 12 9-15 4 3 15-14-6-6 13-9-12-12 10-2-15-15 1 8-13-12-8 14-7-5-14 15 3z"/>
+  <path fill="currentColor" opacity=".48" d="M50 19c-16 0-28 11-28 26s12 27 28 27 28-12 28-27-12-26-28-26Z"/>
+  <g fill="var(--paper, #f8f6ee)"><circle cx="40" cy="35" r="2"/><circle cx="58" cy="31" r="2"/><circle cx="65" cy="45" r="2"/><circle cx="50" cy="55" r="2"/><circle cx="36" cy="51" r="2"/></g>
+</svg>

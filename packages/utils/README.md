@@ -1,23 +1,11 @@
-# vite-plus-starter
+# DinoSpotter utilities
 
-A starter for creating a Vite Plus project.
+This private workspace package contains the shared TypeScript types and helpers used by the website and Vercel API functions. It handles PBDB response normalization, taxon naming and grouping, record ranking, map callout placement, and country and city data.
 
-## Development
+The package exports built files from `dist/`; build it from the repository root before building the website:
 
-- Install dependencies:
-
-```bash
-vp install
+```sh
+vp run utils#build
 ```
 
-- Run the unit tests:
-
-```bash
-vp test
-```
-
-- Build the library:
-
-```bash
-vp pack
-```
+Run the shared test suite from the repository root with `vp test`.

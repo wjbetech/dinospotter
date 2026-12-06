@@ -1,0 +1,22 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --text-xs: var(--text-map-label);
+  --text-sm: var(--text-label);
+  --text-base: var(--text-body);
+  --text-lg: var(--text-record);
+  --text-xl: var(--text-dialog);
+  --text-2xl: var(--text-section);
+  --color-paper: var(--paper);
+  --color-surface: var(--card);
+  --color-inset: var(--surface-inset);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-soft);
+  --color-boundary: var(--line);
+  --color-moss: var(--moss);
+  --color-moss-hover: var(--moss-hover);
+  --color-on-moss: var(--on-moss);
+  --color-focus: var(--focus);
+  --color-footer: var(--footer-surface);
+}
