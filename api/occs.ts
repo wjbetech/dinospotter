@@ -206,13 +206,16 @@ export async function GET(req: Request): Promise<Response> {
     const dropped = parsed.reduce((sum, p) => sum + parseOccs(p).dropped, 0);
     const total = parsed.reduce((sum, p) => sum + parseOccs(p).total, 0);
     const candidates = groupByTid(rows);
-    const records = candidates.slice(0, 500).map((card) => ({
-      ...card,
-      occurrenceCount: card.sites.length,
-      // These list summaries never place map leaders. The count is preserved;
-      // coordinates stay only on the twelve featured cards.
-      sites: [],
-    }));
+    const records = candidates.slice(0, 500).map((card) => {
+      const anchor = [...card.sites].sort((a, b) => a.lng - b.lng || a.lat - b.lat)[0];
+      return {
+        ...card,
+        occurrenceCount: card.sites.length,
+        mapAnchor: anchor ? { lng: anchor.lng, lat: anchor.lat } : undefined,
+        // Keep full occurrence geometry limited to featured cards.
+        sites: [],
+      };
+    });
     const verified = candidates.filter((card) => card.verifiedGroup);
     const selected: typeof verified = [];
     for (const [, group] of groups) {

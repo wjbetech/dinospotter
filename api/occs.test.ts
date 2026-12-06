@@ -99,7 +99,12 @@ test("returns only the 12 most-found taxa in deterministic order", async () => {
   const res = await handler(new Request("http://test/api/occs?cc=KR&era=Mesozoic"));
   const payload = (await res.json()) as {
     cards: { tid: string; sites: unknown[]; occurrenceCount?: number }[];
-    records: { tid: string; sites: unknown[]; occurrenceCount?: number }[];
+    records: {
+      tid: string;
+      sites: unknown[];
+      mapAnchor?: { lng: number; lat: number };
+      occurrenceCount?: number;
+    }[];
     recordsTotal: number;
     recordsCapped: boolean;
   };
@@ -115,6 +120,7 @@ test("returns only the 12 most-found taxa in deterministic order", async () => {
   expect(payload.recordsCapped).toBe(false);
   expect(payload.records[0]?.occurrenceCount).toBe(1);
   expect(payload.records[0]?.sites).toHaveLength(0);
+  expect(payload.records[0]?.mapAnchor).toEqual({ lng: 121.4, lat: 35 });
   expect(payload.cards[0]?.occurrenceCount).toBe(1);
   expect(payload.cards[0]?.sites).toMatchObject([{ lng: 121.4, lat: 35 }]);
 });
@@ -146,7 +152,11 @@ test("broader records are compact and capped at 500 while featured cards retain 
   const response = await handler(new Request("http://test/api/occs?cc=US&era=Cenozoic"));
   const payload = (await response.json()) as {
     cards: { sites: unknown[]; occurrenceCount?: number }[];
-    records: { sites: unknown[]; occurrenceCount?: number }[];
+    records: {
+      sites: unknown[];
+      mapAnchor?: { lng: number; lat: number };
+      occurrenceCount?: number;
+    }[];
     recordsTotal: number;
     recordsCapped: boolean;
   };
@@ -158,6 +168,10 @@ test("broader records are compact and capped at 500 while featured cards retain 
   expect(payload.recordsCapped).toBe(true);
   expect(payload.records[0]?.sites).toHaveLength(0);
   expect(payload.records[0]?.occurrenceCount).toBe(3);
+  expect(payload.records[0]?.mapAnchor).toEqual({
+    lng: expect.any(Number),
+    lat: expect.any(Number),
+  });
   expect(payload.cards[0]?.sites).toHaveLength(1);
   expect(payload.cards[0]?.occurrenceCount).toBe(3);
   expect(byteLength).toBeLessThan(250 * 1024);
