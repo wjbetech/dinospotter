@@ -127,6 +127,17 @@ button {
   background: linear-gradient(160deg, var(--card), var(--surface-warm));
 }
 
+.workspace-results {
+  max-height: min(52dvh, 34rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scroll-padding-block: 12px;
+  padding: 3px 9px 10px 4px;
+}
+
 #drawer h1,
 .atlas-library h2,
 .modal-panel h2 {
@@ -1397,6 +1408,10 @@ button:hover {
     min-height: 400px;
   }
 
+  .workspace-results {
+    max-height: min(50dvh, 30rem);
+  }
+
   .atlas-library {
     grid-column: 1;
     grid-template-columns: 1fr;
@@ -1413,6 +1428,10 @@ button:hover {
 @media (max-width: 700px) {
   #drawer {
     padding: 18px;
+  }
+
+  .workspace-results {
+    max-height: min(48dvh, 24rem);
   }
 
   .modal-panel {

@@ -43,7 +43,7 @@ test("featured map taxa stay separate from the lazy broader record list", async 
     route.fulfill({ json: { rank: "species", authority: "Test" } }),
   );
 
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1280, height: 1200 });
   await page.goto("/?cc=KR&era=Mesozoic");
   await expect(page.locator(".callout")).toHaveCount(8);
   await expect(page.locator(".card")).toHaveCount(48);
@@ -52,6 +52,47 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   );
   await expect(page.locator(".results-summary")).toContainText("12 featured on map");
   await expect(page.getByText(/Map picks use PBDB occurrence records/)).toBeVisible();
+  const results = page.locator(".workspace-results");
+  const initialViewportY = await page.evaluate(() => window.scrollY);
+  const scrollMetrics = await results.evaluate((element) => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+    overflowY: getComputedStyle(element).overflowY,
+  }));
+  expect(scrollMetrics.overflowY).toBe("auto");
+  expect(scrollMetrics.scrollHeight).toBeGreaterThan(scrollMetrics.clientHeight);
+  await expect(page.locator("#find-search")).toBeVisible();
+  await expect(page.locator('select[aria-label="Country"]')).toBeVisible();
+
+  await results.focus();
+  await page.keyboard.press("End");
+  expect(await page.evaluate(() => window.scrollY)).toBe(initialViewportY);
+  const broaderRecord = page.locator('.card[data-tid="txn:65"]');
+  await expect(broaderRecord).toHaveCount(1);
+  await broaderRecord.scrollIntoViewIfNeeded();
+  await expect(broaderRecord).toBeVisible();
+  await broaderRecord.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".specimen-facts")).toContainText("Occurrence records");
+  await expect(page.locator(".specimen-facts")).toContainText("7");
+  await page.getByRole("button", { name: "Close" }).click();
+
+  for (const viewport of [
+    { width: 768, height: 1024, maxHeight: 480 },
+    { width: 390, height: 844, maxHeight: 384 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.locator("#drawer").scrollIntoViewIfNeeded();
+    const responsiveMetrics = await results.evaluate((element) => ({
+      clientHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      maxHeight: Number.parseFloat(getComputedStyle(element).maxHeight),
+      overflowY: getComputedStyle(element).overflowY,
+    }));
+    expect(responsiveMetrics.overflowY).toBe("auto");
+    expect(responsiveMetrics.maxHeight).toBeLessThanOrEqual(viewport.maxHeight);
+    expect(responsiveMetrics.scrollHeight).toBeGreaterThan(responsiveMetrics.clientHeight);
+  }
 
   const guide = page.locator(".field-guide");
   await guide.scrollIntoViewIfNeeded();
@@ -71,12 +112,4 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   expect(await guide.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
     true,
   );
-
-  await page.locator(".sentinel").scrollIntoViewIfNeeded();
-  const broaderRecord = page.locator('.card[data-tid="txn:65"]');
-  await expect(broaderRecord).toBeVisible();
-  await broaderRecord.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".specimen-facts")).toContainText("Occurrence records");
-  await expect(page.locator(".specimen-facts")).toContainText("7");
 });

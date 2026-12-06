@@ -13,10 +13,11 @@ test("F5 empty era shows copy", async ({ page }) => {
   );
 
   await page.goto("/?cc=MG&era=Paleozoic");
-  const emptyState = page.locator(".state-panel--empty");
+  const emptyState = page.locator(".workspace-results .state-panel--empty");
   await expect(
     emptyState.getByRole("heading", { name: "No fossil records in this era" }),
   ).toBeVisible();
+  await expect(page.locator("#find-search")).toBeVisible();
   await expect(
     page.getByText(
       "No fossil records found for Madagascar in the Paleozoic. Choose another era to explore more records.",

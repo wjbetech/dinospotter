@@ -14,8 +14,12 @@ export function mountWorkspace(drawer: HTMLElement) {
   const results = document.createElement("div");
   results.className = "workspace-results";
   const listHeading = document.createElement("h2");
+  listHeading.id = "fossil-record-list-heading";
   listHeading.className = "mb-2 mt-5 text-base font-semibold text-ink";
   listHeading.textContent = "Fossil records in this sample";
+  results.setAttribute("role", "region");
+  results.setAttribute("aria-labelledby", listHeading.id);
+  results.tabIndex = 0;
   const rankingNote = document.createElement("p");
   rankingNote.className = "source-note mb-3";
   rankingNote.textContent =
@@ -25,6 +29,7 @@ export function mountWorkspace(drawer: HTMLElement) {
   let records: TaxonCard[] = [];
   let recordsTotal = 0;
   let recordsCapped = false;
+  let disposeRenderedCards: (() => void) | null = null;
   let desiredFilters: ExploreFilters = { query: "", category: "all", formation: "", interval: "" };
   const updateUrl = () => {
     const state = store.getState();
@@ -118,11 +123,14 @@ export function mountWorkspace(drawer: HTMLElement) {
       desiredFilters.interval,
     );
     setFilteredRecords({ active: filtersActive, records: filtered });
+    disposeRenderedCards?.();
+    disposeRenderedCards = null;
     results.replaceChildren();
+    results.scrollTop = 0;
     summary.textContent = recordsCapped
       ? `${filtered.length} matching · showing ${records.length} of ${recordsTotal} fossil groups in this PBDB sample · ${featured.length} featured on map`
       : `${filtered.length} of ${records.length} fossil groups in this PBDB sample · ${featured.length} featured on map`;
-    if (filtered.length) renderCards(results, filtered);
+    if (filtered.length) disposeRenderedCards = renderCards(results, filtered);
     else if (records.length) {
       results.append(
         renderStatePanel({
@@ -188,12 +196,20 @@ export function mountWorkspace(drawer: HTMLElement) {
       render();
       updateUrl();
     },
+    showState(element: HTMLElement) {
+      disposeRenderedCards?.();
+      disposeRenderedCards = null;
+      results.replaceChildren(element);
+      results.scrollTop = 0;
+    },
     reset() {
       featured = [];
       records = [];
       recordsTotal = 0;
       recordsCapped = false;
       setFilteredRecords({ active: false, records: [] });
+      disposeRenderedCards?.();
+      disposeRenderedCards = null;
       results.replaceChildren();
       summary.textContent = "";
     },

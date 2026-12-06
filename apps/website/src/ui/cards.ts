@@ -64,7 +64,7 @@ export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Pro
   retry.addEventListener("click", () => void loadDetails());
   await loadDetails();
 }
-export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): void {
+export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): () => void {
   let num = 0;
   const sentinel = document.createElement("div");
   sentinel.classList.add("sentinel");
@@ -81,12 +81,16 @@ export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): void {
     wrap.append(...next.map(renderCard));
     if (num * 48 >= cards.length) io.disconnect();
   }
-  const io = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) appendNext();
-  });
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) appendNext();
+    },
+    { root: wrap, rootMargin: "0px 0px 160px 0px" },
+  );
   appendNext();
   wrap.append(sentinel);
   io.observe(sentinel);
+  return () => io.disconnect();
 }
 export function renderCard(card: TaxonCard): HTMLElement {
   const el = document.createElement("article");

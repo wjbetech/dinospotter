@@ -157,10 +157,10 @@ if (!isHome) {
           "";
         const s = renderSkeleton(6, `${countryName} · ${era}`);
         s.classList.add("skeleton");
-        drawer.append(s);
+        workspace.showState(s);
       } else if (status === "empty") {
         const countryName = COUNTRIES.find((country) => country.countryCode === countryCode)?.name;
-        drawer.append(
+        workspace.showState(
           renderStatePanel({
             kind: "empty",
             icon: "MapPin",
@@ -184,6 +184,20 @@ if (!isHome) {
                 },
               },
             ],
+          }),
+        );
+      } else if (status === "error" && !payload) {
+        const countryName =
+          COUNTRIES.find((country) => country.countryCode === countryCode)?.name ??
+          countryCode ??
+          "this country";
+        workspace.showState(
+          renderStatePanel({
+            kind: "error",
+            icon: "CircleAlert",
+            title: "Could not load fossil records",
+            description: copyFor("error", countryName, era),
+            actions: [{ label: "Retry", onClick: () => void selectEra(era) }],
           }),
         );
       } else {

@@ -1,6 +1,6 @@
 # DinoSpotter — map and fossil records roadmap
 
-Updated 2026-12-06. This replaces the previous staged roadmap. Completed work remains in Git history and merged PRs; this document tracks the next work from the current production app.
+Updated 2026-12-06. This replaces the previous staged roadmap. It tracks work on the active application iteration and the remaining production-readiness improvements.
 
 ## Product outcome
 
@@ -10,9 +10,9 @@ Keep the muted green atlas visual language, evidence from the Paleobiology Datab
 
 ## Current baseline and investigation notes
 
-- The Explore map adds a MapLibre metric scale, shows MapLibre branding/attribution, and renders a separate present-day-coordinate footnote beneath the map. These compete with the map and its surrounding layout.
-- The country-focus “Back to globe” action clears the country and resets the camera to a fixed world center. It loses the selected country's position. Its styling is separate from the app's newer shared control treatment.
-- The record list is progressively rendered in batches, but it has no bounded internal scroll region. Its intersection observer follows the document viewport.
+- The Explore map no longer shows the scale, MapLibre branding or a separate coordinate footnote. Source links remain available in Map sources, and the field guide explains present-day coordinates.
+- The country-focus “Back to globe” action clears the country, zooms out around its previous center, and respects reduced motion. Its control uses shared app tokens.
+- The record list now has a responsive maximum height, an internal scroll region and a keyboard-focusable region. Progressive loading observes that region, and loading, empty and error views stay inside it while filters and result summary remain outside.
 - Category filters use PBDB taxonomy fields when present and disclosed name/artwork fallbacks otherwise. The visible options and counts are derived from the returned sample.
 - Production PBDB sample check for Lithuania: Cenozoic returned 150 records, all of which the current category rules classify as invertebrates; the sampled names include insects and other arthropods. Mesozoic returned 44 records: 37 marine, 3 plant, 1 invertebrate and 3 other; all 12 map highlights were shark taxa. Paleozoic returned 351 records: 301 invertebrate and 50 other. This does not match the reported “plants/rocks” Cenozoic view, so reproduce the exact local UI/filter state and inspect the raw fields before changing classification. “Rock fossils” should not be treated as a biological fossil category unless the source actually describes a trace or organism.
 - Local reproduction on 2026-12-06 matches those sample counts. `/explore?cc=LT&era=Cenozoic` exposes only Invertebrates (150); raw classes are Insecta (137) and Arachnida (13). Mesozoic exposes Marine life (37), Plants (3), Other / unclassified (3), and Invertebrates (1); all 37 marine records are Chondrichthyes. Selecting Marine life produces 37 rows and a matching “37 of 44” result summary. Paleozoic exposes Birds (1), Invertebrates (301), and Other / unclassified (49). The reported Cenozoic plants/rocks state was not reproduced; no lithology/rock field is present in these taxon records. Map callouts now follow active search and result filters; clearing filters restores the curated unfiltered picks. The API provides one compact map anchor per returned taxon instead of shipping full occurrence coordinates; the observed 44-record Lithuania response is 20.9 KB, and the 500-record API fixture stays below the existing 250 KiB limit.
@@ -60,10 +60,10 @@ Keep the muted green atlas visual language, evidence from the Paleobiology Datab
 
 **Scope:** Concern 6. Limit the vertical footprint of long result sets without making records difficult to reach.
 
-- [ ] Give the result-list region a viewport-aware maximum height and its own vertical scroll. Keep country/era controls, filter controls and result summary available while the list scrolls.
-- [ ] Point progressive loading at the list scroll container rather than the document viewport. Keep loading, empty, error and end-of-sample states inside the list region.
-- [ ] Keep keyboard focus visible as more rows load; ensure scrolling a focused row into view does not scroll the entire page unexpectedly.
-- [ ] Set a useful mobile list height and avoid nested horizontal scrolling, clipped focus rings or map/list overlap.
+- [x] Give the result-list region a viewport-aware maximum height and its own vertical scroll. Keep country/era controls, filter controls and result summary available while the list scrolls.
+- [x] Point progressive loading at the list scroll container rather than the document viewport. Keep loading, empty, error and no-results states inside the list region; retain the sample-cap summary with the controls.
+- [x] Keep keyboard focus visible as more rows load; make the results region keyboard-scrollable and verify End loads additional rows without moving the document viewport.
+- [x] Set useful tablet and mobile list heights and avoid nested horizontal scrolling, clipped focus rings or map/list overlap.
 
 **Acceptance:** A large-country result set no longer makes the page grow by hundreds of rows. Users can reach the final loaded record with wheel, touch and keyboard; controls remain usable; filters and selected-row state continue to work. The sample-cap message remains visible and accurate.
 

@@ -31,13 +31,16 @@ test("shows a compact, accessible loading state while the fossil sample is reque
     await route.fulfill({ json: response() });
   });
   await page.goto("/?cc=KR&era=Mesozoic");
-  await expect(page.locator(".records-loading")).toHaveAttribute("aria-busy", "true");
-  await expect(page.locator(".records-skeleton__row")).toHaveCount(6);
-  await expect(page.locator(".records-loading__heading")).toContainText(
+  await expect(page.locator(".workspace-results .records-loading")).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
+  await expect(page.locator(".workspace-results .records-skeleton__row")).toHaveCount(6);
+  await expect(page.locator(".workspace-results .records-loading__heading")).toContainText(
     "Searching the fossil record",
   );
   release();
-  await expect(page.locator(".records-loading")).toHaveCount(0);
+  await expect(page.locator(".workspace-results .records-loading")).toHaveCount(0);
   await expect(page.locator(".card")).toHaveCount(1);
 });
 
@@ -103,10 +106,10 @@ test("explains upstream errors and retries the fossil request", async ({ page })
       : route.fulfill({ json: response() });
   });
   await page.goto("/?cc=KR&era=Mesozoic");
-  const error = page.locator('.badge[data-state="error"]');
+  const error = page.locator(".workspace-results .state-panel--error");
   await expect(error).toContainText("Could not load fossil records");
   await expect(error.getByRole("button", { name: "Retry" })).toBeVisible();
   await error.getByRole("button", { name: "Retry" }).click();
   await expect(page.locator(".card")).toHaveCount(1);
-  await expect(page.locator('.badge[data-state="error"]')).toHaveCount(0);
+  await expect(page.locator(".workspace-results .state-panel--error")).toHaveCount(0);
 });
