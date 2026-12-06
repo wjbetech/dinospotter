@@ -72,6 +72,62 @@ test("Lithuania era categories follow PBDB taxonomy and filter the matching rows
   await expect(category.locator('option[value="other"]')).toHaveText("Other / unclassified (1)");
 });
 
+test("dinosaur-rich and plant-rich countries keep map picks aligned with filters", async ({
+  page,
+}) => {
+  const record = (tid: string, tna: string, taxonomy: Record<string, string>) => ({
+    tid,
+    tna,
+    eag: 100,
+    lag: 90,
+    sfm: "Sample formation",
+    oei: "Cretaceous",
+    sites: [{ lng: -100 + Number(tid.slice(-1)) / 10, lat: 40 }],
+    ...taxonomy,
+  });
+  const samples = {
+    US: [
+      record("txn:1", "Tyrannosaurus rex", { taxonClass: "Dinosauria" }),
+      record("txn:2", "Triceratops horridus", { taxonClass: "Ornithischia" }),
+      record("txn:3", "Allosaurus fragilis", {
+        taxonClass: "Saurischia",
+        verifiedGroup: "theropod",
+      }),
+      record("txn:4", "Sample fern", { phylum: "Tracheophyta", taxonClass: "Polypodiopsida" }),
+    ],
+    BR: [
+      record("txn:5", "Sample fern A", { phylum: "Tracheophyta", taxonClass: "Polypodiopsida" }),
+      record("txn:6", "Sample fern B", { phylum: "Tracheophyta", taxonClass: "Polypodiopsida" }),
+      record("txn:7", "Sample cycad", { phylum: "Spermatophyta", taxonClass: "Cycadopsida" }),
+      record("txn:8", "Sample bivalve", { phylum: "Mollusca", taxonClass: "Bivalvia" }),
+    ],
+  };
+
+  await page.route("**/api/occs?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const cc = params.get("cc") as keyof typeof samples;
+    const cards = samples[cc] ?? [];
+    return route.fulfill({
+      json: { cc, era: params.get("era"), cards, records: cards, recordsTotal: cards.length },
+    });
+  });
+
+  await page.goto("/?cc=US&era=Mesozoic");
+  const category = page.getByLabel("Fossil category");
+  await expect(category.locator('option[value="dinosaur"]')).toHaveText("Dinosaurs (3)");
+  await category.selectOption("dinosaur");
+  await expect(page.locator(".card")).toHaveCount(3);
+  await expect(page.locator(".callout")).toHaveCount(3);
+  await expect(page.locator('.callout[aria-label="Sample fern"]')).toHaveCount(0);
+
+  await page.goto("/?cc=BR&era=Paleozoic");
+  await expect(category.locator('option[value="plant"]')).toHaveText("Plants (3)");
+  await category.selectOption("plant");
+  await expect(page.locator(".card")).toHaveCount(3);
+  await expect(page.locator(".callout")).toHaveCount(3);
+  await expect(page.locator('.callout[aria-label="Sample bivalve"]')).toHaveCount(0);
+});
+
 test("search, linked selection and persistent saved collection", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
