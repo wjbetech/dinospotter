@@ -99,7 +99,7 @@ button {
   position: absolute;
   z-index: 4;
   top: 8px;
-  left: 8px;
+  left: 5px;
   min-height: 44px;
   padding: 10px 16px;
   border: 1px solid var(--line);

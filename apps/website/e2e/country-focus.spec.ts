@@ -70,7 +70,7 @@ test("KR: top taxa, floating callouts, cities, modal and globe return", async ({
     const { x, y, width, height } = node.getBoundingClientRect();
     return { x, y, width, height };
   });
-  expect(backBox.x - mapBox.x).toBe(9);
+  expect(backBox.x - mapBox.x).toBe(6);
   expect(backBox.y - mapBox.y).toBe(9);
   expect(mapBox.height).toBeGreaterThanOrEqual(686);
   const calloutBoxes = await callouts.evaluateAll((nodes) =>
@@ -88,6 +88,7 @@ test("KR: top taxa, floating callouts, cities, modal and globe return", async ({
         backBox.y >= box.y + box.height,
     ),
   ).toBe(true);
+  expect(backBox.x).toBe(Math.min(...calloutBoxes.map((box) => box.x)));
   const heights = await callouts.evaluateAll(
     (nodes) => new Set(nodes.map((node) => (node as HTMLElement).style.top)).size,
   );
