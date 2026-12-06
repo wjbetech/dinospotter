@@ -2,10 +2,11 @@ import { majorCities, type City } from "utils";
 import { renderCallouts } from "./leaders.ts";
 import { store } from "../../store.ts";
 import { pickCountry } from "../../globe/pick.ts";
-import { zoomTo } from "../../globe/zoom.ts";
+import { zoomDuration, zoomTo } from "../../globe/zoom.ts";
 import { selectEra } from "../../ui/era-strip.ts";
 import { openCardModal } from "../../ui/cards.ts";
 import { serializeUrl } from "../../url.ts";
+import { getFilteredRecords, subscribeFilteredRecords } from "../../ui/filtered-records.ts";
 import type { FeatureCollection, Point, MultiPolygon, Polygon } from "geojson";
 import type { GeoJSONSource } from "maplibre-gl";
 
@@ -47,10 +48,15 @@ function bboxFor(coords: unknown): [number, number, number, number] {
 
 export async function initGlobe(el: HTMLElement) {
   await import("maplibre-gl/dist/maplibre-gl.css");
-  const { Map, ScaleControl, setWorkerUrl } = await import("maplibre-gl");
+  const { Map, setWorkerUrl } = await import("maplibre-gl");
   setWorkerUrl((await import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url")).default);
-  const map = new Map({ container: el, style: "/styles/light.json", center: [0, 20], zoom: 1.5 });
-  map.addControl(new ScaleControl({ unit: "metric" }), "bottom-left");
+  const map = new Map({
+    container: el,
+    style: "/styles/light.json",
+    center: [0, 20],
+    zoom: 1.5,
+    attributionControl: false,
+  });
   map.on("load", async () => {
     const geo = (await fetch("/geo/countries.geojson").then((r) => r.json())) as FeatureCollection<
       Polygon | MultiPolygon,
@@ -202,6 +208,7 @@ export async function initGlobe(el: HTMLElement) {
       paint: { "text-color": "#253C36", "text-halo-color": "#F2F2E8", "text-halo-width": 2 },
     });
     let focused: string | null | undefined;
+    let returnCenter: [number, number] | null = null;
     let boundaryCode: string | null | undefined;
     let boundaryRequest = 0;
     let cityRequest = 0;
@@ -240,8 +247,26 @@ export async function initGlobe(el: HTMLElement) {
         });
     };
     let redraw = () => {};
+    let filteredRecords = getFilteredRecords();
+    const renderCurrentCallouts = () => {
+      const { payload, status } = store.getState();
+      const cards =
+        status === "loading" || status === "idle"
+          ? []
+          : filteredRecords.active
+            ? filteredRecords.records
+            : (payload?.cards ?? []);
+      redraw = renderCallouts(map, el, cards, (tid, button) => {
+        const card = cards.find((candidate) => candidate.tid === tid);
+        if (card) void openCardModal(card, button);
+      });
+    };
+    const unsubscribeFilteredRecords = subscribeFilteredRecords((state) => {
+      filteredRecords = state;
+      renderCurrentCallouts();
+    });
     const sync = () => {
-      const { countryCode, payload, status } = store.getState();
+      const { countryCode } = store.getState();
       if (countryCode !== focused) {
         const initialGlobe = focused === undefined && countryCode === null;
         focused = countryCode;
@@ -298,7 +323,12 @@ export async function initGlobe(el: HTMLElement) {
         }
         const country = geo.features.find((f) => f.properties.ISO2 === countryCode);
         if (country) zoomTo(map, bboxFor(country.geometry.coordinates));
-        else if (!initialGlobe) map.easeTo({ center: [0, 20], zoom: 1.5, duration: 0 });
+        else if (!initialGlobe) {
+          const center = returnCenter ?? [0, 20];
+          map.easeTo({ center, zoom: 1.5, duration: zoomDuration() });
+          if (returnCenter) el.dataset.globeCenter = returnCenter.join(",");
+          returnCenter = null;
+        }
         el.dataset.country = countryCode ?? "";
         const backButton = el
           .closest("#map-panel")
@@ -307,6 +337,8 @@ export async function initGlobe(el: HTMLElement) {
           backButton.hidden = !countryCode;
           backButton.onclick = (event) => {
             event.stopPropagation();
+            const center = map.getCenter();
+            returnCenter = [center.lng, center.lat];
             const { era } = store.getState();
             history.pushState(null, "", "?" + serializeUrl(null, era));
             store.setState({ countryCode: null, payload: null, status: "idle", dataSource: null });
@@ -333,16 +365,13 @@ export async function initGlobe(el: HTMLElement) {
           });
         }
       }
-      const cards = status === "loading" || status === "idle" ? [] : (payload?.cards ?? []);
-      redraw = renderCallouts(map, el, cards, (tid, button) => {
-        const card = cards.find((c) => c.tid === tid);
-        if (card) void openCardModal(card, button);
-      });
+      renderCurrentCallouts();
     };
     map.on("move", () => redraw());
     map.on("resize", sync);
     const unsubscribe = store.subscribe(sync);
     map.on("remove", unsubscribe);
+    map.on("remove", unsubscribeFilteredRecords);
     map.on("click", (event) => {
       const clickFeatures = focusedGeometry.length
         ? [

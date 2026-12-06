@@ -7,23 +7,33 @@ import { createSearchControls } from "./search-controls.ts";
 import { renderFieldGuide } from "./field-guide.ts";
 import { renderSavedFinds } from "./saved-finds.ts";
 import { renderStatePanel } from "./state-panel.ts";
+import { setFilteredRecords } from "./filtered-records.ts";
 
 export function mountWorkspace(drawer: HTMLElement) {
-  const { controls, input, category, formation, interval, reset, summary } = createSearchControls();
+  const { controls, input, category, formation, interval, reset, advancedFilters } =
+    createSearchControls();
   const results = document.createElement("div");
   results.className = "workspace-results";
+  const resultsHeader = document.createElement("header");
+  resultsHeader.className = "workspace-results-header";
   const listHeading = document.createElement("h2");
-  listHeading.className = "mb-2 mt-5 text-base font-semibold text-ink";
-  listHeading.textContent = "Fossil records in this sample";
-  const rankingNote = document.createElement("p");
-  rankingNote.className = "source-note mb-3";
-  rankingNote.textContent =
-    "Map picks use PBDB occurrence records. Mesozoic dinosaur highlights balance major groups and favor named species or genera. Counts are not unique places or scientific importance.";
-  drawer.append(controls, listHeading, rankingNote, results);
+  listHeading.id = "fossil-record-list-heading";
+  listHeading.className = "workspace-results-title";
+  listHeading.textContent = "Fossil records";
+  const summary = document.createElement("p");
+  summary.className = "results-summary";
+  summary.setAttribute("role", "status");
+  summary.setAttribute("aria-live", "polite");
+  resultsHeader.append(listHeading, summary);
+  results.setAttribute("role", "region");
+  results.setAttribute("aria-labelledby", listHeading.id);
+  results.tabIndex = 0;
+  drawer.append(controls, resultsHeader, results);
   let featured: TaxonCard[] = [];
   let records: TaxonCard[] = [];
   let recordsTotal = 0;
   let recordsCapped = false;
+  let disposeRenderedCards: (() => void) | null = null;
   let desiredFilters: ExploreFilters = { query: "", category: "all", formation: "", interval: "" };
   const updateUrl = () => {
     const state = store.getState();
@@ -110,11 +120,21 @@ export function mountWorkspace(drawer: HTMLElement) {
     });
     const selected = selectedFind();
     if (selected && !filtered.some((card) => card.tid === selected)) selectFind(null);
+    const filtersActive = Boolean(
+      desiredFilters.query ||
+      desiredFilters.category !== "all" ||
+      desiredFilters.formation ||
+      desiredFilters.interval,
+    );
+    setFilteredRecords({ active: filtersActive, records: filtered });
+    disposeRenderedCards?.();
+    disposeRenderedCards = null;
     results.replaceChildren();
+    results.scrollTop = 0;
     summary.textContent = recordsCapped
-      ? `${filtered.length} matching · showing ${records.length} of ${recordsTotal} fossil groups in this PBDB sample · ${featured.length} featured on map`
-      : `${filtered.length} of ${records.length} fossil groups in this PBDB sample · ${featured.length} featured on map`;
-    if (filtered.length) renderCards(results, filtered);
+      ? `${filtered.length} matches · ${records.length} of ${recordsTotal} groups sampled · ${featured.length} on map`
+      : `${filtered.length} of ${records.length} groups · ${featured.length} on map`;
+    if (filtered.length) disposeRenderedCards = renderCards(results, filtered);
     else if (records.length) {
       results.append(
         renderStatePanel({
@@ -149,6 +169,7 @@ export function mountWorkspace(drawer: HTMLElement) {
     category.value = "all";
     formation.value = "";
     interval.value = "";
+    advancedFilters.open = false;
     desiredFilters = { query: "", category: "all", formation: "", interval: "" };
     render();
     updateUrl();
@@ -169,6 +190,7 @@ export function mountWorkspace(drawer: HTMLElement) {
       category.value = filters.category;
       formation.value = filters.formation;
       interval.value = filters.interval;
+      advancedFilters.open = Boolean(filters.formation || filters.interval);
       render();
     },
     clearFilters() {
@@ -177,14 +199,24 @@ export function mountWorkspace(drawer: HTMLElement) {
       category.value = "all";
       formation.value = "";
       interval.value = "";
+      advancedFilters.open = false;
       render();
       updateUrl();
+    },
+    showState(element: HTMLElement) {
+      disposeRenderedCards?.();
+      disposeRenderedCards = null;
+      results.replaceChildren(element);
+      results.scrollTop = 0;
     },
     reset() {
       featured = [];
       records = [];
       recordsTotal = 0;
       recordsCapped = false;
+      setFilteredRecords({ active: false, records: [] });
+      disposeRenderedCards?.();
+      disposeRenderedCards = null;
       results.replaceChildren();
       summary.textContent = "";
     },

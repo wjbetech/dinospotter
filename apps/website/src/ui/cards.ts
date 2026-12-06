@@ -64,7 +64,7 @@ export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Pro
   retry.addEventListener("click", () => void loadDetails());
   await loadDetails();
 }
-export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): void {
+export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): () => void {
   let num = 0;
   const sentinel = document.createElement("div");
   sentinel.classList.add("sentinel");
@@ -81,12 +81,16 @@ export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): void {
     wrap.append(...next.map(renderCard));
     if (num * 48 >= cards.length) io.disconnect();
   }
-  const io = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) appendNext();
-  });
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) appendNext();
+    },
+    { root: wrap, rootMargin: "0px 0px 160px 0px" },
+  );
   appendNext();
   wrap.append(sentinel);
   io.observe(sentinel);
+  return () => io.disconnect();
 }
 export function renderCard(card: TaxonCard): HTMLElement {
   const el = document.createElement("article");
@@ -135,23 +139,24 @@ export function renderCard(card: TaxonCard): HTMLElement {
     scientific.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
     caption.append(scientific);
   }
+  const age = document.createElement("small");
+  age.className = "record-age";
+  age.textContent = `${card.eag}–${card.lag} million years ago`;
+  const details = document.createElement("div");
+  details.className = "record-meta";
+  details.append(age);
   if (card.sfm) {
     const formation = document.createElement("small");
     formation.textContent = card.sfm;
-    formation.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
-    caption.append(formation);
+    details.prepend(formation);
   }
-  const age = document.createElement("small");
-  age.className = "record-age mt-1 block text-xs text-muted";
-  age.textContent = `${card.eag}–${card.lag} million years ago`;
-  caption.append(age);
   const occurrenceCount = taxonOccurrenceCount(card);
   if (occurrenceCount) {
     const sites = document.createElement("small");
-    sites.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
     sites.textContent = `${occurrenceCount} occurrence ${occurrenceCount === 1 ? "record" : "records"}`;
-    caption.append(sites);
+    details.append(sites);
   }
+  caption.append(details);
   el.append(figure, caption);
   return el;
 }

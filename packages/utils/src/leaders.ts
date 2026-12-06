@@ -46,10 +46,12 @@ export function leaders(cards: TaxonCard[], max = 12, selectedTid?: string | nul
   const group = new Map<string, Leader>();
 
   for (const card of cards) {
-    if (!card.sites.length) continue;
-    const site = card.sites.reduce((best, item) =>
-      item.lng < best.lng || (item.lng === best.lng && item.lat < best.lat) ? item : best,
-    );
+    const site = card.sites.length
+      ? card.sites.reduce((best, item) =>
+          item.lng < best.lng || (item.lng === best.lng && item.lat < best.lat) ? item : best,
+        )
+      : card.mapAnchor;
+    if (!site) continue;
     group.set(card.tid, {
       tid: card.tid,
       tna: card.tna,

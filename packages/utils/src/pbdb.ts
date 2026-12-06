@@ -28,6 +28,8 @@ export interface TaxonCard {
   lag: number;
   sfm: string;
   sites: FossilSite[];
+  /** A single compact coordinate for placing this taxon on a filtered map. */
+  mapAnchor?: Pick<FossilSite, "lng" | "lat">;
   occurrenceCount?: number;
   /** @deprecated Kept to read saved snapshots made before occurrence terminology was corrected. */
   siteCount?: number;
