@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "catalog:",
     "@fontsource/space-grotesk": "catalog:",
+    "@vercel/analytics": "catalog:",
     "lucide": "catalog:",
     "maplibre-gl": "catalog:",
     "utils": "workspace:*"

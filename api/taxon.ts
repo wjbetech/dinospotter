@@ -1,4 +1,5 @@
 import { taxonUrl, toTaxonDetail } from "../packages/utils/dist/index.mjs";
+import { logProxyFailure } from "./observability.ts";
 
 function retryAfterHeader(value: string | null): string {
   if (!value) return "2";
@@ -10,6 +11,7 @@ function retryAfterHeader(value: string | null): string {
 }
 
 export async function GET(_req: Request): Promise<Response> {
+  const startedAt = Date.now();
   const idParam = new URL(_req.url).searchParams.get("id") ?? "";
   const rawId = idParam.replace(/^txn:/, "");
 
@@ -23,6 +25,13 @@ export async function GET(_req: Request): Promise<Response> {
     });
 
     if (pbdbRes.status === 429) {
+      logProxyFailure({
+        route: "taxon",
+        reason: "rate_limited",
+        status: 429,
+        upstreamStatus: 429,
+        durationMs: Date.now() - startedAt,
+      });
       const retryAfter = retryAfterHeader(pbdbRes.headers.get("Retry-After"));
       return Response.json(
         {
@@ -40,6 +49,13 @@ export async function GET(_req: Request): Promise<Response> {
     }
 
     if (!pbdbRes.ok) {
+      logProxyFailure({
+        route: "taxon",
+        reason: "upstream_http",
+        status: 502,
+        upstreamStatus: pbdbRes.status,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         {
           error: "upstream",
@@ -66,6 +82,12 @@ export async function GET(_req: Request): Promise<Response> {
       Array.isArray(record) ||
       !(record as Record<string, unknown>).oid
     ) {
+      logProxyFailure({
+        route: "taxon",
+        reason: "schema_invalid",
+        status: 502,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         {
           error: "schema",
@@ -82,6 +104,12 @@ export async function GET(_req: Request): Promise<Response> {
     });
   } catch (error) {
     if ((error as DOMException).name === "AbortError") {
+      logProxyFailure({
+        route: "taxon",
+        reason: "timeout",
+        status: 504,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         {
           error: "timeout",
@@ -94,12 +122,24 @@ export async function GET(_req: Request): Promise<Response> {
     }
 
     if (error instanceof SyntaxError) {
+      logProxyFailure({
+        route: "taxon",
+        reason: "schema_invalid",
+        status: 502,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         { error: "schema", message: "The Paleobiology Database returned invalid taxon JSON." },
         { status: 502 },
       );
     }
 
+    logProxyFailure({
+      route: "taxon",
+      reason: "network_error",
+      status: 502,
+      durationMs: Date.now() - startedAt,
+    });
     return Response.json(
       {
         error: "upstream",

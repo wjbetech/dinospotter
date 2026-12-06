@@ -10,7 +10,10 @@ export function renderFooter(isHome: boolean): void {
   footer.className =
     "mt-auto flex flex-col gap-4 border-t border-boundary bg-footer px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-10";
   footer.innerHTML = `
-    <strong class="font-[var(--font-display)] text-lg text-ink">DinoSpotter</strong>
+    <div class="flex flex-col gap-1">
+      <strong class="font-[var(--font-display)] text-lg text-ink">DinoSpotter</strong>
+      <p class="m-0 max-w-xl text-xs leading-relaxed text-muted">Anonymous, aggregated analytics help improve the site. Saved finds stay in this browser.</p>
+    </div>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <a class="${footerLink}" href="https://paleobiodb.org/">Paleobiology Database</a>
       <a class="${footerLink}" href="/geo/ATTRIBUTION.md">Map sources</a>

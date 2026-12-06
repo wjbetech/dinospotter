@@ -26,8 +26,10 @@ import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
 import { selectFind } from "./ui/selection.ts";
 import { renderStatePanel } from "./ui/state-panel.ts";
+import { startAnalytics } from "./analytics.ts";
 
 const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
+startAnalytics();
 renderHeader(isHome);
 renderFooter(isHome);
 createIcons({ icons: { ArrowLeft, ArrowUp, ArrowUpRight } });

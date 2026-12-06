@@ -166,6 +166,10 @@ A new visitor can select a country, choose a time interval, find a fossil, under
 - [x] Verify exact geographic data versions, provenance, attribution and asset licenses. Pinned all Natural Earth files to v5.1.2, checked 177 globe geometries against source, reproduced 176 focused-country outlines byte-for-byte, and reproduced the 494-place dataset apart from its trailing newline. Confirmed the local style uses no external tiles and recorded MapLibre GL JS 6.7.0's BSD-3-Clause license in [`ATTRIBUTION.md`](../apps/website/public/geo/ATTRIBUTION.md).
 - [x] Remove dead assets, obsolete code and stale documentation. Removed the unused Inter dependency and catalog entry, orphaned era/paleo spike helpers and starter exports/test, empty handoff placeholders, and generic package metadata. Replaced the Vite+ starter READMEs and refreshed the performance, readiness and issue-tracker guidance.
 - [ ] Add privacy-conscious production error and usage visibility to detect broken routes and upstream failure rates.
+  - [x] Add production-only aggregate page views for the home and explore routes; redact query strings and fragments, limit referrers to the origin, and disclose analytics in the footer. Do not emit custom interaction events.
+  - [x] Emit bounded structured PBDB proxy failure categories and durations without country/taxon identifiers or raw upstream text; use Vercel's built-in request/function metrics for denominator and route health.
+  - [x] Document privacy boundaries and the dashboard review workflow in [`observability.md`](observability.md).
+  - [ ] Confirm the Vercel team plan and enable Web Analytics for the project; verify pageview intake and failure logs on a deployed build. Do not mark complete before the provider setting is active and reviewed.
 
 **Done when:** Preview performance meets agreed thresholds, failures are observable, and upstream outages have a documented recovery path.
 

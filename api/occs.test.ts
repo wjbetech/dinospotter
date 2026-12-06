@@ -62,6 +62,7 @@ test("rejects malformed primary occurrence payloads with a schema error", async 
 });
 
 test("502 on 5xx", async () => {
+  const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
   global.fetch = vi.fn(
     async () =>
       new Response("{}", {
@@ -72,6 +73,14 @@ test("502 on 5xx", async () => {
   const res = await handler(new Request("http://test/api/occs?cc=US&era=Mesozoic"));
 
   expect(res.status).toBe(502);
+  expect(JSON.parse(errorLog.mock.calls[0]?.[0] as string)).toMatchObject({
+    event: "pbdb_proxy_failure",
+    route: "occs",
+    reason: "upstream_http",
+    status: 502,
+    upstreamStatus: 500,
+  });
+  errorLog.mockRestore();
 });
 
 test("returns only the 12 most-found taxa in deterministic order", async () => {

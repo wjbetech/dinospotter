@@ -7,6 +7,7 @@ import {
   artworkFor,
 } from "../packages/utils/dist/index.mjs";
 import type { Era } from "../packages/utils/dist/index.mjs";
+import { logProxyFailure } from "./observability.ts";
 
 export interface ApiError {
   error: "invalid_request" | "rate_limited" | "upstream" | "timeout" | "schema";
@@ -76,6 +77,7 @@ async function addCommonNames<T extends { tid: string }>(
 }
 
 export async function GET(req: Request): Promise<Response> {
+  const startedAt = Date.now();
   const url = new URL(req.url);
   if ([...url.searchParams.keys()].some((key) => !["cc", "era"].includes(key))) {
     return Response.json(
@@ -132,6 +134,13 @@ export async function GET(req: Request): Promise<Response> {
 
     for (const result of results) {
       if (result.status === 429) {
+        logProxyFailure({
+          route: "occs",
+          reason: "rate_limited",
+          status: 429,
+          upstreamStatus: 429,
+          durationMs: Date.now() - startedAt,
+        });
         const retryAfter = retryAfterHeader(result.headers.get("Retry-After"));
         return Response.json(
           {
@@ -151,6 +160,13 @@ export async function GET(req: Request): Promise<Response> {
 
     for (const result of results) {
       if (!result.ok) {
+        logProxyFailure({
+          route: "occs",
+          reason: "upstream_http",
+          status: 502,
+          upstreamStatus: result.status,
+          durationMs: Date.now() - startedAt,
+        });
         return Response.json(
           {
             error: "upstream",
@@ -169,6 +185,16 @@ export async function GET(req: Request): Promise<Response> {
     // fossil record depend on the supplementary requests succeeding.
     if (era === "Mesozoic") {
       const extra = await supplementary;
+      const failedQueries = extra.filter((result) => result.status === "rejected").length;
+      if (failedQueries) {
+        logProxyFailure({
+          route: "occs",
+          reason: "partial_enrichment",
+          status: 200,
+          failedQueries,
+          durationMs: Date.now() - startedAt,
+        });
+      }
       const byOccurrence = new Map(rows.map((site) => [site.oid, site]));
       for (const result of extra) {
         if (result.status === "fulfilled") {
@@ -246,6 +272,12 @@ export async function GET(req: Request): Promise<Response> {
     const name = error instanceof Error ? error.name : "";
 
     if (name === "SchemaError" || error instanceof SyntaxError) {
+      logProxyFailure({
+        route: "occs",
+        reason: "schema_invalid",
+        status: 502,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         {
           error: "schema",
@@ -256,6 +288,12 @@ export async function GET(req: Request): Promise<Response> {
     }
 
     if (name === "AbortError" || name === "TimeoutError") {
+      logProxyFailure({
+        route: "occs",
+        reason: "timeout",
+        status: 504,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         {
           error: "timeout",
@@ -268,6 +306,12 @@ export async function GET(req: Request): Promise<Response> {
     }
 
     if ((error as DOMException).name === "AbortError") {
+      logProxyFailure({
+        route: "occs",
+        reason: "timeout",
+        status: 504,
+        durationMs: Date.now() - startedAt,
+      });
       return Response.json(
         {
           error: "timeout",
@@ -278,6 +322,12 @@ export async function GET(req: Request): Promise<Response> {
         },
       );
     }
+    logProxyFailure({
+      route: "occs",
+      reason: "network_error",
+      status: 502,
+      durationMs: Date.now() - startedAt,
+    });
     return Response.json(
       {
         error: "upstream",

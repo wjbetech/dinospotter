@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 
 export default defineConfig(({ command }) => ({
   plugins: [tailwindcss()],
+  define: {
+    __DINOSPOTTER_VERCEL_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? "local"),
+  },
   resolve: {
     alias:
       command === "serve"

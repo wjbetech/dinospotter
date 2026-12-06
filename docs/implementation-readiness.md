@@ -1,6 +1,6 @@
 # Implementation readiness
 
-Updated 2026-12-05. This page records operational constraints and current release risks. The product plan and task status live in the [roadmap](roadmap.md); visual and real-data review remain part of the release process.
+Updated 2026-12-06. This page records operational constraints and current release risks. The product plan and task status live in the [roadmap](roadmap.md); visual and real-data review remain part of the release process.
 
 ## Current baseline
 
@@ -10,6 +10,7 @@ Updated 2026-12-05. This page records operational constraints and current releas
 - `vp run website#build` and `vp run website#check:budget` pass. The build emits a lazy MapLibre chunk-size advisory; the gzip budget remains below its configured limit.
 - Mobile performance is still in review. A directly comparable protected-preview check showed unselected-globe median TBT improve 14% (2.98s to 2.57s), while LCP improved from 3.3s to 3.2s and CLS remained 0. Selected-route API time was 34ms warm and 1.57s cold; the full interaction remains above the TBT target. Physical-device and field Core Web Vitals review remain open. See [`perf-budget.md`](perf-budget.md) for methods and details.
 - The current implementation is under draft [PR #19](https://github.com/wjbetech/dinospotter/pull/19).
+- Production observability code now includes privacy-filtered Vercel page-view integration and bounded PBDB proxy failure logs. Dashboard Web Analytics activation and deployed intake verification remain open; see [`observability.md`](observability.md).
 
 ## Recorded decisions
 
