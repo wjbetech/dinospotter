@@ -10,7 +10,7 @@ The production website uses Vercel Web Analytics for aggregate page views. The i
 
 Vercel's analytics service describes its data as anonymous and aggregated and says it does not use third-party cookies or cross-site identifiers. Its documented event data can still include a short-lived request hash, timestamp, coarse location, device/browser information and referrer origin. See [Vercel Web Analytics privacy details](https://vercel.com/docs/analytics/privacy-policy). The footer provides a brief disclosure.
 
-The project must have Web Analytics enabled in Vercel before view data is collected. Check the team's plan and event usage before enabling: the [Hobby tier includes 50,000 events](https://vercel.com/docs/analytics/limits-and-pricing) and pauses collection above its limit; Pro usage is billed per event. The integration code alone does not activate the project setting.
+Web Analytics is enabled for the project on Vercel Hobby. The tier includes 50,000 events and pauses collection above its limit; Pro usage is billed per event. The dashboard currently has no collected production visits because the integration is not live until PR #19 is merged and deployed.
 
 ### API health
 
@@ -30,4 +30,4 @@ This setup provides dashboard visibility but does not configure alerts or extern
 ## Verification status
 
 - Unit tests cover URL redaction and the custom log field allowlist.
-- Verify the dashboard collection and production log views after Web Analytics is enabled and the branch is deployed. Record the project setting and plan in the roadmap before marking this task complete.
+- Web Analytics activation is complete on the Hobby project. After PR #19 is merged and a production deployment receives visits, verify pageview intake and review the production log views; the dashboard currently showing zero visits is expected.

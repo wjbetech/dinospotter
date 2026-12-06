@@ -6,11 +6,11 @@ Updated 2026-12-06. This page records operational constraints and current releas
 
 - The application runs as a Vite+ workspace: `apps/website` for the MapLibre website, `packages/utils` for shared PBDB and map helpers, and root `api/` functions for PBDB proxy requests.
 - The website, field guide, browser-only saved finds, loading/error recovery, shared taxonomy artwork and self-hosted geography are implemented. Saved finds do not require accounts. The unselected globe defers its places index until a country is selected.
-- `vp check` passes; `vp test` passes 67 tests across 15 files. The full Playwright suite passes 27 journeys serially, including deferred city-label loading and back-to-globe behavior; the globe-rotation assertion can miss its timing threshold when two workers compete.
+- `vp check` passes; `vp test` passes 70 tests across 17 files. The full Playwright suite passes 27 journeys serially, including deferred city-label loading and back-to-globe behavior; the globe-rotation assertion can miss its timing threshold when two workers compete.
 - `vp run website#build` and `vp run website#check:budget` pass. The build emits a lazy MapLibre chunk-size advisory; the gzip budget remains below its configured limit.
 - Mobile performance is still in review. A directly comparable protected-preview check showed unselected-globe median TBT improve 14% (2.98s to 2.57s), while LCP improved from 3.3s to 3.2s and CLS remained 0. Selected-route API time was 34ms warm and 1.57s cold; the full interaction remains above the TBT target. Physical-device and field Core Web Vitals review remain open. See [`perf-budget.md`](perf-budget.md) for methods and details.
 - The current implementation is under draft [PR #19](https://github.com/wjbetech/dinospotter/pull/19).
-- Production observability code now includes privacy-filtered Vercel page-view integration and bounded PBDB proxy failure logs. Dashboard Web Analytics activation and deployed intake verification remain open; see [`observability.md`](observability.md).
+- Production observability code now includes privacy-filtered Vercel page-view integration and bounded PBDB proxy failure logs. Web Analytics is enabled on the Hobby project; deployed intake and log verification remain open until PR #19 is live; see [`observability.md`](observability.md).
 
 ## Recorded decisions
 

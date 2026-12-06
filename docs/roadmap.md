@@ -169,7 +169,8 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Add production-only aggregate page views for the home and explore routes; redact query strings and fragments, limit referrers to the origin, and disclose analytics in the footer. Do not emit custom interaction events.
   - [x] Emit bounded structured PBDB proxy failure categories and durations without country/taxon identifiers or raw upstream text; use Vercel's built-in request/function metrics for denominator and route health.
   - [x] Document privacy boundaries and the dashboard review workflow in [`observability.md`](observability.md).
-  - [ ] Confirm the Vercel team plan and enable Web Analytics for the project; verify pageview intake and failure logs on a deployed build. Do not mark complete before the provider setting is active and reviewed.
+  - [x] Confirmed the Vercel Hobby plan and enabled Web Analytics for the project (50,000 included events/month; intake pauses above the limit).
+  - [ ] After PR #19 is merged and deployed, confirm production pageview intake and review PBDB proxy failure logs in Vercel.
 
 **Done when:** Preview performance meets agreed thresholds, failures are observable, and upstream outages have a documented recovery path.
 
