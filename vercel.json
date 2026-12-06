@@ -5,5 +5,8 @@
   "outputDirectory": "apps/website/dist",
   "installCommand": "pnpm install",
   "devCommand": "vp dev apps/website --port $PORT",
-  "rewrites": [{ "source": "/explore", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/explore", "destination": "/index.html" },
+    { "source": "/prehistoric-life", "destination": "/index.html" }
+  ]
 }

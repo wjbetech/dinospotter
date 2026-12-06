@@ -1,0 +1,153 @@
+import { expect, test } from "@playwright/test";
+
+test("browse prehistoric life, inspect mapped finds, and return with filters preserved", async ({
+  page,
+}) => {
+  await page.route("**/api/life-occurrences?**", async (route) => {
+    const url = new URL(route.request().url());
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        tid: url.searchParams.get("tid"),
+        taxonName: "Tyrannosaurus rex",
+        capped: false,
+        recordsReturned: 2,
+        updatedAt: new Date().toISOString(),
+        records: [
+          {
+            id: "occ:1",
+            lat: 45.5,
+            lng: -110.25,
+            countryCode: "US",
+            region: "Montana",
+            locality: "Hell Creek locality",
+            formation: "Hell Creek",
+            interval: "Late Maastrichtian",
+            ageOlderMa: 72.2,
+            ageYoungerMa: 66,
+            sourceUrl: "https://paleobiodb.org/",
+          },
+          {
+            id: "occ:2",
+            lat: 46.1,
+            lng: -104.2,
+            countryCode: "US",
+            region: "North Dakota",
+            formation: "Hell Creek",
+            interval: "Late Maastrichtian",
+            ageOlderMa: 72.2,
+            ageYoungerMa: 66,
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto("/prehistoric-life");
+  await expect(
+    page.getByRole("heading", { name: "Meet the lives behind the fossils" }),
+  ).toBeVisible();
+  await expect(page.locator(".life-animal")).toHaveCount(13);
+  await page.getByRole("button", { name: "Mesozoic", exact: true }).click();
+  await expect(page.locator(".life-animal")).toHaveCount(5);
+  await page.getByRole("searchbox", { name: "Search animals" }).fill("Tyrannosaurus rex");
+  await expect(page.locator(".life-animal")).toHaveCount(1);
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+
+  await expect(page).toHaveURL(/species=tyrannosaurus-rex/);
+  await expect(page.locator(".life-detail")).toContainText("T. rex");
+  await expect(page.locator(".life-detail")).toContainText("2 mapped finds");
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  await expect(page.locator(".life-site-row")).toHaveCount(2);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/era=Mesozoic/);
+  await expect(page).toHaveURL(/q=Tyrannosaurus\+rex/);
+  await expect(page.locator(".life-animal")).toHaveCount(1);
+  await expect(page.locator(".life-detail-empty")).toContainText("Choose an animal");
+});
+
+test("search empty state offers a clear recovery action", async ({ page }) => {
+  await page.goto("/prehistoric-life");
+  await page.getByRole("searchbox", { name: "Search animals" }).fill("not an animal");
+  await expect(page.locator(".life-list-empty")).toContainText("No animals match");
+  await page.locator(".life-list-empty").getByRole("button", { name: "Clear search" }).click();
+  await expect(page.locator(".life-animal")).toHaveCount(13);
+});
+
+test("occurrence failures can retry and recover to the no-mapped-finds state", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/api/life-occurrences?**", async (route) => {
+    requests += 1;
+    if (requests === 1) {
+      await route.fulfill({ status: 503, body: "temporarily unavailable" });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ records: [], recordsReturned: 0, capped: false }),
+    });
+  });
+
+  await page.goto("/prehistoric-life");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await expect(page.locator(".life-map-error")).toContainText("could not be loaded");
+  await page.locator(".life-retry-button").click();
+  await expect(page.locator(".life-map-empty")).toContainText("No mapped fossil finds");
+  expect(requests).toBe(2);
+});
+
+test("selected species map remains usable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/life-occurrences?**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        records: [
+          { id: "occ:mobile", lat: 45.5, lng: -110.25, region: "Montana", locality: "Hell Creek" },
+        ],
+        recordsReturned: 1,
+        capped: false,
+      }),
+    });
+  });
+
+  await page.goto("/prehistoric-life");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  await expect(page.locator(".life-site-row")).toHaveCount(1);
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth,
+    map: Math.round(document.querySelector(".life-map")!.getBoundingClientRect().width),
+  }));
+  expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.map).toBeLessThanOrEqual(dimensions.viewport);
+
+  await page.setViewportSize({ width: 820, height: 1024 });
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  const tabletWidth = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth,
+  }));
+  expect(tabletWidth.page).toBeLessThanOrEqual(tabletWidth.viewport);
+});
+
+test("a focused collection entry opens with the keyboard", async ({ page }) => {
+  await page.route("**/api/life-occurrences?**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ records: [], recordsReturned: 0, capped: false }),
+    });
+  });
+  await page.goto("/prehistoric-life");
+  const entry = page.locator('.life-animal[data-species="triceratops"]');
+  await entry.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/species=triceratops/);
+  await expect(page.locator(".life-map-empty")).toBeVisible();
+});

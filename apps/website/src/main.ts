@@ -29,9 +29,10 @@ import { renderStatePanel } from "./ui/state-panel.ts";
 import { startAnalytics } from "./analytics.ts";
 
 const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
+const isPrehistoricLife = location.pathname === "/prehistoric-life";
 startAnalytics();
-renderHeader(isHome);
-renderFooter(isHome);
+renderHeader(isHome, isPrehistoricLife);
+renderFooter(isHome, isPrehistoricLife);
 createIcons({ icons: { ArrowLeft, ArrowUp, ArrowUpRight } });
 
 const navLinks = document.querySelectorAll<HTMLAnchorElement>("header nav a");
@@ -39,7 +40,12 @@ function syncNavigation(): void {
   const current =
     location.hash === "#field-guide" || location.hash === "#saved-finds" ? location.hash : "";
   navLinks.forEach((link) => {
-    if (location.pathname === "/explore" && link.hash === current)
+    if (isPrehistoricLife && link.dataset.nav === "prehistoric-life")
+      link.setAttribute("aria-current", "page");
+    else if (
+      location.pathname === "/explore" &&
+      ((link.hash && link.hash === current) || (!current && link.dataset.nav === "explore"))
+    )
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
@@ -86,7 +92,16 @@ shareButton?.addEventListener("click", async () => {
     shareButton.textContent = "Copy unavailable";
   }
 });
-if (!isHome) {
+if (isPrehistoricLife) {
+  document.body.classList.add("is-prehistoric-life");
+  const app = document.querySelector<HTMLElement>("#app");
+  const page = document.querySelector<HTMLElement>("#prehistoric-life");
+  if (app) app.hidden = true;
+  if (page)
+    void import("./ui/prehistoric-life.ts").then(({ mountPrehistoricLife }) =>
+      mountPrehistoricLife(page),
+    );
+} else if (!isHome) {
   const app = document.querySelector("#app")!;
   if (!app.querySelector("#drawer")) {
     app.insertAdjacentHTML("beforeend", `<aside id="drawer"></aside>`);

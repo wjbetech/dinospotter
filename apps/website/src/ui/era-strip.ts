@@ -148,14 +148,17 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
 }
 
 const init = parseUrl(location.search);
-if (location.pathname !== "/" || init.countryCode)
+const isExploreRoute =
+  location.pathname === "/explore" || (location.pathname === "/" && !!init.countryCode);
+if (isExploreRoute)
   history.replaceState(
     null,
     "",
     "?" + serializeUrl(init.countryCode, init.era, init.txn, init.filters),
   );
-window.addEventListener("popstate", () => {
-  const { countryCode, era } = parseUrl(location.search);
-  store.setState({ countryCode, payload: null, status: "idle", dataSource: null });
-  void selectEra(era, false);
-});
+if (isExploreRoute)
+  window.addEventListener("popstate", () => {
+    const { countryCode, era } = parseUrl(location.search);
+    store.setState({ countryCode, payload: null, status: "idle", dataSource: null });
+    void selectEra(era, false);
+  });

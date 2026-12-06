@@ -6,7 +6,8 @@ export function redactAnalyticsEvent(event: BeforeSendEvent): BeforeSendEvent | 
 
   try {
     const url = new URL(event.url);
-    if (url.pathname !== "/" && url.pathname !== "/explore") return null;
+    if (url.pathname !== "/" && url.pathname !== "/explore" && url.pathname !== "/prehistoric-life")
+      return null;
     return { ...event, url: `${url.origin}${url.pathname}` };
   } catch {
     return null;

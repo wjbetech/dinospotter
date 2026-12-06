@@ -21,3 +21,14 @@ test("analytics ignores unknown routes and custom events", () => {
     redactAnalyticsEvent({ type: "event", url: "https://dinospotter.example/explore" }),
   ).toBeNull();
 });
+
+test("analytics allows the prehistoric life route without its filter or selection state", () => {
+  const event = redactAnalyticsEvent({
+    type: "pageview",
+    url: "https://dinospotter.example/prehistoric-life?era=Cenozoic&q=mammoth&species=woolly-mammoth",
+  });
+  expect(event).toEqual({
+    type: "pageview",
+    url: "https://dinospotter.example/prehistoric-life",
+  });
+});

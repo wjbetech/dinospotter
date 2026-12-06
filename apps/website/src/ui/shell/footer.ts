@@ -1,7 +1,7 @@
 const footerLink =
   "text-sm text-muted no-underline hover:text-moss hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-export function renderFooter(isHome: boolean): void {
+export function renderFooter(isHome: boolean, isPrehistoricLife = false): void {
   const mount = document.querySelector("#footer-mount");
   if (!mount) return;
 
@@ -20,5 +20,6 @@ export function renderFooter(isHome: boolean): void {
       ${isHome ? "" : `<a class="${footerLink}" href="#map-panel">Back to map <i class="inline-block size-4 align-[-0.15em]" data-lucide="arrow-up" aria-hidden="true"></i></a>`}
     </div>
   `;
+  if (isHome || isPrehistoricLife) footer.querySelector('a[href="#map-panel"]')?.remove();
   mount.replaceWith(footer);
 }
