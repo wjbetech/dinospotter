@@ -7,6 +7,7 @@ import { createSearchControls } from "./search-controls.ts";
 import { renderFieldGuide } from "./field-guide.ts";
 import { renderSavedFinds } from "./saved-finds.ts";
 import { renderStatePanel } from "./state-panel.ts";
+import { setFilteredRecords } from "./filtered-records.ts";
 
 export function mountWorkspace(drawer: HTMLElement) {
   const { controls, input, category, formation, interval, reset, summary } = createSearchControls();
@@ -110,6 +111,13 @@ export function mountWorkspace(drawer: HTMLElement) {
     });
     const selected = selectedFind();
     if (selected && !filtered.some((card) => card.tid === selected)) selectFind(null);
+    const filtersActive = Boolean(
+      desiredFilters.query ||
+      desiredFilters.category !== "all" ||
+      desiredFilters.formation ||
+      desiredFilters.interval,
+    );
+    setFilteredRecords({ active: filtersActive, records: filtered });
     results.replaceChildren();
     summary.textContent = recordsCapped
       ? `${filtered.length} matching · showing ${records.length} of ${recordsTotal} fossil groups in this PBDB sample · ${featured.length} featured on map`
@@ -185,6 +193,7 @@ export function mountWorkspace(drawer: HTMLElement) {
       records = [];
       recordsTotal = 0;
       recordsCapped = false;
+      setFilteredRecords({ active: false, records: [] });
       results.replaceChildren();
       summary.textContent = "";
     },

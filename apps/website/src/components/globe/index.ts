@@ -6,6 +6,7 @@ import { zoomDuration, zoomTo } from "../../globe/zoom.ts";
 import { selectEra } from "../../ui/era-strip.ts";
 import { openCardModal } from "../../ui/cards.ts";
 import { serializeUrl } from "../../url.ts";
+import { getFilteredRecords, subscribeFilteredRecords } from "../../ui/filtered-records.ts";
 import type { FeatureCollection, Point, MultiPolygon, Polygon } from "geojson";
 import type { GeoJSONSource } from "maplibre-gl";
 
@@ -246,8 +247,26 @@ export async function initGlobe(el: HTMLElement) {
         });
     };
     let redraw = () => {};
+    let filteredRecords = getFilteredRecords();
+    const renderCurrentCallouts = () => {
+      const { payload, status } = store.getState();
+      const cards =
+        status === "loading" || status === "idle"
+          ? []
+          : filteredRecords.active
+            ? filteredRecords.records
+            : (payload?.cards ?? []);
+      redraw = renderCallouts(map, el, cards, (tid, button) => {
+        const card = cards.find((candidate) => candidate.tid === tid);
+        if (card) void openCardModal(card, button);
+      });
+    };
+    const unsubscribeFilteredRecords = subscribeFilteredRecords((state) => {
+      filteredRecords = state;
+      renderCurrentCallouts();
+    });
     const sync = () => {
-      const { countryCode, payload, status } = store.getState();
+      const { countryCode } = store.getState();
       if (countryCode !== focused) {
         const initialGlobe = focused === undefined && countryCode === null;
         focused = countryCode;
@@ -346,16 +365,13 @@ export async function initGlobe(el: HTMLElement) {
           });
         }
       }
-      const cards = status === "loading" || status === "idle" ? [] : (payload?.cards ?? []);
-      redraw = renderCallouts(map, el, cards, (tid, button) => {
-        const card = cards.find((c) => c.tid === tid);
-        if (card) void openCardModal(card, button);
-      });
+      renderCurrentCallouts();
     };
     map.on("move", () => redraw());
     map.on("resize", sync);
     const unsubscribe = store.subscribe(sync);
     map.on("remove", unsubscribe);
+    map.on("remove", unsubscribeFilteredRecords);
     map.on("click", (event) => {
       const clickFeatures = focusedGeometry.length
         ? [

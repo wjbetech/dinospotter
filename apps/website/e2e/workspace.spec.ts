@@ -1,5 +1,77 @@
 import { expect, test } from "@playwright/test";
 
+test("Lithuania era categories follow PBDB taxonomy and filter the matching rows", async ({
+  page,
+}) => {
+  const record = (tid: string, tna: string, taxonomy: Record<string, string> = {}) => ({
+    tid,
+    tna,
+    eag: 100,
+    lag: 90,
+    sfm: "Test formation",
+    oei: "Cretaceous",
+    sites: [{ lng: 24, lat: 55 }],
+    ...taxonomy,
+  });
+  const samples = {
+    Cenozoic: [
+      record("txn:insect", "Sample insect", { phylum: "Arthropoda", taxonClass: "Insecta" }),
+      record("txn:arachnid", "Sample arachnid", { phylum: "Arthropoda", taxonClass: "Arachnida" }),
+    ],
+    Mesozoic: [
+      record("txn:shark-a", "Sample shark A", { phylum: "Chordata", taxonClass: "Chondrichthyes" }),
+      record("txn:shark-b", "Sample shark B", { phylum: "Chordata", taxonClass: "Chondrichthyes" }),
+      record("txn:fern", "Sample fern", { phylum: "Tracheophyta", taxonClass: "Polypodiopsida" }),
+      record("txn:crustacean", "Sample crustacean", {
+        phylum: "Arthropoda",
+        taxonClass: "Malacostraca",
+      }),
+      record("txn:unclassified", "Sample reptile", { taxonClass: "Reptilia" }),
+    ],
+    Paleozoic: [
+      record("txn:brachiopod", "Sample brachiopod", { phylum: "Brachiopoda" }),
+      record("txn:unknown", "Sample unknown", { taxonClass: "NO_CLASS_SPECIFIED" }),
+    ],
+  };
+
+  await page.route("**/api/occs?*", (route) => {
+    const era = new URL(route.request().url()).searchParams.get("era") as keyof typeof samples;
+    const cards = samples[era] ?? [];
+    return route.fulfill({
+      json: { cc: "LT", era, cards, records: cards, recordsTotal: cards.length },
+    });
+  });
+  await page.goto("/?cc=LT&era=Cenozoic");
+  const category = page.getByLabel("Fossil category");
+  await expect(category.locator('option[value="invertebrate"]')).toHaveText("Invertebrates (2)");
+  await expect(category.locator('option[value="plant"]')).toHaveCount(0);
+
+  await page.getByRole("radio", { name: /Mesozoic/ }).click();
+  await expect(category.locator('option[value="marine"]')).toHaveText("Marine life (2)");
+  await expect(category.locator('option[value="plant"]')).toHaveText("Plants (1)");
+  await category.selectOption("marine");
+  await expect(page.locator(".card")).toHaveCount(2);
+  await expect(page.locator(".callout")).toHaveCount(2);
+  await expect(page.locator(".callout")).toContainText(["Sample shark A", "Sample shark B"]);
+  await expect(page.locator('.callout[aria-label="Sample fern"]')).toHaveCount(0);
+  await expect(page.locator(".results-summary")).toContainText("2 of 5 fossil groups");
+  await expect(page).toHaveURL(/category=marine/);
+
+  await category.selectOption("plant");
+  await expect(page.locator(".card")).toHaveCount(1);
+  await expect(page.locator('.callout[aria-label="Sample fern"]')).toHaveCount(1);
+  await expect(page.locator(".results-summary")).toContainText("1 of 5 fossil groups");
+
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(page.locator(".card")).toHaveCount(5);
+  await expect(page.locator(".callout")).toHaveCount(5);
+  await expect(page).not.toHaveURL(/category=/);
+
+  await page.getByRole("radio", { name: /Paleozoic/ }).click();
+  await expect(category.locator('option[value="invertebrate"]')).toHaveText("Invertebrates (1)");
+  await expect(category.locator('option[value="other"]')).toHaveText("Other / unclassified (1)");
+});
+
 test("search, linked selection and persistent saved collection", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
