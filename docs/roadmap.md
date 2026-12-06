@@ -105,7 +105,9 @@ Keep the muted green atlas visual language, evidence from the Paleobiology Datab
 - [x] Keep API requests server-side, restricted to curated taxa, cached and bounded by record count, response size and timeout.
 - [x] Preserve search and era state when returning from a species view; provide loading, no-mapped-finds, error and retry states.
 - [x] Verify browse, selection, keyboard entry, mobile/tablet layout, map points and empty/retry recovery locally (34 browser scenarios; 80 unit tests).
-- [ ] Review the deployed PR preview, update this story with the preview URL and any remaining evidence before merge.
+- [x] Review the deployed PR preview and record the remaining merge evidence.
+
+**Preview evidence (PR #22):** [T. rex preview](https://dinospotter-git-feat-prehistoric-life-e2cdc3-wjbetechs-projects.vercel.app/prehistoric-life?species=tyrannosaurus-rex) returns 70 mapped finds from the live occurrence endpoint (HTTP 200), displays locality rows and renders country borders and points in the compact map. Desktop preview has no horizontal overflow; mobile/tablet layout and keyboard activation pass browser checks. Full browser suite passes 34/34 serially.
 
 **Map note:** Fossil find coordinates are plotted on the present-day map. They are not reconstructed ancient geography or a complete species range.
 
