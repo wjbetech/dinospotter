@@ -1,0 +1,192 @@
+import { taxonCategory, taxonSearchText, type TaxonCard } from "utils";
+import { renderCards } from "./cards.ts";
+import { selectFind, selectedFind } from "./selection.ts";
+import { store } from "../store.ts";
+import { parseUrl, serializeUrl, type ExploreFilters, type FossilCategory } from "../url.ts";
+import { createSearchControls } from "./search-controls.ts";
+import { renderFieldGuide } from "./field-guide.ts";
+import { renderSavedFinds } from "./saved-finds.ts";
+import { renderStatePanel } from "./state-panel.ts";
+
+export function mountWorkspace(drawer: HTMLElement) {
+  const { controls, input, category, formation, interval, reset, summary } = createSearchControls();
+  const results = document.createElement("div");
+  results.className = "workspace-results";
+  const listHeading = document.createElement("h2");
+  listHeading.className = "mb-2 mt-5 text-base font-semibold text-ink";
+  listHeading.textContent = "Fossil records in this sample";
+  const rankingNote = document.createElement("p");
+  rankingNote.className = "source-note mb-3";
+  rankingNote.textContent =
+    "Map picks use PBDB occurrence records. Mesozoic dinosaur highlights balance major groups and favor named species or genera. Counts are not unique places or scientific importance.";
+  drawer.append(controls, listHeading, rankingNote, results);
+  let featured: TaxonCard[] = [];
+  let records: TaxonCard[] = [];
+  let recordsTotal = 0;
+  let recordsCapped = false;
+  let desiredFilters: ExploreFilters = { query: "", category: "all", formation: "", interval: "" };
+  const updateUrl = () => {
+    const state = store.getState();
+    const txn = parseUrl(location.search).txn;
+    history.replaceState(
+      null,
+      "",
+      `?${serializeUrl(state.countryCode, state.era, txn, getFilters())}`,
+    );
+  };
+  const getFilters = (): ExploreFilters => ({
+    ...desiredFilters,
+  });
+  const populateOptions = (
+    select: HTMLSelectElement,
+    title: string,
+    counts: Map<string, number>,
+    selected: string,
+    allValue = "",
+  ) => {
+    select.replaceChildren(new Option(`${title} (${records.length})`, allValue));
+    for (const [value, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+      select.add(new Option(`${value} (${count})`, value));
+    }
+    select.value = [...counts.keys()].includes(selected) ? selected : allValue;
+  };
+  const syncOptions = () => {
+    const categories = new Map<FossilCategory, number>();
+    const formations = new Map<string, number>();
+    const intervals = new Map<string, number>();
+    for (const card of records) {
+      const group = taxonCategory(card);
+      categories.set(group, (categories.get(group) ?? 0) + 1);
+      const formationName = card.sfm?.trim() ?? "";
+      const intervalName = card.oei?.trim() ?? "";
+      if (formationName) formations.set(formationName, (formations.get(formationName) ?? 0) + 1);
+      if (intervalName) intervals.set(intervalName, (intervals.get(intervalName) ?? 0) + 1);
+    }
+    populateOptions(category, "All fossil groups", categories, desiredFilters.category, "all");
+    const categoryLabels: Partial<Record<FossilCategory, string>> = {
+      dinosaur: "Dinosaurs",
+      invertebrate: "Invertebrates",
+      plant: "Plants",
+      trace: "Tracks and traces",
+      mammal: "Mammals",
+      marine: "Marine life",
+      bird: "Birds",
+      pterosaur: "Pterosaurs",
+      amphibian: "Amphibians",
+      other: "Other / unclassified",
+    };
+    for (const option of [...category.options].slice(1))
+      option.textContent = `${categoryLabels[option.value as FossilCategory] ?? option.value} (${categories.get(option.value as FossilCategory)})`;
+    populateOptions(formation, "All formations", formations, desiredFilters.formation);
+    populateOptions(interval, "All intervals", intervals, desiredFilters.interval);
+    if (records.length) {
+      desiredFilters = {
+        query: input.value,
+        category: (category.value || "all") as FossilCategory,
+        formation: formation.value,
+        interval: interval.value,
+      };
+    }
+  };
+  const render = (
+    nextFeatured = featured,
+    nextRecords = records,
+    nextRecordsTotal = recordsTotal,
+    nextRecordsCapped = recordsCapped,
+  ) => {
+    featured = nextFeatured;
+    records = nextRecords;
+    recordsTotal = nextRecordsTotal;
+    recordsCapped = nextRecordsCapped;
+    syncOptions();
+    const query = desiredFilters.query.trim().toLowerCase();
+    const filtered = records.filter((card) => {
+      return (
+        taxonSearchText(card).toLowerCase().includes(query) &&
+        (desiredFilters.category === "all" || desiredFilters.category === taxonCategory(card)) &&
+        (!desiredFilters.formation || desiredFilters.formation === (card.sfm ?? "")) &&
+        (!desiredFilters.interval || desiredFilters.interval === (card.oei ?? ""))
+      );
+    });
+    const selected = selectedFind();
+    if (selected && !filtered.some((card) => card.tid === selected)) selectFind(null);
+    results.replaceChildren();
+    summary.textContent = recordsCapped
+      ? `${filtered.length} matching · showing ${records.length} of ${recordsTotal} fossil groups in this PBDB sample · ${featured.length} featured on map`
+      : `${filtered.length} of ${records.length} fossil groups in this PBDB sample · ${featured.length} featured on map`;
+    if (filtered.length) renderCards(results, filtered);
+    else if (records.length) {
+      results.append(
+        renderStatePanel({
+          kind: "no-results",
+          icon: "SearchX",
+          title: "No matching fossil records",
+          description:
+            "No fossil groups in this sample match. Adjust the search or clear filters to see more records.",
+          actions: [{ label: "Clear filters", onClick: () => reset.click() }],
+        }),
+      );
+    }
+  };
+  input.addEventListener("input", () => {
+    desiredFilters = { ...desiredFilters, query: input.value };
+    render();
+    updateUrl();
+  });
+  for (const select of [category, formation, interval])
+    select.addEventListener("change", () => {
+      desiredFilters = {
+        query: input.value,
+        category: (category.value || "all") as FossilCategory,
+        formation: formation.value,
+        interval: interval.value,
+      };
+      render();
+      updateUrl();
+    });
+  reset.addEventListener("click", () => {
+    input.value = "";
+    category.value = "all";
+    formation.value = "";
+    interval.value = "";
+    desiredFilters = { query: "", category: "all", formation: "", interval: "" };
+    render();
+    updateUrl();
+    input.focus();
+  });
+
+  const library = document.createElement("section");
+  library.id = "field-guide";
+  library.className = "atlas-library";
+  library.append(renderFieldGuide(), renderSavedFinds());
+  document.querySelector("#app")!.append(library);
+  return {
+    render,
+    getFilters,
+    setFilters(filters: ExploreFilters) {
+      desiredFilters = { ...filters };
+      input.value = filters.query;
+      category.value = filters.category;
+      formation.value = filters.formation;
+      interval.value = filters.interval;
+      render();
+    },
+    clearFilters() {
+      desiredFilters = { query: "", category: "all", formation: "", interval: "" };
+      input.value = "";
+      category.value = "all";
+      formation.value = "";
+      interval.value = "";
+      render();
+      updateUrl();
+    },
+    reset() {
+      featured = [];
+      records = [];
+      recordsTotal = 0;
+      recordsCapped = false;
+      results.replaceChildren();
+      summary.textContent = "";
+    },
+  };
+}

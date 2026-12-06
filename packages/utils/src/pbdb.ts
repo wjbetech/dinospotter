@@ -10,16 +10,34 @@ export interface FossilSite {
   lng: number;
   lat: number;
   sfm: string;
+  verifiedGroup?: "theropod" | "sauropod" | "ornithischian";
+  phylum?: string;
+  taxonClass?: string;
+  taxonOrder?: string;
+  taxonFamily?: string;
+  rank?: number;
+  taxonFlags?: string;
 }
 
 export interface TaxonCard {
   tid: string;
   tna: string;
+  commonName?: string;
   oei: string;
   eag: number;
   lag: number;
   sfm: string;
   sites: FossilSite[];
+  occurrenceCount?: number;
+  /** @deprecated Kept to read saved snapshots made before occurrence terminology was corrected. */
+  siteCount?: number;
+  verifiedGroup?: "theropod" | "sauropod" | "ornithischian";
+  phylum?: string;
+  taxonClass?: string;
+  taxonOrder?: string;
+  taxonFamily?: string;
+  rank?: number;
+  taxonFlags?: string;
 }
 
 export interface SitePayload {
@@ -29,6 +47,9 @@ export interface SitePayload {
   stale: boolean;
   dropped: number;
   total: number;
+  records?: TaxonCard[];
+  recordsTotal?: number;
+  recordsCapped?: boolean;
   cards: TaxonCard[];
 }
 
@@ -36,6 +57,12 @@ export interface ParsedOccurrences {
   rows: FossilSite[];
   dropped: number;
   total: number;
+}
+
+export function taxonOccurrenceCount(
+  card: Pick<TaxonCard, "occurrenceCount" | "siteCount" | "sites">,
+): number {
+  return card.occurrenceCount ?? card.siteCount ?? card.sites.length;
 }
 
 function str(v: unknown, fallback = ""): string {
@@ -57,7 +84,7 @@ export function buildOccsUrls(cc: string, era: Era): string[] {
   const normalizedCc = normalizeCc(cc);
   return ERA_PERIODS[era].map(
     (period) =>
-      `https://paleobiodb.org/data1.2/occs/list.json?cc=${normalizedCc}&interval=${period}&limit=500&show=coords,ident,strat`,
+      `https://paleobiodb.org/data1.2/occs/list.json?cc=${normalizedCc}&interval=${period}&limit=500&show=coords,ident,strat,class`,
   );
 }
 
@@ -95,6 +122,12 @@ export function parseOccs(json: { records: Record<string, unknown>[] }): ParsedO
       lng,
       lat,
       sfm: str(r.sfm ?? ""),
+      phylum: str(r.phl ?? ""),
+      taxonClass: str(r.cll ?? ""),
+      taxonOrder: str(r.odl ?? ""),
+      taxonFamily: str(r.fml ?? ""),
+      rank: r.rnk == null || !Number.isFinite(Number(r.rnk)) ? undefined : Number(r.rnk),
+      taxonFlags: str(r.flg ?? ""),
     });
   }
   return { rows, dropped, total: json.records?.length ?? 0 };
@@ -158,6 +191,13 @@ export function groupByTid(rows: FossilSite[]): TaxonCard[] {
     lag: Math.min(...sites.map((site) => site.lag)),
     sfm: pickSfm(sites.map((site) => site.sfm)),
     sites,
+    verifiedGroup: sites.find((site) => site.verifiedGroup)?.verifiedGroup,
+    phylum: pickFreq(sites.map((site) => site.phylum ?? "").filter(Boolean)),
+    taxonClass: pickFreq(sites.map((site) => site.taxonClass ?? "").filter(Boolean)),
+    taxonOrder: pickFreq(sites.map((site) => site.taxonOrder ?? "").filter(Boolean)),
+    taxonFamily: pickFreq(sites.map((site) => site.taxonFamily ?? "").filter(Boolean)),
+    rank: sites.find((site) => site.rank !== undefined)?.rank,
+    taxonFlags: pickFreq(sites.map((site) => site.taxonFlags ?? "").filter(Boolean)),
   }));
 
   return cards.sort(

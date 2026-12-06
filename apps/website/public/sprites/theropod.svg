@@ -1,3 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32">
-  <path d="M6 24 L22 24 L26 14 L30 24 L46 24 L48 20 L54 20 L48 26 L10 26 Z" fill="#1E242B" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <mask id="detail">
+    <path fill="white" d="M2 39 C18 44 26 41 38 35 C48 29 57 33 65 32 Q71 31 75 23 Q77 16 83 16 L94 18 Q98 19 98 24 L96 27 85 26 94 29 91 31 82 29 Q78 30 75 38 L71 43 75 46 80 45 77 49 70 48 66 44 Q61 49 53 49 Q52 55 46 60 L41 64 43 69 50 71 39 72 35 63 41 55 Q43 50 41 47 C28 47 17 47 2 39Z"/>
+    <path fill="#444" d="M82 21l3 .3 -2 1.7z M40 41q7-4 13-2-7 0-12 5z"/>
+  </mask>
+  <path fill="currentColor" opacity=".52" d="M56 43 Q68 44 65 52 L59 59 64 67 71 69 62 70 54 60 Q53 57 56 52Z"/>
+  <rect width="100" height="80" fill="currentColor" mask="url(#detail)"/>
 </svg>

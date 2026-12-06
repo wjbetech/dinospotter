@@ -1,84 +1,52 @@
 # Implementation readiness
 
-Status: review required before feature implementation. This document records the
-preflight gaps found on 2026-09-06. The roadmap is the execution plan; this file
-is the go/no-go gate and the source of truth for unresolved infrastructure.
+Updated 2026-12-06. This page records operational constraints and current release risks. The product plan and task status live in the [roadmap](roadmap.md); visual and real-data review remain part of the release process.
 
 ## Current baseline
 
-- The repository is still the Vite+ starter. `apps/website/src/main.ts` and
-  `packages/utils/src/index.ts` are not DinoSpotter implementations.
-- `vp check` currently reports Markdown formatting failures in the roadmap and
-  ADR-002 through ADR-004. Format the docs before using `vp check` as a gate.
-- `vp run -r test` currently runs only the starter utility test. It does not
-  prove the planned browser, proxy, contract, or performance tests.
-- `vp run -r build` currently fails in `packages/utils` because `tsgo: true`
-  requires the missing `@typescript/native-preview` package. T0.0 must either
-  install the compatible package or remove the experimental tsgo setting, then
-  record the choice.
-- There is no `api/`, `vercel.json`, `.github/workflows/`, browser-test config,
-  Lighthouse configuration, country GeoJSON, seed payload, or sprite directory.
-  All references to these are planned artifacts, not existing infrastructure.
+- The application runs as a Vite+ workspace: `apps/website` for the MapLibre website, `packages/utils` for shared PBDB and map helpers, and root `api/` functions for PBDB proxy requests.
+- The website, field guide, browser-only saved finds, loading/error recovery, shared taxonomy artwork and self-hosted geography are implemented. Saved finds do not require accounts. The unselected globe defers its places index until a country is selected.
+- `vp check` passes; `vp test` passes 70 tests across 17 files. The full Playwright suite passes 27 journeys serially, including deferred city-label loading and back-to-globe behavior; the globe-rotation assertion can miss its timing threshold when two workers compete.
+- `vp run website#build` and `vp run website#check:budget` pass. The build emits a lazy MapLibre chunk-size advisory; the gzip budget remains below its configured limit.
+- Mobile performance is still in review. A directly comparable protected-preview check showed unselected-globe median TBT improve 14% (2.98s to 2.57s), while LCP improved from 3.3s to 3.2s and CLS remained 0. Selected-route API time was 34ms warm and 1.57s cold; the full interaction remains above the TBT target. Physical-device and field Core Web Vitals review remain open. See [`perf-budget.md`](perf-budget.md) for methods and details.
+- The current implementation is under draft [PR #19](https://github.com/wjbetech/dinospotter/pull/19).
+- Production observability code now includes privacy-filtered Vercel page-view integration and bounded PBDB proxy failure logs. Web Analytics is enabled on the Hobby project; deployed intake and log verification remain open until PR #19 is live; see [`observability.md`](observability.md).
 
-## T0.0 go/no-go gate
+## Recorded decisions
 
-Do this before T0.1 and before asking the mentor to build a feature:
+| ID  | Decision                                                                                                                       | Evidence and constraint                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D4  | Self-host the light MapLibre style, Natural Earth country outlines and selected places. Do not rely on external basemap tiles. | All geography is pinned to Natural Earth v5.1.2 and verified against its source. Licensing and regeneration steps are in [`ATTRIBUTION.md`](../apps/website/public/geo/ATTRIBUTION.md).   |
+| D5  | Use `vercel dev --listen 3000` from the repository root for full-stack local work.                                             | `vp run dev` starts the frontend only; its `/api` proxy expects the Vercel server on port 3000. `vercel.json` starts the configured website and API functions.                            |
+| D6  | Keep PBDB requests behind the Vercel API and treat stale edge responses distinctly from session/seed fallback.                 | The proxy uses bounded upstream requests and edge caching. The client reads `x-vercel-cache: STALE`, while cached browser records and the US Mesozoic seed have separate degraded states. |
+| D7  | Use Vite+ checks, Vitest, Playwright and Lighthouse CI as the automated quality gates.                                         | `lighthouserc.json` asserts LCP ≤2.5s and CLS ≤0.1; its navigation-only INP check is a warning because no interaction is sampled. Field/device validation is not replaced by CI.          |
 
-1. Run `vp install` and make `vp check`, `vp run -r test`, and
-   `vp run -r build` green on the unmodified starter. A toolchain failure is
-   not a feature ticket failure.
-2. Decide whether `packages/utils` is consumed as a workspace package or by a
-   source alias. Prefer a workspace dependency and its public package export;
-   never make application code deep-import another package's `src` directory.
-   Make the build/test task order explicit.
-3. Choose the local full-stack development path. The production API is under
-   Vercel's root `api/` directory; `vp dev` alone does not execute those
-   functions. Recommended: document a `vercel dev` path or provide an
-   equivalent local adapter and test it before T1.2b.
-4. Add a typed API check covering `api/` and document the Vercel project root,
-   build command, output directory, Node runtime, and preview environment.
+## Fresh checkout and local checks
 
-Completion criterion: a clean starter can be installed, checked, tested, and
-built using documented commands, and the mentor can run the same commands.
+Run commands from the repository root. Build the shared package before the first website build because its package export points to generated `dist/` files.
 
-## Decisions that remain open
+```sh
+vp install
+vp run utils#build
+vp check
+vp test
+vp exec playwright test --config apps/website/playwright.config.ts --workers=1
+vp run --no-cache -r build
+vp run website#check:budget
+```
 
-| ID  | Decision required                                                                                                        | Why it blocks                                                        | Recommended default                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| D4  | Production MapLibre style and basemap source (now incl. ADR-005: admin-1/city labels, rivers/wash, scale, island insets) | A renderer and country polygons do not provide a complete map style. | Self-host a minimal light style and approved public geography data; document attribution and license. |
+`vp run dev` starts the frontend only. For the configured full-stack session, use `vercel dev --listen 3000`. `vp run dev:all` starts the frontend, Vercel server and production preview together.
 
-D4 closed 2026-09-28: self-host `apps/website/public/styles/light.json` (sky #DCEBF5 bg, no external tiles) + bundled NE 110m countries/admin-1/places; license in `public/geo/ATTRIBUTION.md`; offline = style + labels load from bundle.
-|
-| D5 | Local execution of `/api/*` | The frontend's `/api` calls cannot reach root Vercel functions through the current `vp run dev` script. | Use `vercel dev` for full-stack work, with a separate frontend-only mode if useful. |
-| D6 | Proxy stale-data mechanism | CDN `stale-while-revalidate` can serve an old response but cannot by itself set a payload `stale` field. | Let the client own session/seed fallback; reserve `stale=true` for a proxy cache that can actually return stale data. |
-| D7 | Browser test runner and CI environment | Vitest, axe, Lighthouse, and F1-F7 need different runners and a running app. | Use a pinned browser runner for E2E, Vitest for pure logic, and Lighthouse CI against a preview build. |
+## Deployment contract
 
-No feature ticket may silently decide D4-D7. Close each decision in this file
-or an ADR, then update the affected ticket's blocker list.
+- Vercel project root is the repository root.
+- `vercel.json` builds `utils` before `website` and publishes `apps/website/dist`.
+- API functions remain under root `api/`; browser requests use relative `/api/*` routes and do not call PBDB directly.
+- The map plots fossil findings over modern boundaries and present-day coordinates. It does not depict ancient coastlines or land positions.
 
-T0.0 gate: D4-D7 remain open blockers (9/14/2026)
+## Remaining release risks
 
-D5 closed: frontend-only uses `vp run dev`, full-stack uses `vercel dev`.
-
-## Test matrix
-
-| Concern                   | Runner                                      | Fixture/target                                         | Gate                                                                     |
-| ------------------------- | ------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------ |
-| Pure data and state logic | Vitest in `packages/utils` and website      | Literal PBDB fixtures, including malformed rows        | `vp test`                                                                |
-| Proxy contract            | Vitest with mocked `fetch`                  | 200, empty, malformed, timeout, 429, and 5xx responses | `vp test`                                                                |
-| Pick and leader geometry  | Vitest benchmark plus unit tests            | Bundled polygon fixture and deterministic site set     | benchmark is reported; correctness tests fail on regression              |
-| DOM accessibility         | Browser runner plus axe                     | Empty, loading, error, card, and modal states          | zero axe violations and keyboard path                                    |
-| Golden paths              | Pinned browser runner                       | Local full-stack server and deterministic API stub     | F1-F7 pass without live PBDB dependency                                  |
-| Performance               | Lighthouse CI and build artifact inspection | Preview build, US/Mesozoic fixture                     | LCP <2.5s, INP <200ms, initial JS <250 KB gzip, globe chunk <150 KB gzip |
-
-F1-F7 must use a deterministic API fixture or service worker. Live PBDB is an
-integration smoke check, not the only E2E test, because availability and data
-change are outside CI's control.
-
-## Handoff rule
-
-The mentor may start only at the current frontier in `roadmap.md`. A ticket is
-ready when its blockers are closed, its files are marked planned, its acceptance
-criteria name a runnable check, and its contract tests use fixed expected
-values. “Decision locked” means the design is chosen; it does not mean the
-implementation or verification exists.
+- Resolve the local/preview mobile cold-start performance gap and review on a physical mid-range device.
+- Add privacy-conscious production error and usage visibility for broken routes and upstream failure rates.
+- Complete production smoke, accessibility, source/content and human visual review as listed in the roadmap.
+- The repository currently has no source-code license file; choose and document one before treating the code as reusable open source. Map data licensing is documented separately.

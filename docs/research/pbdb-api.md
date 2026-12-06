@@ -16,6 +16,12 @@ Sources: https://paleobiodb.org/data1.2/ (stable v1.2), occs_doc, taxa_doc, live
 - `taxa/single.json?id=txn:NN&show=attr` → `{ records: [...] }` with taxon
   metadata such as `oid`, `nam`, `rnk`, `att`, `par`, and `noc`; it does not
   provide the selected occurrence's coordinates, formation, or age range.
+- `taxa/list.json?id=txn:NN,txn:MM&show=common` returns the optional taxon common
+  name when one is recorded (`nm2` in the compact JSON vocabulary,
+  `common_name` in PBDB vocabulary). It is absent for many species, so display
+  it only as a helpful label and retain the accepted scientific name alongside
+  it. Occurrence `tna` remains the accepted taxon name; do not replace it with
+  the potentially older or qualified occurrence identification `idn`.
 
 ## Country param
 

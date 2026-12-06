@@ -1,109 +1,157 @@
-import { page, silhouetteFor, type TaxonCard } from "utils";
+import { selectFind, selectedFind } from "./selection.ts";
+import {
+  page,
+  artworkFor,
+  taxonNameLabels,
+  taxonOccurrenceCount,
+  type TaxonCard,
+  type TaxonDetail,
+} from "utils";
 import { openTaxon } from "./modal.ts";
-import type { TaxonDetail } from "utils";
 import { store } from "../store";
-import { serializeUrl } from "../url";
-
-const pending = new Set<string>();
+import { parseUrl, serializeUrl } from "../url";
 const detailCache = new Map<string, TaxonDetail>();
-
-export async function openCardModal(taxonCard: TaxonCard, cardEl: HTMLElement): Promise<void> {
-  if (pending.has(taxonCard.tid)) return;
-  const cached = detailCache.get(taxonCard.tid);
-  if (cached) {
-    openTaxon(taxonCard, cached, cardEl);
-    return;
-  }
-  pending.add(taxonCard.tid);
-  openTaxon(
-    taxonCard,
-    {
-      tid: taxonCard.tid,
-      tna: taxonCard.tna,
-      rank: "Loading...",
+export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Promise<void> {
+  const cached = detailCache.get(card.tid);
+  const dialog = openTaxon(
+    card,
+    cached ?? {
+      tid: card.tid,
+      tna: card.tna,
+      rank: "Loading taxon details…",
       authority: "",
       parentTid: "",
       occurrenceCount: null,
-      pbdbUrl: "#",
+      pbdbUrl: "",
     },
-    cardEl,
+    returnTo,
   );
-
+  if (!dialog) return;
+  selectFind(card.tid);
   history.replaceState(
     null,
     "",
-    "?" + serializeUrl(store.getState().countryCode, store.getState().era, taxonCard.tid),
+    "?" +
+      serializeUrl(
+        store.getState().countryCode,
+        store.getState().era,
+        card.tid,
+        parseUrl(location.search).filters,
+      ),
   );
-
-  try {
-    const response = await fetch(`/api/taxon?id=${encodeURIComponent(taxonCard.tid)}`);
-    if (!response.ok) return;
-    detailCache.set(taxonCard.tid, (await response.json()) as TaxonDetail);
-  } finally {
-    pending.delete(taxonCard.tid);
-  }
+  if (cached) return;
+  const metadata = dialog.querySelector<HTMLElement>(".taxon-metadata")!;
+  const retry = dialog.querySelector<HTMLButtonElement>(".specimen-retry")!;
+  const loadDetails = async () => {
+    retry.hidden = true;
+    metadata.dataset.state = "loading";
+    metadata.textContent = "Loading taxon details…";
+    try {
+      const response = await fetch(`/api/taxon?id=${encodeURIComponent(card.tid)}`);
+      if (!response.ok) throw new Error("upstream");
+      const detail = (await response.json()) as TaxonDetail;
+      detailCache.set(card.tid, detail);
+      metadata.dataset.state = "ready";
+      metadata.textContent =
+        [detail.rank, detail.authority].filter(Boolean).join(" · ") || "Taxon details loaded.";
+    } catch {
+      metadata.dataset.state = "error";
+      metadata.textContent =
+        "Additional details could not be loaded. Try again or view the source.";
+      retry.hidden = false;
+    }
+  };
+  retry.addEventListener("click", () => void loadDetails());
+  await loadDetails();
 }
-
 export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): void {
   let num = 0;
   const sentinel = document.createElement("div");
   sentinel.classList.add("sentinel");
-
   function appendNext(): void {
+    if (!sentinel.isConnected && num > 0) {
+      io.disconnect();
+      return;
+    }
     const next = page(cards, num++);
     if (!next.length) {
       io.disconnect();
       return;
     }
-
     wrap.append(...next.map(renderCard));
     if (num * 48 >= cards.length) io.disconnect();
   }
-
   const io = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
-    appendNext();
+    if (entries[0].isIntersecting) appendNext();
   });
-
   appendNext();
-  io.observe(sentinel);
   wrap.append(sentinel);
+  io.observe(sentinel);
 }
-
-export function renderCard(taxonCard: TaxonCard): HTMLElement {
-  const cardEl = document.createElement("article");
-  cardEl.classList.add("card");
-  cardEl.setAttribute("tabindex", "0");
-  cardEl.setAttribute("role", "button");
-  cardEl.addEventListener("click", () => void openCardModal(taxonCard, cardEl));
-  cardEl.addEventListener("keydown", (event) => {
+export function renderCard(card: TaxonCard): HTMLElement {
+  const el = document.createElement("article");
+  el.className =
+    "card flex min-h-[4.25rem] cursor-pointer items-center gap-3 border-b border-boundary py-2 transition-colors hover:bg-inset focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  el.dataset.tid = card.tid;
+  el.classList.toggle("is-selected", selectedFind() === card.tid);
+  if (selectedFind() === card.tid) el.setAttribute("aria-current", "true");
+  else el.removeAttribute("aria-current");
+  el.addEventListener("mouseenter", () => selectFind(card.tid));
+  el.addEventListener("focus", () => selectFind(card.tid));
+  el.tabIndex = 0;
+  el.setAttribute("role", "button");
+  const labels = taxonNameLabels(card);
+  const accessibleName = labels.scientific
+    ? `${labels.primary}, ${labels.scientific}`
+    : labels.primary;
+  el.setAttribute("aria-label", `${accessibleName}, ${card.eag} to ${card.lag} million years ago`);
+  el.addEventListener("click", () => void openCardModal(card, el));
+  el.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      void openCardModal(taxonCard, cardEl);
+      void openCardModal(card, el);
     }
   });
-
-  cardEl.innerHTML = `
-    <div class="figure"></div>
-    <h3>${taxonCard.tna}</h3>
-  `;
-
-  const figureEl = cardEl.querySelector(".figure");
-  const silhouetteImage = document.createElement("img");
-
-  silhouetteImage.loading = "lazy";
-  silhouetteImage.src = `/sprites/${silhouetteFor(taxonCard.tna)}.svg`;
-
-  if (figureEl) {
-    figureEl.append(silhouetteImage, renderTickBar());
+  const figure = document.createElement("div");
+  figure.className =
+    "figure flex h-12 w-[3.25rem] shrink-0 items-center justify-center rounded-md border border-boundary bg-inset p-1";
+  const art = document.createElement("span");
+  const kind = artworkFor(card.tna, card);
+  art.className = "taxon-art";
+  art.classList.add("h-[2.375rem]!", "w-10!", "flex-[0_0_40px]!");
+  art.dataset.kind = kind;
+  art.setAttribute("aria-hidden", "true");
+  art.style.setProperty("--silhouette", `url('/sprites/${kind}.svg')`);
+  figure.append(art);
+  const title = document.createElement("h3");
+  title.textContent = labels.primary;
+  title.className = "m-0 text-base font-semibold leading-snug text-ink";
+  const caption = document.createElement("div");
+  caption.className = "min-w-0 [overflow-wrap:anywhere]";
+  caption.append(title);
+  if (labels.scientific) {
+    const scientific = document.createElement("small");
+    scientific.textContent = labels.scientific;
+    scientific.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
+    caption.append(scientific);
   }
-
-  return cardEl;
-}
-
-export function renderTickBar(): HTMLElement {
-  const tickBar = document.createElement("div");
-  tickBar.className = "tick-bar";
-  tickBar.textContent = "1.8m";
-  return tickBar;
+  if (card.sfm) {
+    const formation = document.createElement("small");
+    formation.textContent = card.sfm;
+    formation.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
+    caption.append(formation);
+  }
+  const age = document.createElement("small");
+  age.className = "record-age mt-1 block text-xs text-muted";
+  age.textContent = `${card.eag}–${card.lag} million years ago`;
+  caption.append(age);
+  const occurrenceCount = taxonOccurrenceCount(card);
+  if (occurrenceCount) {
+    const sites = document.createElement("small");
+    sites.className = "mt-1 block text-[length:var(--text-caption)] text-muted";
+    sites.textContent = `${occurrenceCount} occurrence ${occurrenceCount === 1 ? "record" : "records"}`;
+    caption.append(sites);
+  }
+  el.append(figure, caption);
+  return el;
 }

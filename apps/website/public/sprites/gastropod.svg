@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <mask id="detail">
+    <path fill="white" d="M17 56 Q21 49 30 47 Q35 44 36 36 Q36 31 43 29 Q44 21 50 21 L58 9 Q62 7 63 12 L63 22 Q69 26 67 32 Q75 37 73 45 Q81 52 77 61 Q72 72 57 71 Q47 71 40 65 Q32 64 22 66 L13 68 Q10 66 17 56Z"/>
+    <path fill="#444" d="M44 30q9 2 20-6-5 9-20 8z M37 42q15 1 31-9-7 12-31 12z M29 52q25 0 42-10-10 13-39 15z M56 64q0-9 12-13-7 5-7 12 0 3 4 4-6 3-9-3z"/>
+  </mask>
+  <rect width="100" height="80" fill="currentColor" mask="url(#detail)"/>
+</svg>
