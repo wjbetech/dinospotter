@@ -170,7 +170,7 @@ A new visitor can select a country, choose a time interval, find a fossil, under
   - [x] Emit bounded structured PBDB proxy failure categories and durations without country/taxon identifiers or raw upstream text; use Vercel's built-in request/function metrics for denominator and route health.
   - [x] Document privacy boundaries and the dashboard review workflow in [`observability.md`](observability.md).
   - [x] Confirmed the Vercel Hobby plan and enabled Web Analytics for the project (50,000 included events/month; intake pauses above the limit).
-  - [x] Smoke-check the fresh PR #17 preview after fixing the API helper module path: `/api/occs?cc=KR&era=Mesozoic` and `/api/taxon?id=123` both returned 200.
+  - [x] Smoke-check the current PR #17 preview in Korea, Belgium and the US. The Belgium and US Mesozoic routes return 12 featured records, including Janavis, Megalosaurus, Iguanodon and Mantellisaurus in Belgium, and T. rex, Allosaurus, Diplodocus, Apatosaurus and Stegosaurus in the US. The older `48cc41c` preview returned 500 from both fossil API routes; the `.js` helper imports fixed the current preview.
   - [ ] After root PR #17 is merged and deployed, confirm production pageview intake and review PBDB proxy failure logs in Vercel.
 
 **Done when:** Preview performance meets agreed thresholds, failures are observable, and upstream outages have a documented recovery path.
