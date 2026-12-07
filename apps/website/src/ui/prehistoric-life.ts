@@ -1,0 +1,460 @@
+import {
+  createIcons,
+  ArrowLeft,
+  ArrowUp,
+  ArrowUpRight,
+  ExternalLink,
+  MapPin,
+  Search,
+  X,
+} from "lucide";
+import {
+  COUNTRIES,
+  filterPrehistoricTaxa,
+  PREHISTORIC_TAXA,
+  type LifeEra,
+  type PrehistoricTaxon,
+} from "utils";
+import { createLifeMap, type LifeMap, type LifeOccurrence } from "./life-map.ts";
+import "../styles/prehistoric-life.css";
+
+type LifeEraFilter = LifeEra | "all";
+type OccurrenceResponse = { records: LifeOccurrence[]; recordsReturned: number; capped: boolean };
+const eras: LifeEraFilter[] = ["all", "Paleozoic", "Mesozoic", "Cenozoic"];
+const icons = { ArrowLeft, ArrowUp, ArrowUpRight, ExternalLink, MapPin, Search, X };
+
+function readState(): { era: LifeEraFilter; query: string; slug: string | null } {
+  const params = new URLSearchParams(location.search);
+  const rawEra = params.get("era");
+  const era = eras.find((candidate) => candidate.toLowerCase() === rawEra?.toLowerCase());
+  const slug = params.get("species");
+  return {
+    era: era ?? "all",
+    query: params.get("q") ?? "",
+    slug: PREHISTORIC_TAXA.some((taxon) => taxon.slug === slug) ? slug : null,
+  };
+}
+
+function stateUrl(era: LifeEraFilter, query: string, slug: string | null): string {
+  const params = new URLSearchParams();
+  if (era !== "all") params.set("era", era);
+  if (query.trim()) params.set("q", query.trim());
+  if (slug) params.set("species", slug);
+  return location.pathname + (params.size ? "?" + params.toString() : "");
+}
+
+function makeButton(label: string, className: string): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = label;
+  return button;
+}
+
+function countryName(code?: string): string | undefined {
+  return code
+    ? (COUNTRIES.find((country) => country.countryCode === code)?.name ?? code)
+    : undefined;
+}
+
+function ageLabel(sites: LifeOccurrence[]): string {
+  const older = sites.flatMap((site) => (site.ageOlderMa === undefined ? [] : [site.ageOlderMa]));
+  const younger = sites.flatMap((site) =>
+    site.ageYoungerMa === undefined ? [] : [site.ageYoungerMa],
+  );
+  if (!older.length || !younger.length) return "Age not reported";
+  const oldest = Math.max(...older);
+  const youngest = Math.min(...younger);
+  const format = (age: number) => (age >= 10 ? Math.round(age).toLocaleString() : age.toFixed(2));
+  return format(oldest) + "–" + format(youngest) + " million years ago";
+}
+
+function locationLabel(site: LifeOccurrence): string {
+  return (
+    [site.region, countryName(site.countryCode)].filter(Boolean).join(", ") ||
+    site.locality ||
+    "Mapped fossil locality"
+  );
+}
+
+function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
+  const heading = document.createElement("header");
+  heading.className = "life-detail__heading";
+  const copy = document.createElement("div");
+  const era = document.createElement("p");
+  era.className = "life-detail__era";
+  era.textContent = taxon.era + " · selected species";
+  const title = document.createElement("h2");
+  title.textContent = taxon.name;
+  const scientific = document.createElement("p");
+  scientific.className = "life-detail__scientific";
+  scientific.textContent = taxon.scientificName;
+  copy.append(era, title, scientific);
+  const source = document.createElement("a");
+  source.className = "life-source-link";
+  source.href =
+    "https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=" +
+    encodeURIComponent(taxon.tid.replace(/^txn:/, ""));
+  source.target = "_blank";
+  source.rel = "noreferrer";
+  source.setAttribute(
+    "aria-label",
+    "Open " + taxon.scientificName + " in the Paleobiology Database",
+  );
+  source.innerHTML = '<i data-lucide="external-link" aria-hidden="true"></i>';
+  heading.append(copy, source);
+  return heading;
+}
+
+function renderSiteDetails(site: LifeOccurrence | null): HTMLElement {
+  const details = document.createElement("p");
+  details.className = "life-selected-site";
+  details.setAttribute("aria-live", "polite");
+  if (!site) {
+    details.textContent = "Select a point on the map or a locality below to inspect a fossil find.";
+    return details;
+  }
+  details.textContent = [
+    locationLabel(site),
+    site.formation,
+    site.interval,
+    site.ageOlderMa !== undefined && site.ageYoungerMa !== undefined
+      ? site.ageOlderMa + "–" + site.ageYoungerMa + " Ma"
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return details;
+}
+
+function renderSiteList(
+  sites: LifeOccurrence[],
+  lifeMap: LifeMap | undefined,
+  onSelect: (site: LifeOccurrence) => void,
+): HTMLElement {
+  const section = document.createElement("section");
+  section.className = "life-sites-list";
+  const heading = document.createElement("h3");
+  heading.textContent = "Find localities";
+  section.append(heading);
+  const list = document.createElement("ul");
+  list.className = "life-sites-list__items";
+  sites.slice(0, 8).forEach((site) => {
+    const row = document.createElement("li");
+    row.className = "life-site-row-item";
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "life-site-row";
+    item.dataset.siteId = site.id;
+    const marker = document.createElement("span");
+    marker.className = "life-site-row__marker";
+    marker.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    text.className = "life-site-row__text";
+    const name = document.createElement("strong");
+    name.textContent = locationLabel(site);
+    const meta = document.createElement("small");
+    meta.textContent =
+      [site.formation, site.interval].filter(Boolean).join(" · ") || "Recorded fossil occurrence";
+    text.append(name, meta);
+    item.append(marker, text);
+    item.addEventListener("click", () => {
+      lifeMap?.focus(site.id);
+      onSelect(site);
+    });
+    row.append(item);
+    list.append(row);
+  });
+  section.append(list);
+  if (sites.length > 8) {
+    const note = document.createElement("p");
+    note.className = "life-sites-list__note";
+    note.textContent =
+      "The map shows " + sites.length + " mapped finds; the list highlights the first 8.";
+    section.append(note);
+  }
+  return section;
+}
+
+function renderEmptyDetail(): HTMLElement {
+  const empty = document.createElement("div");
+  empty.className = "life-detail-empty";
+  const pin = document.createElement("span");
+  pin.className = "life-detail-empty__icon";
+  pin.innerHTML = '<i data-lucide="map-pin" aria-hidden="true"></i>';
+  const heading = document.createElement("h2");
+  heading.textContent = "Choose an animal";
+  const copy = document.createElement("p");
+  copy.textContent =
+    "Select a species to see when it lived and explore documented fossil finds on the map.";
+  empty.append(pin, heading, copy);
+  return empty;
+}
+
+export function mountPrehistoricLife(root: HTMLElement): void {
+  document.body.classList.add("is-prehistoric-life");
+  const initial = readState();
+  let era = initial.era;
+  let query = initial.query;
+  let selectedSlug = initial.slug;
+  let activeMap: LifeMap | undefined;
+  let activeRequest: AbortController | undefined;
+
+  root.hidden = false;
+  root.innerHTML =
+    '<section class="life-page" aria-labelledby="life-title">' +
+    '<header class="life-page__intro"><div><p class="life-eyebrow">Prehistoric life · three eras</p>' +
+    '<h1 id="life-title">Meet the lives behind the fossils</h1>' +
+    '<p class="life-page__lede">Browse familiar animals from across deep time, then explore where their fossils have been found.</p></div>' +
+    '<a class="life-back-link" href="/explore"><i data-lucide="arrow-left" aria-hidden="true"></i> Explore the fossil map</a></header>' +
+    '<div class="life-browser"><section class="life-collection" aria-labelledby="life-collection-title">' +
+    '<div class="life-collection__top"><div><h2 id="life-collection-title">The collection</h2>' +
+    "<p>Common names first, accepted species names alongside.</p></div>" +
+    '<div class="life-search" role="search"><i data-lucide="search" aria-hidden="true"></i>' +
+    '<label class="sr-only" for="life-search-input">Search animals</label>' +
+    '<input id="life-search-input" type="search" name="q" placeholder="Search names" autocomplete="off" />' +
+    '<button type="button" class="life-search__clear" aria-label="Clear search"><i data-lucide="x" aria-hidden="true"></i></button></div></div>' +
+    '<div class="life-era-tabs" role="group" aria-label="Filter by era"></div>' +
+    '<p class="life-result-count" aria-live="polite"></p><div class="life-list"></div></section>' +
+    '<aside class="life-detail" aria-label="Selected prehistoric animal"></aside></div>' +
+    '<p class="life-source-note">Fossil finds are plotted at present-day coordinates. They show documented discoveries, not reconstructed ancient ranges. Data: ' +
+    '<a href="https://paleobiodb.org/" target="_blank" rel="noreferrer">Paleobiology Database</a>.</p></section>';
+
+  const search = root.querySelector<HTMLInputElement>('input[name="q"]')!;
+  const eraTabs = root.querySelector<HTMLElement>(".life-era-tabs")!;
+  const resultCount = root.querySelector<HTMLElement>(".life-result-count")!;
+  const list = root.querySelector<HTMLElement>(".life-list")!;
+  const detail = root.querySelector<HTMLElement>(".life-detail")!;
+  search.value = query;
+
+  const syncUrl = (push: boolean) => {
+    const url = stateUrl(era, query, selectedSlug);
+    if (push) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+  };
+
+  const renderEraTabs = () => {
+    eraTabs.replaceChildren();
+    const labels: Record<LifeEraFilter, string> = {
+      all: "All eras",
+      Paleozoic: "Paleozoic",
+      Mesozoic: "Mesozoic",
+      Cenozoic: "Cenozoic",
+    };
+    for (const option of eras) {
+      const button = makeButton(labels[option], "life-era-tab");
+      button.setAttribute("aria-pressed", String(era === option));
+      button.addEventListener("click", () => {
+        if (era === option) return;
+        era = option;
+        syncUrl(true);
+        renderEraTabs();
+        renderList();
+      });
+      eraTabs.append(button);
+    }
+  };
+
+  const renderList = () => {
+    const matches = filterPrehistoricTaxa(PREHISTORIC_TAXA, query, era);
+    resultCount.textContent = matches.length + (matches.length === 1 ? " animal" : " animals");
+    list.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement("div");
+      empty.className = "life-list-empty";
+      const title = document.createElement("strong");
+      title.textContent = "No animals match";
+      const copy = document.createElement("p");
+      copy.textContent = "Try another name or clear the era filter.";
+      const clear = makeButton("Clear search", "life-clear-button");
+      clear.addEventListener("click", () => {
+        query = "";
+        search.value = "";
+        syncUrl(false);
+        renderList();
+        search.focus();
+      });
+      empty.append(title, copy, clear);
+      list.append(empty);
+      return;
+    }
+    for (const taxon of matches) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "life-animal";
+      button.setAttribute("aria-pressed", String(taxon.slug === selectedSlug));
+      button.dataset.species = taxon.slug;
+      const art = document.createElement("span");
+      art.className = "life-animal__art";
+      const image = document.createElement("img");
+      image.src = "/sprites/" + taxon.artwork + ".svg";
+      image.alt = "";
+      image.loading = "lazy";
+      art.append(image);
+      const copy = document.createElement("span");
+      copy.className = "life-animal__copy";
+      const common = document.createElement("strong");
+      common.textContent = taxon.name;
+      const scientific = document.createElement("em");
+      scientific.textContent = taxon.scientificName;
+      const eraName = document.createElement("small");
+      eraName.textContent = taxon.era;
+      copy.append(common, scientific, eraName);
+      const arrow = document.createElement("span");
+      arrow.className = "life-animal__arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↗";
+      button.append(art, copy, arrow);
+      button.addEventListener("click", () => selectTaxon(taxon, true));
+      list.append(button);
+    }
+  };
+
+  const showLoading = (taxon: PrehistoricTaxon) => {
+    activeRequest?.abort();
+    activeMap?.destroy();
+    activeMap = undefined;
+    detail.replaceChildren(detailHeading(taxon));
+    const loading = document.createElement("div");
+    loading.className = "life-map-skeleton";
+    loading.setAttribute("role", "status");
+    loading.textContent = "Loading documented fossil finds…";
+    detail.append(loading);
+    createIcons({ icons, root });
+  };
+
+  const renderDetail = async (taxon: PrehistoricTaxon) => {
+    showLoading(taxon);
+    const controller = new AbortController();
+    activeRequest = controller;
+    try {
+      const response = await fetch("/api/life-occurrences?tid=" + encodeURIComponent(taxon.tid), {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("occurrence_request_failed");
+      const data = (await response.json()) as OccurrenceResponse;
+      if (selectedSlug !== taxon.slug) return;
+      detail.querySelector(".life-map-skeleton")?.remove();
+      if (!data.records.length) {
+        const empty = document.createElement("section");
+        empty.className = "life-map-empty";
+        empty.setAttribute("role", "status");
+        const title = document.createElement("h3");
+        title.textContent = "No mapped fossil finds";
+        const copy = document.createElement("p");
+        copy.textContent =
+          "The database has no georeferenced occurrences for this species in the current sample.";
+        empty.append(title, copy);
+        detail.append(empty);
+        return;
+      }
+
+      const mapFrame = document.createElement("div");
+      mapFrame.className = "life-map-frame";
+      mapFrame.setAttribute("role", "region");
+      mapFrame.setAttribute("aria-label", "Map of documented " + taxon.name + " fossil finds");
+      const mapElement = document.createElement("div");
+      mapElement.className = "life-map";
+      mapFrame.append(mapElement);
+      const mapNote = document.createElement("span");
+      mapNote.className = "life-map-note";
+      mapNote.innerHTML = '<i data-lucide="map-pin" aria-hidden="true"></i> Recorded fossil finds';
+      detail.append(mapFrame, mapNote);
+
+      const summary = document.createElement("p");
+      summary.className = "life-occurrence-summary";
+      summary.textContent =
+        data.recordsReturned +
+        " mapped " +
+        (data.recordsReturned === 1 ? "find" : "finds") +
+        " · " +
+        ageLabel(data.records);
+      if (data.capped) summary.textContent += " · showing a sample";
+      detail.append(summary);
+
+      const siteDetails = renderSiteDetails(null);
+      detail.append(siteDetails);
+      const onSelect = (site: LifeOccurrence) => {
+        siteDetails.replaceWith(renderSiteDetails(site));
+        detail.querySelectorAll<HTMLButtonElement>(".life-site-row").forEach((row) => {
+          row.setAttribute("aria-pressed", String(row.dataset.siteId === site.id));
+        });
+      };
+      const placeholderList = renderSiteList(data.records, undefined, onSelect);
+      detail.append(placeholderList);
+      const mapController = await createLifeMap(mapElement, data.records, onSelect);
+      if (selectedSlug !== taxon.slug || controller.signal.aborted) {
+        mapController.destroy();
+        return;
+      }
+      activeMap = mapController;
+      placeholderList.replaceWith(renderSiteList(data.records, activeMap, onSelect));
+      createIcons({ icons, root });
+    } catch {
+      if (controller.signal.aborted || selectedSlug !== taxon.slug) return;
+      detail.querySelector(".life-map-skeleton")?.remove();
+      const failed = document.createElement("div");
+      failed.className = "life-map-error";
+      const title = document.createElement("h3");
+      title.textContent = "Fossil finds could not be loaded";
+      const copy = document.createElement("p");
+      copy.textContent = "The occurrence service did not return a usable map. Try again.";
+      const retry = makeButton("Try again", "life-retry-button");
+      retry.addEventListener("click", () => void renderDetail(taxon));
+      failed.append(title, copy, retry);
+      detail.append(failed);
+    }
+  };
+
+  function selectTaxon(taxon: PrehistoricTaxon, push: boolean): void {
+    selectedSlug = taxon.slug;
+    syncUrl(push);
+    renderList();
+    void renderDetail(taxon);
+  }
+
+  const clearSelection = (push: boolean) => {
+    activeRequest?.abort();
+    activeMap?.destroy();
+    activeMap = undefined;
+    selectedSlug = null;
+    if (push) syncUrl(true);
+    detail.replaceChildren(renderEmptyDetail());
+    createIcons({ icons, root });
+    renderList();
+  };
+
+  search.addEventListener("input", () => {
+    query = search.value;
+    syncUrl(false);
+    renderList();
+  });
+  root.querySelector<HTMLButtonElement>(".life-search__clear")!.addEventListener("click", () => {
+    query = "";
+    search.value = "";
+    syncUrl(false);
+    renderList();
+    search.focus();
+  });
+  window.addEventListener("popstate", () => {
+    const next = readState();
+    era = next.era;
+    query = next.query;
+    search.value = query;
+    renderEraTabs();
+    renderList();
+    if (next.slug) {
+      selectedSlug = next.slug;
+      const taxon = PREHISTORIC_TAXA.find((candidate) => candidate.slug === selectedSlug);
+      if (taxon) void renderDetail(taxon);
+    } else clearSelection(false);
+  });
+
+  renderEraTabs();
+  renderList();
+  if (selectedSlug) {
+    const initialTaxon = PREHISTORIC_TAXA.find((taxon) => taxon.slug === selectedSlug);
+    if (initialTaxon) void renderDetail(initialTaxon);
+  } else detail.append(renderEmptyDetail());
+  createIcons({ icons, root });
+}

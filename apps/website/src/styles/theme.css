@@ -1,3 +1,15 @@
+.is-prehistoric-life #app {
+  display: none;
+}
+
+.prehistoric-life[hidden] {
+  display: none;
+}
+
+.main-nav {
+  flex-wrap: wrap;
+}
+
 :root {
   color-scheme: light;
   --paper: #e9eee7;

@@ -1,4 +1,4 @@
-export type ProxyRoute = "occs" | "taxon";
+export type ProxyRoute = "occs" | "taxon" | "life-occurrences";
 export type ProxyFailureReason =
   | "rate_limited"
   | "upstream_http"

@@ -1,6 +1,18 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+@media (max-width: 700px) {
+  .main-nav {
+    gap: 2px;
+  }
+
+  .main-nav a {
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: var(--text-caption);
+  }
+}
+
 @theme inline {
   --text-xs: var(--text-map-label);
   --text-sm: var(--text-label);
