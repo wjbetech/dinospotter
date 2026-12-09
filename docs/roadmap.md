@@ -1,119 +1,140 @@
-# DinoSpotter — map and fossil records roadmap
+# DinoSpotter — public beta and repeat-visit roadmap
 
-Updated 2026-12-06. This replaces the previous staged roadmap. It tracks work on the active application iteration and the remaining production-readiness improvements.
+Updated 2026-12-09. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
 
-## Product outcome
+The roadmap is tracked in [issue #23](https://github.com/wjbetech/dinospotter/issues/23). Research on museum and map-exploration patterns is in [experience-patterns.md](research/experience-patterns.md).
 
-Make DinoSpotter feel like a polished field atlas: the map stays clear, returning to the globe preserves geographic context, country and era filters describe the fossil sample accurately, names are understandable without losing species identity, and a long result set stays usable inside the side panel.
+## Product promise
 
-Keep the muted green atlas visual language, evidence from the Paleobiology Database (PBDB), responsive behavior, and source attribution. Do not turn unknown or broad records into more certain labels than the source supports.
+Explore where fossil finds have been recorded, browse recognizable prehistoric life across the Paleozoic, Mesozoic and Cenozoic, understand the limits and sources of the evidence, and keep a small field notebook in this browser.
 
-## Current baseline and investigation notes
+“Repeat visits” is a hypothesis to validate, not a claim that an app feature will create retention. Do not add streaks, arbitrary scores, daily-content obligations, accounts or social features to this beta. Let useful saved context and short, optional expeditions earn a return visit.
 
-- The Explore map no longer shows the scale, MapLibre branding or a separate coordinate footnote. Source links remain available in Map sources, and the field guide explains present-day coordinates.
-- The country-focus “Back to globe” action clears the country, zooms out around its previous center, and respects reduced motion. Its control uses shared app tokens.
-- The record list now has a responsive maximum height, an internal scroll region and a keyboard-focusable region. Progressive loading observes that region, and loading, empty and error views stay inside it while filters and result summary remain outside.
-- Category filters use PBDB taxonomy fields when present and disclosed name/artwork fallbacks otherwise. The visible options and counts are derived from the returned sample.
-- Production PBDB sample check for Lithuania: Cenozoic returned 150 records, all of which the current category rules classify as invertebrates; the sampled names include insects and other arthropods. Mesozoic returned 44 records: 37 marine, 3 plant, 1 invertebrate and 3 other; all 12 map highlights were shark taxa. Paleozoic returned 351 records: 301 invertebrate and 50 other. This does not match the reported “plants/rocks” Cenozoic view, so reproduce the exact local UI/filter state and inspect the raw fields before changing classification. “Rock fossils” should not be treated as a biological fossil category unless the source actually describes a trace or organism.
-- Local reproduction on 2026-12-06 matches those sample counts. `/explore?cc=LT&era=Cenozoic` exposes only Invertebrates (150); raw classes are Insecta (137) and Arachnida (13). Mesozoic exposes Marine life (37), Plants (3), Other / unclassified (3), and Invertebrates (1); all 37 marine records are Chondrichthyes. Selecting Marine life produces 37 rows and a matching “37 of 44” result summary. Paleozoic exposes Birds (1), Invertebrates (301), and Other / unclassified (49). The reported Cenozoic plants/rocks state was not reproduced; no lithology/rock field is present in these taxon records. Map callouts now follow active search and result filters; clearing filters restores the curated unfiltered picks. The API provides one compact map anchor per returned taxon instead of shipping full occurrence coordinates; the observed 44-record Lithuania response is 20.9 KB, and the 500-record API fixture stays below the existing 250 KiB limit.
-- Cross-country local review: the United States Mesozoic sample is capped at 500 of 656 groups and includes 114 dinosaur groups; its category filter shows dinosaur map picks. Brazil’s Paleozoic sample has 316 groups and 34 plant taxa; its plant filter shows plant map picks. Browser fixtures now cover Lithuania across all eras, dinosaur-rich US Mesozoic, and plant-rich Brazil Paleozoic.
-- Familiar labels, exact aliases and PBDB common names are available for featured taxa. The existing helper already feeds map callouts, record rows, specimen dialogs and saved finds. The first live sample review found “tyrant lizard king” for _Tyrannosaurus rex_, “ceratopsid” for Ceratopsidae, “snail” for Gastropoda, “porcupine” for Hystrix, “wild boar” for _Sus scrofa_, “zokor” for Myospalax, “rhinoceros” for Rhinocerotidae, “macaque” for Macaca, “gazelle” for Gazella, and “pig” for Sus. The API has no PBDB common names for many records, including the sampled Lithuanian Mesozoic sharks and Brazil Paleozoic plants.
+## Current foundation
 
-## Stage 1 — Simplify the map frame and globe return
+- The Explore experience has country/era selection, taxonomy-aware search and filters, map/list synchronization, specimen details, bounded result scrolling, recovery states and present-day fossil coordinates over modern borders.
+- Prehistoric Life is a separate cross-era browsing route with a curated set of 13 taxa, search, era filtering and a bounded occurrence map.
+- Saved Finds works in browser-local storage. The site has a muted-green atlas identity, shared design tokens, self-hosted geography and server-side PBDB proxies.
+- PR #22 is merged to `master`. Its recorded verification is 80 unit tests, 34 serial browser scenarios, passing CI `check` and `perf`, successful builds and passing bundle budgets.
+- A Vercel deployment for the current master commit is recorded as READY. That status is not a production journey smoke test.
 
-**Scope:** Concerns 1–4. Remove map clutter, retain required source information elsewhere, and make globe return preserve the selected location.
+## Experience architecture
 
-- [x] Remove the MapLibre metric scale from Explore and the MapLibre label/icon from the map frame. Check the MapLibre and Natural Earth notices in `apps/website/public/geo/ATTRIBUTION.md`; keep any required license/source links available in the site’s Map sources destination.
-- [x] Remove the separate present-day-coordinate bar beneath the map and reclaim its space. Keep the modern-coordinate explanation in the field guide or another unobtrusive explanatory location so removing the bar does not make the map misleading.
-- [x] On “Back to globe,” capture the focused country’s geographic center before clearing country selection. Return to globe projection at a world-scale zoom centered on that country; do not jump to `[0, 20]`.
-- [x] Restyle the button with the shared app control tokens and Lucide arrow icon. Preserve a clear label, focus ring, hit target, and placement above map content.
-- [x] After removing the coordinate bar, expand the desktop map viewport to nearly the full available screen height and align the globe-return control with the left callout edge. Preserve the existing tablet and mobile map sizing.
-- [x] Respect reduced motion when animating from country view to globe view.
+### Primary routes and navigation
 
-**Acceptance:** No scale, MapLibre logo/attribution, or footnote bar remains inside or under the Explore map; source credits remain discoverable. Returning from several different countries clears selected-country UI and URL state while showing the globe with the former country at its center. The transition works with reduced motion, mouse, touch and keyboard at desktop and mobile widths.
+Keep the main navigation focused on **Explore**, **Prehistoric life**, and **Saved finds**. The Field guide remains a contextual reference from the footer or relevant evidence notes, rather than a competing primary task. Guided expeditions should initially be curated entry cards inside Prehistoric Life, not a fourth top-level destination.
 
-## Stage 2 — Verify country filters and fossil categories
+| Route                                      | Visitor purpose                                                        | Primary action                                          | Useful next step                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Explore                                    | Find fossil groups by present-day country and geological era           | Choose a country, era, then inspect map or list results | Open a record, save it, share the scoped map, or browse related prehistoric life |
+| Prehistoric life                           | Find a recognizable animal from any of the three eras                  | Search or browse a curated animal and its evidence      | Inspect mapped occurrences, open Explore in context, or save the animal          |
+| Saved Finds (`/explore#saved-finds` today) | Return to things the visitor chose to keep                             | Reopen a saved record or collection                     | Continue an expedition, remove an item, or resume the original map context       |
+| Field guide (`/explore#field-guide` today) | Understand time periods, sources, coordinate limits and evidence terms | Follow a concise topic or source link                   | Return to the map or relevant record                                             |
 
-**Scope:** Concern 5. Resolve the Lithuania mismatch with data evidence before changing rules.
+### Core visitor journeys
 
-- [x] Reproduce the reported Lithuania Cenozoic and Mesozoic views on the current local app. Record the URL, selected filters, visible rows and category counts. The reported Cenozoic plants/rocks view was not present in the current local sample.
-- [x] Compare those views with `/api/occs` payloads and raw PBDB fields (`phylum`, `taxonClass`, `taxonOrder`, `taxonFamily`, flags and accepted name). The current records explain the observed categories; the reported mismatch is not reproduced.
-- [x] Keep biological categories separate from lithology/rock terminology. Lithuania records contain taxonomy, not rock/lithology labels; uncertain taxa remain under “Other / unclassified,” while trace classification has existing name/artwork regression coverage.
-- [x] Make category-option counts, filtered rows, map picks and result summary refer to the same country, era and result sample. Preserve clear URL/reset behavior when filters change.
-- [x] Add Lithuania regression cases across all eras with taxonomy-backed and unclassified records. Verify category counts, row totals, map callouts, URL updates and reset behavior.
-- [x] Add regression cases for a dinosaur-rich country and a plant-rich country; confirm the filtered callouts match each category in the running app.
+The flow map below is a **proposal for review**, not a claim that behavior has been approved or built. Stage 1 must confirm the paths and identify any changes before implementation.
 
-**Acceptance:** Every shown category is supported by the source fields or an explicit, tested fallback. Selecting a category yields the displayed number of matching rows, including after era/country changes and reset. The Lithuania discrepancy is either fixed or explained by actual PBDB coverage without labeling fish, plants, or rocks incorrectly.
+1. **First discovery:** direct visit/shared URL → choose country and era → search/filter or select on the map → matching callouts, count and list update together → open a record → inspect age, source and coordinate precision → save or share the scoped URL. If there are no matches, show the active filters and a clear reset; if the request fails, keep the selected scope and offer retry or the existing fallback.
+2. **Recognizable animal:** open Prehistoric Life → search or browse an era → choose a species → read its familiar and accepted names → inspect mapped finds. If occurrence data is empty, explain that no mapped finds are available; if loading fails, allow retry without losing search/era state → save or open related Explore context.
+3. **Short guided expedition (proposed):** choose an optional era expedition → review its topic, length and sources → start → inspect a stop's interpretation and evidence → continue, pause, or leave → on completion, offer related map/species choices. Store progress only in this browser and allow resume; unavailable storage should leave the expedition usable for the current visit.
+4. **Return visit:** open Saved Finds in the same browser → see the local-storage explanation and saved entries → reopen saved record/context or resume expedition → remove an item, undo where supported, or clear the notebook with confirmation. If storage is unavailable, explain the limitation without blocking exploration.
+5. **Shared/recovery paths:** a visitor arriving at any supported URL can use back/reset without losing unrelated search context. A malformed or stale selection resolves to a safe route state. Every journey includes loading, empty/no-map-data, network/API error and retry behavior; map results have a keyboard-accessible list alternative.
 
-## Stage 3 — Make names easier to understand and still specific
+## Delivery stages
 
-**Scope:** Concern 7. Improve the naming rules after confirming the taxon data used by the filter work.
+Each stage is a reviewable release slice. Scope changes require updating this roadmap and issue #23. The proposed content targets below are initial planning assumptions to be checked against source coverage and manual review before curation begins.
 
-- [x] Review familiar names and PBDB common names for a representative set of species, genera and broad groups from several countries and eras. PBDB common names are helpful but sometimes broad (“snail”); they are absent for many groups. The species’ accepted scientific name must remain visible when a common name is broader.
-- [x] Define one label rule: exact curated alias first, then curated familiar genus/group name, then PBDB common name, and finally the accepted scientific name. Capitalize PBDB common names for display; whenever a label differs from the accepted name, show the accepted name alongside it. Do not invent or infer a common name.
-- [x] Apply the same primary and secondary names in map callouts, record rows and specimen dialogs. The shared helper already serves these surfaces and saved finds; browser coverage now checks the label consistency for _T. rex_ and _Allosaurus fragilis_.
-- [x] Search across the primary label, accepted scientific name and PBDB common name. Deduplicate repeated aliases in the searchable text; the existing record list remains keyed by PBDB taxon ID so aliases do not create duplicate records.
-- [x] Add unit and browser coverage for exact species, curated genus fallback, PBDB common-name fallback, broad groups, missing common names, and searching by familiar and scientific names.
+### Stage 1 — Establish the public-beta baseline and complete journey contracts
 
-**Acceptance:** A visitor can recognize the primary label, identify the exact accepted taxon when available, and find the record using either familiar or scientific terminology. All three UI surfaces agree.
+**Outcome:** one accurate readiness picture, agreed user journeys and explicit acceptance checks before adding more features.
 
-## Stage 4 — Bound the record list inside the panel
+- [x] Reconcile readiness, observability and roadmap documents against `master`; keep shipped evidence separate from pending checks. Performance measurements remain historical evidence in [`perf-budget.md`](perf-budget.md) and still need a fresh-device baseline.
+- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links.
+- [ ] Review and confirm the proposed flow map above; then document exact page states and transitions, including entry links, back/reset, errors, empty states, mobile alternatives and when state belongs in the URL or local storage.
+- [ ] Capture a baseline at desktop, tablet and a representative mid-range mobile device: page load, map interaction, list accessibility, and the key Explore/specimen/Prehistoric Life journeys.
+- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner.
 
-**Scope:** Concern 6. Limit the vertical footprint of long result sets without making records difficult to reach.
+**Gate:** every primary route has a checked production smoke path, every journey has named success and recovery states, and open launch risks have an owner and verification method.
 
-- [x] Give the result-list region a viewport-aware maximum height and its own vertical scroll. Keep country/era controls, filter controls and result summary available while the list scrolls.
-- [x] Point progressive loading at the list scroll container rather than the document viewport. Keep loading, empty, error and no-results states inside the list region; retain the sample-cap summary with the controls.
-- [x] Keep keyboard focus visible as more rows load; make the results region keyboard-scrollable and verify End loads additional rows without moving the document viewport.
-- [x] Set useful tablet and mobile list heights and avoid nested horizontal scrolling, clipped focus rings or map/list overlap.
+### Stage 2 — Make discovery and saved context work as one application
 
-**Acceptance:** A large-country result set no longer makes the page grow by hundreds of rows. Users can reach the final loaded record with wheel, touch and keyboard; controls remain usable; filters and selected-row state continue to work. The sample-cap message remains visible and accurate.
+**Outcome:** visitors can move between maps, species and saved finds without losing context or hitting dead ends.
 
-## Stage 5 — Refine the side-panel visual hierarchy
+- [ ] Define one saved-item model that can represent both Explore records and Prehistoric Life taxa, including source identity, display and accepted names, era, country/context and a safe reopen destination.
+- [ ] Add save/remove actions consistently to Explore record rows, specimen details and Prehistoric Life species details; provide clear confirmation and undo or recovery where practical.
+- [ ] Make Saved Finds a useful field notebook: group or filter saved items by era/type, reopen their context, remove individual entries, and explain browser-local persistence and storage-unavailable behavior.
+- [ ] Ensure map, selected record, list selection, filters and URL remain synchronized; provide a list-first alternative when map interaction is unavailable.
+- [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.
+- [ ] Apply accessible names, keyboard/focus behavior, reduced-motion support, contrast and screen-reader status announcements to the complete journeys.
 
-**Scope:** Concern 8. Improve the country and records panel after its content and scroll behavior are correct.
+**Gate:** a first-time visitor can complete each core journey using keyboard and touch, save across routes, leave and reopen in the same browser, and recover from missing data or a failed request.
 
-- [x] Review the current panel at desktop, tablet and mobile widths. The desktop review found excessive vertical filter weight and an irrelevant dinosaur-specific note on plant pages; tablet/mobile list measurements and state flows were checked in the browser suite.
-- [x] Group controls and results into clear sections with concise labels, consistent spacing and stronger distinction between primary context, secondary filters and supporting metadata. Search and fossil group stay prominent; formation and interval live under an accessible disclosure.
-- [x] Improve record-row scanability: make the familiar taxon name the first read, preserve accepted scientific identification, and group formation, age and occurrence count into quieter compact metadata.
-- [x] Tune surface depth, borders, selected/focus states and control density using shared design tokens. Keep the muted green atlas palette and keep the map visually dominant.
-- [x] Review loading, empty, error, no-results and saved states alongside populated rows so the panel feels like one coherent system. Loading, empty, error and no-results states occupy the same bounded list area; saved finds remain in the matching raised card treatment.
+### Stage 3 — Add curated breadth and a low-pressure reason to return
 
-**Acceptance:** At a glance, visitors can tell which country and era they are viewing, how to narrow results, how many results match, and where the list begins. Typography and contrast remain readable at all target widths; the refreshed panel does not compete with the map or specimen dialog.
+**Outcome:** Prehistoric Life offers enough verified variety to browse, and expeditions make the catalogue discoverable without replacing free exploration.
 
-## Stage 6 — End-to-end review and release
+- [ ] Audit taxonomy, familiar names, accepted names, era, evidence links, artwork mapping and PBDB occurrence coverage for every candidate. Exclude candidates whose identity or rights cannot be established.
+- [ ] Grow the curated catalogue toward **30 verified taxa, with at least 10 per era**. Treat this as a target, not a promise; record gaps and explain taxa with no mapped occurrence.
+- [ ] Create **three short expeditions**, one per era, each with a clear theme, about 4–6 stops, evidence-backed interpretation and a next action.
+- [ ] Connect each expedition stop to a species detail and a location/era map context. Let a visitor save progress locally and resume without a streak or account.
+- [ ] Keep direct search, browse and map exploration available; expeditions remain optional and should not gate the catalogue.
+- [ ] Review content for readable common display names alongside accepted scientific names, accurate age language, source citations and honest uncertainty.
 
-- [x] Review the production preview at desktop width for US Mesozoic dinosaurs (114 matching groups), China Cenozoic mammals (varied familiar labels and artwork), Brazil Paleozoic plants and invertebrates, and Lithuania Cenozoic (150 insect/arachnid records). The Lithuania view showed only the Invertebrates category, consistent with the sampled taxa.
-- [x] Verify the country “Back to globe” action on the production preview returns to the unselected globe state.
-- [x] Run the existing end-to-end suite at tablet and mobile sizes: the suite covers the 768 px tablet specimen dialog, narrow mobile callout rail, responsive result-list height, map/list category synchronization, specimen details, and recovery states.
-- [ ] Complete a focused preview walkthrough of search, row selection, specimen loading/error/retry, keyboard and focus behavior, and the share/map navigation flow.
-- [ ] Review visual contrast, screen-reader names, reduced motion, map/list synchronization, and no-data/error recovery on the preview; record any remaining accessibility or visual defects.
-- [x] Run `vp test`: 74 tests passed. Run the full Playwright suite in both serial and standard parallel modes: 29 tests passed in each run. Run `vp run website#build`: passed; the existing MapLibre chunk-size advisory remains.
-- [ ] Resolve the local full-repository `vp check` formatting failure before considering the repository-wide check complete. It currently reports 71 formatted-file issues outside this roadmap update; CI `check` and `perf` both pass on PR #20.
-- [x] Update this roadmap and PR #20 with the preview scenarios, validation evidence, and remaining Stage 6 work.
+**Gate:** content review signs off the taxonomy and source for every entry; all three expeditions can be completed on mobile and desktop, saved/resumed, and exited into another useful route.
 
-**Done when:** The map frame is clean and correctly attributed, globe return preserves geographic context, Lithuania and other category filters are evidence-based, names are understandable and specific, long lists stay contained, and the side panel is clear on desktop and mobile.
+### Stage 4 — Establish a professional, coherent interface direction
 
-## New story — Prehistoric Life explorer ([issue #21](https://github.com/wjbetech/dinospotter/issues/21))
+**Outcome:** the existing atlas identity feels deliberate and works across the app, while new patterns are informed by real product references.
 
-**Outcome:** A separate browse experience for recognizable prehistoric animals across all three eras, connecting species to documented fossil discoveries without presenting fossil sampling as a complete ancient range.
+- [ ] Use the reference research as pattern input, not templates: curated entry points, map/list synchronization, concise evidence context and clear transitions between browsing modes.
+- [ ] Prototype the Explore workspace, species detail, field notebook and expedition stop as a coherent set before extending component styling.
+- [ ] Preserve muted greens and field-atlas character while improving type hierarchy, spacing, contrast, map/card balance, empty/loading states and responsive behavior.
+- [ ] Use a consistent icon family, specimen artwork rules and source/evidence presentation; remove decorative elements that reduce map or record clarity.
+- [ ] Compare the prototype against the existing product at 3 screen classes and the core journeys; carry forward only changes that improve task completion and comprehension.
 
-- [x] Add a dedicated Prehistoric Life route and main-navigation entry, separate from Explore.
-- [x] Curate verified species across Paleozoic, Mesozoic and Cenozoic, with a familiar display name and accepted scientific name.
-- [x] Add composable era filtering and search across familiar and scientific names; preserve both in the URL.
-- [x] Selecting a species shows its age/context and a smaller interactive map of PBDB georeferenced occurrences.
-- [x] Allow map points to reveal available locality, formation and age information; link source records where possible.
-- [x] Keep API requests server-side, restricted to curated taxa, cached and bounded by record count, response size and timeout.
-- [x] Preserve search and era state when returning from a species view; provide loading, no-mapped-finds, error and retry states.
-- [x] Verify browse, selection, keyboard entry, mobile/tablet layout, map points and empty/retry recovery locally (34 browser scenarios; 80 unit tests).
-- [x] Review the deployed PR preview and record the remaining merge evidence.
+**Gate:** reviewed desktop/tablet/mobile screens share one visual system, key information is scannable, and no visual pattern blocks the map, evidence or saved-state workflows.
 
-**Preview evidence (PR #22):** [T. rex preview](https://dinospotter-git-feat-prehistoric-life-e2cdc3-wjbetechs-projects.vercel.app/prehistoric-life?species=tyrannosaurus-rex) returns 70 mapped finds from the live occurrence endpoint (HTTP 200), displays locality rows and renders country borders and points in the compact map. Desktop preview has no horizontal overflow; mobile/tablet layout and keyboard activation pass browser checks. Full browser suite passes 34/34 serially.
+### Stage 5 — Harden for a public beta
 
-**Map note:** Fossil find coordinates are plotted on the present-day map. They are not reconstructed ancient geography or a complete species range.
+**Outcome:** the site communicates its limits, meets its operational budgets and has a safe response when external data or the deployment fails.
+
+- [ ] Verify the production domain, HTTPS, canonical URLs, titles/descriptions, social share previews, sitemap/robots policy and route-level metadata. Add only the indexing rules that match the product’s public intent.
+- [ ] Publish clear privacy/storage, attribution/source, coordinate-limit and contact/feedback information. Review licensing for data and artwork; add a source-code license only if the project is intentionally distributed as open source.
+- [ ] Close the measured mobile performance gap against existing budgets on representative devices; reduce globe/map startup cost if needed and record before/after measurements.
+- [ ] Review accessibility and responsive behavior with automated checks plus manual keyboard, screen-reader and touch passes; resolve launch-blocking defects.
+- [ ] Verify bounded PBDB requests, caching, response sizes, timeouts, stale/error behavior and source links in production; avoid exposing request-specific visitor choices in analytics or logs.
+- [ ] Confirm aggregate analytics intake and API failure visibility, set an owner and review cadence, and decide whether available alerting is sufficient for the beta.
+- [ ] Write and exercise a deployment smoke checklist and rollback procedure; confirm hosting limits and provide a feedback route.
+
+**Gate:** production checks are observed rather than inferred from CI; privacy/data disclosures match behavior; a failed release or upstream outage has a documented recovery path.
+
+### Stage 6 — Learn from a small public beta
+
+**Outcome:** improvements follow visitor evidence rather than adding speculative features.
+
+- [ ] Invite a small group of visitors and run 5–8 short usability sessions covering country discovery, recognizable-animal browsing, save/reopen and expedition completion.
+- [ ] Ask visitors to explain what a map point, fossil age and saved item mean; fix scientific interpretation and navigation misunderstandings first.
+- [ ] Review only privacy-conscious aggregate signals: route-level use, expedition starts/completions, save actions and error rates. Do not collect search terms or exact country/specimen selections as analytics properties.
+- [ ] Compare observed task completion and visitor feedback with the product hypotheses. Do not claim retention lift from a small beta; decide whether return visits are meaningful only after an appropriate observation window.
+- [ ] Turn findings into a prioritized post-beta backlog with evidence, user impact, acceptance checks and a release owner.
+
+**Gate:** the next release priorities cite observed problems or validated opportunities; no retention or scientific-coverage claim exceeds the evidence.
+
+## Measure what the product promises
+
+- **Discovery:** visitors can reach a relevant country, era or species and understand what the map is showing.
+- **Completion:** each core journey reaches a useful next action; monitor error and abandonment points without recording sensitive query state.
+- **Return utility:** visitors can find and reopen their saved context, and can resume an expedition in the same browser.
+- **Trust:** source/provenance, modern-coordinate limits, uncertainty and browser-local storage behavior are visible at the decision point.
+- **Quality:** performance budgets, accessibility checks, successful production smoke, and PBDB failure recovery remain release gates.
+
+The target is reliable task completion and useful exploration. Repeat visits are an outcome to measure later, not a feature checkbox.
 
 ## Working rules
 
-- Work in small, reviewable slices and keep this order unless new evidence changes the priority.
-- Verify the behavior in the running application; a passing unit test alone does not establish the visual result.
-- Preserve source attribution, scientific uncertainty, reduced-motion support and accessible keyboard behavior as part of implementation.
-- Update the active PR and this roadmap as each stage is completed.
+- Ship one testable slice at a time, on a feature branch, with the roadmap and active PR updated together.
+- Prefer user-observable evidence over implementation claims. CI is necessary but does not substitute for production smoke, physical-device checks or human review.
+- Preserve accepted taxonomy, source attribution, uncertainty, reduced-motion behavior and keyboard access as product requirements.
+- Keep browser-local storage clearly labeled. Do not promise cross-device persistence without an account/sync design.
+- Keep the existing present-day map honest: fossil findings are not reconstructed ancient geography or a complete species range.
