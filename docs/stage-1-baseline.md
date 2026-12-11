@@ -8,6 +8,7 @@ Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser
 - Explore loaded the globe and country selector. Selecting United States / Mesozoic loaded 500 sampled groups and multiple map callouts, including T. rex, Diplodocus and Stegosaurus.
 - Opening T. rex showed the specimen dialog, accepted name, age, country, formation and a PBDB source link. Saving it displayed a matching entry under Saved Finds with its country, era and reopening URL.
 - Prehistoric Life loaded 13 animals. Selecting T. rex updated the URL and displayed 70 mapped finds with a locality list. Selecting a locality revealed a PBDB collection link and age/context.
+- In production, selecting Cenozoic and searching for mammoth yielded one animal and encoded both filters in the URL. Selecting it added the species to the URL; browser Back returned to the one-result list with era and search preserved.
 
 ## Still to check
 
