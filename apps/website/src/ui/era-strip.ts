@@ -154,7 +154,7 @@ if (isExploreRoute)
   history.replaceState(
     null,
     "",
-    "?" + serializeUrl(init.countryCode, init.era, init.txn, init.filters),
+    "?" + serializeUrl(init.countryCode, init.era, init.txn, init.filters) + location.hash,
   );
 if (isExploreRoute)
   window.addEventListener("popstate", () => {

@@ -181,6 +181,9 @@ export function mountWorkspace(drawer: HTMLElement) {
   library.className = "atlas-library";
   library.append(renderFieldGuide(), renderSavedFinds());
   document.querySelector("#app")!.append(library);
+  if (location.hash === "#field-guide" || location.hash === "#saved-finds") {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }
   return {
     render,
     getFilters,

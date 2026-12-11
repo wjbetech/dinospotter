@@ -41,8 +41,30 @@ test("an unknown country in a shared Explore link returns to the picker", async 
   await page.goto("/explore?cc=ZZ&era=Cenozoic&txn=txn:54833");
   await expect(page.getByRole("heading", { name: "Explore the fossil record" })).toBeVisible();
   await expect(page.getByLabel("Country")).toHaveValue("");
+  await expect(page.getByRole("radio", { name: "Cenozoic" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   await expect(page).not.toHaveURL(/cc=|txn=/);
   expect(requests).toBe(0);
+});
+
+test("field guide and saved finds links reach their sections from other pages", async ({
+  page,
+}) => {
+  for (const [label, id] of [
+    ["Field guide", "field-guide"],
+    ["Saved finds", "saved-finds"],
+  ]) {
+    await page.goto("/");
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: label })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    await expect(page.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+  }
 });
 
 test("home fits a narrow screen and respects reduced motion", async ({ page }) => {

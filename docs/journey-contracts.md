@@ -12,7 +12,7 @@ Updated 2026-12-11. These contracts turn the roadmap's proposed flows into revie
 4. Save or share the find. A saved entry stores its country, era and taxon in this browser; a shared link carries the current relevant URL state.
 5. Back to globe clears the selected country and returns to globe scale around the previous country. Reduced-motion preferences apply.
 
-**Recovery:** preserve the selected scope on request errors and offer retry; identify cached or fallback data when used. If specimen details fail, retain the known record and offer Retry details. If local storage is unavailable, explain why saving cannot proceed. Unknown country codes return to the picker without a fossil request; a map-unavailable list path and other malformed-link cases need further verification.
+**Recovery:** preserve the selected scope on request errors and offer retry; identify cached or fallback data when used. If specimen details fail, retain the known record and offer Retry details. If local storage is unavailable, explain why saving cannot proceed. Unknown country codes return to the picker without a fossil request, retaining the valid selected era; a map-unavailable list path and other malformed-link cases need further verification.
 
 ## Browse prehistoric life
 

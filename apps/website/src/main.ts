@@ -268,8 +268,6 @@ if (isPrehistoricLife) {
 
   const init = parseUrl(location.search);
 
-  if (init.countryCode) {
-    store.setState({ countryCode: init.countryCode, era: init.era });
-    void selectEra(init.era);
-  }
+  store.setState({ countryCode: init.countryCode, era: init.era });
+  if (init.countryCode) void selectEra(init.era);
 }
