@@ -12,6 +12,7 @@ Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser
 - The saved T. rex entry reopened its US/Mesozoic specimen dialog and showed its saved state. Copy find link displayed “Link copied”; clipboard contents were not verified.
 - The T. rex specimen and Prehistoric Life source destinations under PBDB's `/classic/` returned HTTP 403 from the review environment; PBDB's homepage, Navigator, taxon JSON endpoint and collection JSON endpoint returned HTTP 200. This may depend on access or upstream policy. Verify from another network and identify a usable human-readable record destination before replacing links or signing off source access.
 - PR #25 replaces those classic links with explicitly labeled PBDB text data for the exact taxon or collection. On deployed preview commit `e194bc8`, the Explore T. rex dialog and Prehistoric Life species view both linked to taxon 54833, and the first mapped locality linked to collection 11917. Both destinations displayed their matching records in the browser. Text output is tabular rather than a formatted PBDB record page; a different network and production after merge remain unverified.
+- On the same preview, a newly saved T. rex remained in Saved Finds after reload, reopened with the US/Mesozoic context, and its save toggle returned to the unsaved state after removal. This used the preview's browser-local storage and does not establish a physical-device result.
 
 ## Still to check
 
