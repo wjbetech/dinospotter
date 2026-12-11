@@ -1,33 +1,33 @@
 # Production observability
 
-Updated 2026-12-06. This runbook covers the privacy-conscious signals used to monitor DinoSpotter without adding accounts, session replay or third-party tracking.
+Updated 2026-12-09. This runbook describes the privacy-conscious monitoring implemented for DinoSpotter and separates code behavior from production verification. Public-beta readiness and release gates are in the [roadmap](roadmap.md).
 
-## Signals
+## Signals in the application
 
-### Page usage
+### Aggregate page usage
 
-The production website uses Vercel Web Analytics for aggregate page views. The integration runs only in a Vercel production build, accepts only the `/` and `/explore` routes, strips query strings and fragments before an event is sent, and does not count history changes as new page views. A `strict-origin` referrer policy keeps referrers to the source origin. Local and preview builds do not initialize the analytics script. No custom events are sent, so search text, country/era state, fossil selections and locally saved finds are not analytics properties.
+The website includes Vercel Web Analytics only for a Vercel production build. The analytics helper accepts `/`, `/explore` and `/prehistoric-life`, removes query strings and fragments before sending a page-view event, and does not count history changes as new page views. Local and preview builds do not initialize the analytics script. No custom events are sent, so search terms, country/era state, fossil selections and locally saved finds are not analytics properties.
 
-Vercel's analytics service describes its data as anonymous and aggregated and says it does not use third-party cookies or cross-site identifiers. Its documented event data can still include a short-lived request hash, timestamp, coarse location, device/browser information and referrer origin. See [Vercel Web Analytics privacy details](https://vercel.com/docs/analytics/privacy-policy). The footer provides a brief disclosure.
+Vercel describes Web Analytics as anonymous and aggregated, without third-party cookies or cross-site identifiers. Its documented event data can still include a short-lived request hash, timestamp, coarse location, device/browser information and referrer origin. See [Vercel Web Analytics privacy details](https://vercel.com/docs/analytics/privacy-policy). The site should explain its analytics and browser-local storage behavior in public-facing privacy information before a public beta.
 
-Web Analytics is enabled for the project on Vercel Hobby. The tier includes 50,000 events and pauses collection above its limit; Pro usage is billed per event. The dashboard currently has no collected production visits because the integration is not live until PR #19 is merged and deployed.
+**Verification status:** the production code path and route allowlist are present. Production event intake has not been confirmed after PR #22; do not infer visitor counts from the deployment state.
 
 ### API health
 
-Vercel's built-in Function Observability provides request counts, status rates and duration by `/api/occs` and `/api/taxon`. Runtime Logs show route requests, status and duration. The API adds one JSON warning/error line for PBDB failures, with only these bounded fields: event name, proxy route, failure category, response status, upstream HTTP status when available, elapsed milliseconds, and failed optional-query count.
+The three PBDB proxy routes are `/api/occs`, `/api/taxon` and `/api/life-occurrences`. Vercel Function Observability can provide request counts, status rates and duration; Runtime Logs contain platform request records. Application code emits bounded JSON warning/error lines for PBDB proxy failures.
 
-Failure categories are `rate_limited`, `upstream_http`, `schema_invalid`, `timeout`, `network_error` and `partial_enrichment`. The last category is a warning on a successful occurrence response when optional Mesozoic enrichment is incomplete. Request query values, country codes, fossil taxon IDs, raw upstream responses and exception messages are deliberately excluded from the custom log line. Normal Vercel request logs remain governed by Vercel's logging and retention behavior.
+The custom log allowlist includes event name, proxy route, failure category, response status, upstream HTTP status when available, elapsed milliseconds and failed optional-query count. It excludes request query values, country codes, fossil taxon IDs, raw upstream responses and exception messages. Normal Vercel request logs remain subject to Vercel logging and retention behavior.
+
+Failure categories include `rate_limited`, `upstream_http`, `schema_invalid`, `timeout`, `network_error` and `partial_enrichment`. `partial_enrichment` is a warning on an otherwise successful occurrence response when optional enrichment is incomplete.
+
+**Verification status:** tests cover URL redaction and the custom log field allowlist. Production function dashboards and failure logs have not been reviewed for the latest deployment. Alerts are not configured or documented.
 
 ## Review workflow
 
-1. In Vercel, review **Observability → Functions** for total invocations, error rates and duration on the two API routes.
-2. In **Logs**, filter for `pbdb_proxy_failure`, then group or search by `route` and `reason`. Compare failure lines with total invocations to distinguish a few failed requests from an upstream incident.
-3. In **Web Analytics**, compare aggregate views for `/` and `/explore`. Query state is intentionally unavailable, so do not infer country, era or selected-fossil popularity.
-4. For a rate limit or outage, check PBDB availability and Vercel cache/runtime logs. Keep the UI's existing retry, session fallback and seed behavior; do not retry automatically beyond its bounded policy.
+1. In Vercel, review **Observability → Functions** for invocation volume, errors and duration on `/api/occs`, `/api/taxon` and `/api/life-occurrences`.
+2. In **Logs**, filter for `pbdb_proxy_failure`, then group by `route` and `reason`. Compare failure events with total requests to distinguish isolated failures from upstream incidents.
+3. In **Web Analytics**, inspect aggregate page views for `/`, `/explore` and `/prehistoric-life`. Query state is intentionally unavailable; do not infer country, era or selected-specimen popularity.
+4. For a rate limit or outage, check PBDB availability, cache behavior and Vercel runtime logs. Keep the UI's bounded retry and fallback behavior; do not add unbounded automatic retries.
+5. Record the date, deployment commit, observation and follow-up action in the release review. Do not paste request-level personal or query data into public issue trackers.
 
-This setup provides dashboard visibility but does not configure alerts or external log drains. Vercel alert availability depends on plan and add-ons; no alert, paid add-on or third-party destination is required by this implementation.
-
-## Verification status
-
-- Unit tests cover URL redaction and the custom log field allowlist.
-- Web Analytics activation is complete on the Hobby project. After PR #19 is merged and a production deployment receives visits, verify pageview intake and review the production log views; the dashboard currently showing zero visits is expected.
+This setup provides code-level signals and dashboard paths, but it does not configure alerts, external log drains or a staffed incident response. Confirm plan limits and choose an owner/review cadence before public promotion.
