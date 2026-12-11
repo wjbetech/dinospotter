@@ -11,7 +11,7 @@ Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser
 - In production, selecting Cenozoic and searching for mammoth yielded one animal and encoded both filters in the URL. Selecting it added the species to the URL; browser Back returned to the one-result list with era and search preserved.
 - The saved T. rex entry reopened its US/Mesozoic specimen dialog and showed its saved state. Copy find link displayed “Link copied”; clipboard contents were not verified.
 - The T. rex specimen and Prehistoric Life source destinations under PBDB's `/classic/` returned HTTP 403 from the review environment; PBDB's homepage, Navigator, taxon JSON endpoint and collection JSON endpoint returned HTTP 200. This may depend on access or upstream policy. Verify from another network and identify a usable human-readable record destination before replacing links or signing off source access.
-- PR #25 replaces those classic links with explicitly labeled PBDB text data for the exact taxon or collection. Live T. rex taxon and collection 11917 text endpoints returned HTTP 200 with the expected identifiers and records. A local specimen displayed the corresponding new source link. Text output is tabular rather than a formatted PBDB record page; verify the deployed preview and another network before production sign-off.
+- PR #25 replaces those classic links with explicitly labeled PBDB text data for the exact taxon or collection. On deployed preview commit `e194bc8`, the Explore T. rex dialog and Prehistoric Life species view both linked to taxon 54833, and the first mapped locality linked to collection 11917. Both destinations displayed their matching records in the browser. Text output is tabular rather than a formatted PBDB record page; a different network and production after merge remain unverified.
 
 ## Still to check
 
@@ -49,3 +49,14 @@ Run these on the current deployment and record device, browser, assistive techno
 3. **Storage recovery:** retain the existing simulated read/write failure scenarios and supplement them with a screen-reader check of the disabled save control and failure announcement.
 
 These checks are not yet complete. Viewport emulation and accessibility-tree inspection do not establish physical-device performance or spoken screen-reader behavior.
+
+## Public-beta boundaries: current evidence and decisions still needed
+
+| Area                | Evidence                                                                                                                   | Next decision or check                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Domain and indexing | The Vercel production site responds at `dinospotter.vercel.app`; the document has a title and description.                 | Confirm intended public domain and indexing policy before adding canonical metadata, sitemap or robots rules.               |
+| Privacy and contact | The footer describes aggregate analytics and browser-local saves.                                                          | Confirm a contact/feedback destination and publish a fuller explanation that matches actual analytics and storage behavior. |
+| Sources and rights  | Geography sources, Natural Earth terms and MapLibre license are documented in Map sources; specimen sources identify PBDB. | Review PBDB data terms and each artwork asset's provenance; verify source access outside the current network.               |
+| Operations          | Vercel hosts the website and proxy functions; logs and aggregate analytics are described in the observability runbook.     | Verify actual production intake, quotas and alert availability; name an incident owner and exercise rollback.               |
+
+These are outstanding decisions, not completed release gates.

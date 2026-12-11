@@ -50,10 +50,10 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 **Outcome:** one accurate readiness picture, agreed user journeys and explicit acceptance checks before adding more features.
 
 - [x] Reconcile readiness, observability and roadmap documents against `master`; keep shipped evidence separate from pending checks. Performance measurements remain historical evidence in [`perf-budget.md`](perf-budget.md) and still need a fresh-device baseline.
-- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links. [Stage 1 findings](stage-1-baseline.md) include replacement record-specific PBDB text links after classic pages returned 403; deployed-preview and cross-network checks remain open.
+- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links. [Stage 1 findings](stage-1-baseline.md) record matching PBDB taxon and collection text records on preview `e194bc8`; production-after-merge and cross-network checks remain open.
 - [ ] Review and confirm the proposed flow map above. Draft page states, transitions and state ownership are documented in [journey-contracts.md](journey-contracts.md); product confirmation and remaining recovery checks are open.
 - [ ] Capture a baseline at desktop, tablet and a representative mid-range mobile device: page load, map interaction, list accessibility, and the key Explore/specimen/Prehistoric Life journeys. Emulated mobile and tablet observations, simulated storage recovery and a hands-on review checklist are recorded in [stage-1-baseline.md](stage-1-baseline.md); physical-device, full tablet journey and live screen-reader reviews remain open.
-- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner.
+- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner. [Current evidence and decisions](stage-1-baseline.md#public-beta-boundaries-current-evidence-and-decisions-still-needed) are recorded; ownership and decisions remain open.
 
 **Gate:** every primary route has a checked production smoke path, every journey has named success and recovery states, and open launch risks have an owner and verification method.
 
