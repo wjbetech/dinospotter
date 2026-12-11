@@ -21,6 +21,22 @@ const response = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+test("keeps fossil records usable when the map cannot initialize", async ({ page }) => {
+  await page.route("**/src/components/globe/index.ts*", (route) => route.abort());
+  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response() }));
+  await page.route("**/api/taxon?*", (route) => route.fulfill({ json: { rank: "species" } }));
+
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  const notice = page.locator(".map-unavailable");
+  await expect(notice).toHaveAttribute("role", "status");
+  await expect(notice).toContainText("Map unavailable");
+  await expect(notice.getByRole("button", { name: "Reload page" })).toBeVisible();
+  const record = page.locator(".card").first();
+  await expect(record).toBeVisible();
+  await record.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("shows a compact, accessible loading state while the fossil sample is requested", async ({
   page,
 }) => {

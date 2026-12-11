@@ -86,6 +86,32 @@ button {
   height: clamp(520px, calc(100dvh - 112px), 1000px);
 }
 
+.map-unavailable {
+  display: grid;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  color: var(--ink);
+  text-align: center;
+}
+
+.map-unavailable h2,
+.map-unavailable p {
+  max-width: 32rem;
+  margin: 0;
+}
+
+.map-unavailable button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--ink);
+}
+
 #globe[data-projection="globe"] {
   background: var(--surface-globe);
 }
