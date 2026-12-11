@@ -57,6 +57,9 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
 
   await expect(page).toHaveURL(/species=tyrannosaurus-rex/);
   await expect(page.locator(".life-detail")).toContainText("T. rex");
+  await expect(
+    page.getByRole("link", { name: "Open Tyrannosaurus rex PBDB taxon data (text)" }),
+  ).toHaveAttribute("href", /taxa\/single\.txt\?id=txn:54833/);
   await expect(page.locator(".life-detail")).toContainText("2 mapped finds");
   await expect(page.locator(".life-map canvas")).toBeVisible();
   await expect(page.locator(".life-site-row")).toHaveCount(2);

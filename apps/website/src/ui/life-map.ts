@@ -50,7 +50,7 @@ function popupContent(site: LifeOccurrence): HTMLElement {
     source.href = site.sourceUrl;
     source.target = "_blank";
     source.rel = "noreferrer";
-    source.textContent = "View collection in PBDB";
+    source.textContent = "View PBDB collection data (text)";
     content.append(source);
   }
   return content;

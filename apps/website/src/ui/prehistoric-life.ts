@@ -12,6 +12,7 @@ import {
   COUNTRIES,
   filterPrehistoricTaxa,
   PREHISTORIC_TAXA,
+  pbdbRecordTextUrl,
   type LifeEra,
   type PrehistoricTaxon,
 } from "utils";
@@ -92,15 +93,10 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   copy.append(era, title, scientific);
   const source = document.createElement("a");
   source.className = "life-source-link";
-  source.href =
-    "https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=" +
-    encodeURIComponent(taxon.tid.replace(/^txn:/, ""));
+  source.href = pbdbRecordTextUrl("taxon", taxon.tid);
   source.target = "_blank";
   source.rel = "noreferrer";
-  source.setAttribute(
-    "aria-label",
-    "Open " + taxon.scientificName + " in the Paleobiology Database",
-  );
+  source.setAttribute("aria-label", "Open " + taxon.scientificName + " PBDB taxon data (text)");
   source.innerHTML = '<i data-lucide="external-link" aria-hidden="true"></i>';
   heading.append(copy, source);
   return heading;

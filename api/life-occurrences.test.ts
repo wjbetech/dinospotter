@@ -48,6 +48,7 @@ test("only queries a curated taxon and caches normalized georeferenced occurrenc
     lng: -110.25,
     formation: "Hell Creek",
     locality: "Near the river",
+    sourceUrl: "https://paleobiodb.org/data1.2/colls/single.txt?id=col:10&show=full",
   });
 });
 

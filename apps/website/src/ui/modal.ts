@@ -1,5 +1,11 @@
 import { readSavedFinds, toggleSaved } from "./selection.ts";
-import { artworkFor, taxonNameLabels, taxonOccurrenceCount, COUNTRIES } from "utils";
+import {
+  artworkFor,
+  taxonNameLabels,
+  taxonOccurrenceCount,
+  pbdbRecordTextUrl,
+  COUNTRIES,
+} from "utils";
 import type { TaxonCard, TaxonDetail } from "utils";
 import { parseUrl, serializeUrl } from "../url.ts";
 import { store } from "../store.ts";
@@ -53,8 +59,9 @@ export function openTaxon(
   retry.hidden = true;
   const link = document.createElement("a");
   link.className = "specimen-source";
-  link.textContent = "View source record in the Paleobiology Database";
-  link.href = `https://paleobiodb.org/classic/checkTaxonInfo?taxon_no=${encodeURIComponent(card.tid.replace(/^txn:/, ""))}`;
+  link.textContent = "View PBDB taxon data (text)";
+  link.href = pbdbRecordTextUrl("taxon", card.tid);
+  link.hidden = !pbdbRecordTextUrl("taxon", card.tid);
   link.target = "_blank";
   link.rel = "noreferrer";
   const art = document.createElement("span");

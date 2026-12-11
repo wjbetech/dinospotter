@@ -11,6 +11,7 @@ Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser
 - In production, selecting Cenozoic and searching for mammoth yielded one animal and encoded both filters in the URL. Selecting it added the species to the URL; browser Back returned to the one-result list with era and search preserved.
 - The saved T. rex entry reopened its US/Mesozoic specimen dialog and showed its saved state. Copy find link displayed “Link copied”; clipboard contents were not verified.
 - The T. rex specimen and Prehistoric Life source destinations under PBDB's `/classic/` returned HTTP 403 from the review environment; PBDB's homepage, Navigator, taxon JSON endpoint and collection JSON endpoint returned HTTP 200. This may depend on access or upstream policy. Verify from another network and identify a usable human-readable record destination before replacing links or signing off source access.
+- PR #25 replaces those classic links with explicitly labeled PBDB text data for the exact taxon or collection. Live T. rex taxon and collection 11917 text endpoints returned HTTP 200 with the expected identifiers and records. A local specimen displayed the corresponding new source link. Text output is tabular rather than a formatted PBDB record page; verify the deployed preview and another network before production sign-off.
 
 ## Still to check
 
