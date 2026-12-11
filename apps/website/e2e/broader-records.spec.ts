@@ -48,7 +48,7 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator(".callout")).toHaveCount(8);
   await expect(page.locator(".card")).toHaveCount(48);
   await expect(page.locator(".results-summary")).toContainText("65 of 65 groups");
-  await expect(page.locator(".results-summary")).toContainText("12 on map");
+  await expect(page.locator(".results-summary")).not.toContainText("on map");
   const results = page.locator(".workspace-results");
   const initialViewportY = await page.evaluate(() => window.scrollY);
   const scrollMetrics = await results.evaluate((element) => ({

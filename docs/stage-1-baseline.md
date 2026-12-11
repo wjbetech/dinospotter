@@ -17,3 +17,11 @@ Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser
 - Production analytics intake, operational ownership, public-facing privacy/contact information, indexing intent and content/artwork rights.
 
 The current navigation still includes Field guide as a top-level link. The roadmap's proposed navigation and expedition/field-notebook flows remain design proposals, not implemented or user-confirmed behavior.
+
+## Mobile and recovery follow-up
+
+- At a 390 × 844 emulated viewport on production, the US map, horizontal callout rail and T. rex specimen dialog rendered; the dialog was scrollable and could be closed.
+- An unmatched Explore search showed an explanation and Clear filters; clearing restored the results and URL. The Prehistoric Life empty search likewise restored its 13 entries on clearing.
+- The Explore summary incorrectly reported 12 items on the map when a search had zero matches. PR #25 removes the unreliable map count; the filtered result and sampling counts remain.
+- Local browser fixtures exercised loading, cached/stale data, rate limiting, upstream failure and retry, and Prehistoric Life failure → retry → no mapped finds. These simulated responses do not establish how production behaves during a real outage.
+- The mobile review used desktop browser emulation. Physical-device performance, screen-reader use, storage failure and a complete tablet walkthrough remain open.

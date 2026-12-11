@@ -132,8 +132,8 @@ export function mountWorkspace(drawer: HTMLElement) {
     results.replaceChildren();
     results.scrollTop = 0;
     summary.textContent = recordsCapped
-      ? `${filtered.length} matches · ${records.length} of ${recordsTotal} groups sampled · ${featured.length} on map`
-      : `${filtered.length} of ${records.length} groups · ${featured.length} on map`;
+      ? `${filtered.length} matches · ${records.length} of ${recordsTotal} groups sampled`
+      : `${filtered.length} of ${records.length} groups`;
     if (filtered.length) disposeRenderedCards = renderCards(results, filtered);
     else if (records.length) {
       results.append(
