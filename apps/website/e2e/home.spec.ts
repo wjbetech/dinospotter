@@ -33,6 +33,18 @@ test("home introduces the atlas and opens exploration", async ({ page }) => {
   );
 });
 
+test("an unknown country in a shared Explore link returns to the picker", async ({ page }) => {
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/occs?")) requests++;
+  });
+  await page.goto("/explore?cc=ZZ&era=Cenozoic&txn=txn:54833");
+  await expect(page.getByRole("heading", { name: "Explore the fossil record" })).toBeVisible();
+  await expect(page.getByLabel("Country")).toHaveValue("");
+  await expect(page).not.toHaveURL(/cc=|txn=/);
+  expect(requests).toBe(0);
+});
+
 test("home fits a narrow screen and respects reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
