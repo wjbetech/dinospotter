@@ -55,6 +55,10 @@
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-control);
   }
+
+  .main-nav a:hover {
+    background: var(--surface-selected);
+  }
 }
 
 @theme inline {
