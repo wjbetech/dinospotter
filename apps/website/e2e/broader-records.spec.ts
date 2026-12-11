@@ -60,6 +60,8 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator("#find-search")).toBeVisible();
   await expect(page.locator('select[aria-label="Country"]')).toBeVisible();
 
+  // Focus may initiate a smooth viewport scroll; finish it before measuring End.
+  await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
   await results.focus();
   const initialViewportY = await page.evaluate(() => window.scrollY);
   await page.keyboard.press("End");

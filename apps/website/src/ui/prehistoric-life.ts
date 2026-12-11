@@ -368,17 +368,37 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       if (data.capped) summary.textContent += " · showing a sample";
       detail.append(summary);
 
-      const siteDetails = renderSiteDetails(null);
+      let siteDetails = renderSiteDetails(null);
       detail.append(siteDetails);
       const onSelect = (site: LifeOccurrence) => {
-        siteDetails.replaceWith(renderSiteDetails(site));
+        const nextDetails = renderSiteDetails(site);
+        siteDetails.replaceWith(nextDetails);
+        siteDetails = nextDetails;
         detail.querySelectorAll<HTMLButtonElement>(".life-site-row").forEach((row) => {
           row.setAttribute("aria-pressed", String(row.dataset.siteId === site.id));
         });
       };
       const placeholderList = renderSiteList(data.records, undefined, onSelect);
       detail.append(placeholderList);
-      const mapController = await createLifeMap(mapElement, data.records, onSelect);
+      let mapController: LifeMap;
+      try {
+        mapController = await createLifeMap(mapElement, data.records, onSelect);
+      } catch {
+        if (selectedSlug !== taxon.slug || controller.signal.aborted) return;
+        const failed = document.createElement("div");
+        failed.className = "life-map-error";
+        failed.setAttribute("role", "status");
+        const title = document.createElement("h3");
+        title.textContent = "Map unavailable";
+        const copy = document.createElement("p");
+        copy.textContent = "The fossil localities are still available in the list below.";
+        const retry = makeButton("Try again", "life-retry-button");
+        retry.addEventListener("click", () => void renderDetail(taxon));
+        failed.append(title, copy, retry);
+        mapFrame.replaceWith(failed);
+        mapNote.remove();
+        return;
+      }
       if (selectedSlug !== taxon.slug || controller.signal.aborted) {
         mapController.destroy();
         return;

@@ -37,6 +37,14 @@ test("keeps fossil records usable when the map cannot initialize", async ({ page
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
+test("keeps records usable when country outlines fail after map startup", async ({ page }) => {
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response() }));
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  await expect(page.locator(".map-unavailable")).toContainText("Map unavailable");
+  await expect(page.locator(".card")).toHaveCount(1);
+});
+
 test("shows a compact, accessible loading state while the fossil sample is requested", async ({
   page,
 }) => {

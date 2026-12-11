@@ -102,6 +102,29 @@ test("occurrence failures can retry and recover to the no-mapped-finds state", a
   expect(requests).toBe(2);
 });
 
+test("keeps locality selection available when map outlines fail", async ({ page }) => {
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: [
+          { id: "occ:1", lat: 45, lng: -110, locality: "First locality" },
+          { id: "occ:2", lat: 46, lng: -104, locality: "Second locality" },
+        ],
+        recordsReturned: 2,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  await page.getByRole("button", { name: /First locality/ }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("First locality");
+  await page.getByRole("button", { name: /Second locality/ }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("Second locality");
+});
+
 test("selected species map remains usable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/life-occurrences?**", async (route) => {

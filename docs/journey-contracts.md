@@ -12,7 +12,7 @@ Updated 2026-12-11. These contracts turn the roadmap's proposed flows into revie
 4. Save or share the find. A saved entry stores its country, era and taxon in this browser; a shared link carries the current relevant URL state.
 5. Back to globe clears the selected country and returns to globe scale around the previous country. Reduced-motion preferences apply.
 
-**Recovery:** preserve the selected scope on request errors and offer retry; identify cached or fallback data when used. If specimen details fail, retain the known record and offer Retry details. If local storage is unavailable, explain why saving cannot proceed. Unknown country codes return to the picker without a fossil request, retaining the valid selected era. If the Explore map module fails to load or initialize, explain that the list remains available and offer a page reload; later map-data failures and other malformed-link cases need further verification.
+**Recovery:** preserve the selected scope on request errors and offer retry; identify cached or fallback data when used. If specimen details fail, retain the known record and offer Retry details. If local storage is unavailable, explain why saving cannot proceed. Unknown country codes return to the picker without a fossil request, retaining the valid selected era. If the Explore map module or initial country outlines fail, explain that the list remains available and offer a page reload; other later map failures and malformed-link cases need further verification.
 
 ## Browse prehistoric life
 
@@ -22,7 +22,7 @@ Updated 2026-12-11. These contracts turn the roadmap's proposed flows into revie
 2. Select an animal to see its familiar and accepted names, era, source and mapped occurrences. Selecting a locality in the list or map shows its available context and source.
 3. Browser Back should return to the prior selection while retaining the relevant search and era. A shared species URL should open the same selected animal.
 
-**Recovery:** show loading while fetching occurrences; distinguish no mapped finds from request failure; offer retry without discarding the selected species. A save action and a direct country/era handoff to Explore are proposed Stage 2 work, not current functionality.
+**Recovery:** show loading while fetching occurrences; distinguish no mapped finds from request failure; offer retry without discarding the selected species. If map setup fails after occurrences load, retain the selectable locality list and identify the map failure. A save action and a direct country/era handoff to Explore are proposed Stage 2 work, not current functionality.
 
 ## Return to saved finds
 

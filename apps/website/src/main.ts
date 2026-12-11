@@ -111,28 +111,32 @@ if (isPrehistoricLife) {
   const drawer = document.querySelector("#drawer");
   let globeLoaded = false;
 
+  function showMapUnavailable(): void {
+    if (globeEl instanceof HTMLElement && !globeEl.querySelector(".map-unavailable")) {
+      globeEl.replaceChildren();
+      const notice = document.createElement("div");
+      notice.className = "map-unavailable";
+      notice.setAttribute("role", "status");
+      const title = document.createElement("h2");
+      title.textContent = "Map unavailable";
+      const copy = document.createElement("p");
+      copy.textContent = "You can still choose a country and explore fossil records in the list.";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Reload page";
+      retry.addEventListener("click", () => location.reload());
+      notice.append(title, copy, retry);
+      globeEl.append(notice);
+    }
+  }
+
+  globeEl?.addEventListener("map-unavailable", showMapUnavailable);
   function loadGlobe(): void {
     if (globeEl instanceof HTMLElement && !globeLoaded) {
       globeLoaded = true;
       void import("./components/globe/index.ts")
         .then((m) => m.initGlobe(globeEl))
-        .catch(() => {
-          globeEl.replaceChildren();
-          const notice = document.createElement("div");
-          notice.className = "map-unavailable";
-          notice.setAttribute("role", "status");
-          const title = document.createElement("h2");
-          title.textContent = "Map unavailable";
-          const copy = document.createElement("p");
-          copy.textContent =
-            "You can still choose a country and explore fossil records in the list.";
-          const retry = document.createElement("button");
-          retry.type = "button";
-          retry.textContent = "Reload page";
-          retry.addEventListener("click", () => location.reload());
-          notice.append(title, copy, retry);
-          globeEl.append(notice);
-        });
+        .catch(showMapUnavailable);
     }
   }
 
