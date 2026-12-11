@@ -33,3 +33,13 @@ The current navigation still includes Field guide as a top-level link. The roadm
 - Firefox was pointed at local ports while no server was listening. `vercel dev --listen 3000` was started and the home page and fossil occurrence API returned HTTP 200. Browser-specific rendering still needs confirmation in Firefox.
 - PR #25's earlier Vercel preview deployment failed after reporting TypeScript diagnostics during API bundling; the next deployment for commit `2a06e65` completed successfully. The cause of the intermittent failure is not established.
 - Existing browser checks passed for keyboard focus return from the specimen dialog, empty states, tablet layout and axe checks in the covered views. A live screen-reader session remains outstanding; automated checks and accessibility-tree inspection are not a substitute.
+
+## Outstanding hands-on checks
+
+Run these on the current deployment and record device, browser, assistive technology, date and any failures:
+
+1. **Screen reader:** navigate the home and Explore headings and controls; choose a country and era; hear loading and result updates; open a specimen, check its name and save state, close it with Escape and verify focus returns. Trigger an empty search and hear the recovery action. Repeat selection and locality details in Prehistoric Life.
+2. **Physical phone or tablet:** load home and Explore on a real device; select a country and era; open and close a specimen; search and clear a no-results query; browse and select an animal and locality. Note the device, browser, network conditions, responsiveness and any clipping or interaction problems. Record measured performance separately from subjective impressions.
+3. **Storage recovery:** retain the existing simulated read/write failure scenarios and supplement them with a screen-reader check of the disabled save control and failure announcement.
+
+These checks are not yet complete. Viewport emulation and accessibility-tree inspection do not establish physical-device performance or spoken screen-reader behavior.
