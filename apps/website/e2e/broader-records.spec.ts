@@ -50,7 +50,6 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator(".results-summary")).toContainText("65 of 65 groups");
   await expect(page.locator(".results-summary")).not.toContainText("on map");
   const results = page.locator(".workspace-results");
-  const initialViewportY = await page.evaluate(() => window.scrollY);
   const scrollMetrics = await results.evaluate((element) => ({
     clientHeight: element.clientHeight,
     scrollHeight: element.scrollHeight,
@@ -62,6 +61,7 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator('select[aria-label="Country"]')).toBeVisible();
 
   await results.focus();
+  const initialViewportY = await page.evaluate(() => window.scrollY);
   await page.keyboard.press("End");
   expect(await page.evaluate(() => window.scrollY)).toBe(initialViewportY);
   const broaderRecord = page.locator('.card[data-tid="txn:65"]');

@@ -1,6 +1,6 @@
 # DinoSpotter — public beta and repeat-visit roadmap
 
-Updated 2026-12-09. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
+Updated 2026-12-11. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
 
 The roadmap is tracked in [issue #23](https://github.com/wjbetech/dinospotter/issues/23). Research on museum and map-exploration patterns is in [experience-patterns.md](research/experience-patterns.md).
 

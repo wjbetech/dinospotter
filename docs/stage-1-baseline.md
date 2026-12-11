@@ -40,6 +40,7 @@ The current navigation still includes Field guide as a top-level link. The roadm
 - Firefox was pointed at local ports while no server was listening. `vercel dev --listen 3000` was started and the home page and fossil occurrence API returned HTTP 200. Browser-specific rendering still needs confirmation in Firefox.
 - PR #25's earlier Vercel preview deployment failed after reporting TypeScript diagnostics during API bundling; the next deployment for commit `2a06e65` completed successfully. The cause of the intermittent failure is not established.
 - Existing browser checks passed for keyboard focus return from the specimen dialog, empty states, tablet layout and axe checks in the covered views. A live screen-reader session remains outstanding; automated checks and accessibility-tree inspection are not a substitute.
+- The results-panel keyboard regression now measures page position after focusing the panel, so focus-induced browser scrolling is not mistaken for scrolling caused by the End key. This keeps the internal-scroll check meaningful across environments.
 
 ## Outstanding hands-on checks
 
