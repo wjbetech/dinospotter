@@ -25,3 +25,10 @@ The current navigation still includes Field guide as a top-level link. The roadm
 - The Explore summary incorrectly reported 12 items on the map when a search had zero matches. PR #25 removes the unreliable map count; the filtered result and sampling counts remain.
 - Local browser fixtures exercised loading, cached/stale data, rate limiting, upstream failure and retry, and Prehistoric Life failure → retry → no mapped finds. These simulated responses do not establish how production behaves during a real outage.
 - The mobile review used desktop browser emulation. Physical-device performance, screen-reader use, storage failure and a complete tablet walkthrough remain open.
+
+## Tablet and storage follow-up
+
+- On the local full-stack server at an emulated 820 × 1024 viewport, the US Mesozoic map and T. rex specimen dialog rendered. The dialog exposed its name and controls in the browser accessibility tree and Escape dismissed it. This is not a live screen-reader review.
+- The existing tablet dialog scenario passed. Two simulated storage scenarios passed: unavailable reads show an explanation and disable saving; refused writes report failure without changing saved state.
+- Firefox was pointed at local ports while no server was listening. `vercel dev --listen 3000` was started and the home page and fossil occurrence API returned HTTP 200. Browser-specific rendering still needs confirmation in Firefox.
+- PR #25's earlier Vercel preview deployment failed; the build log reports TypeScript diagnostics during API bundling. Investigate the deployment error separately before considering the preview verified.
