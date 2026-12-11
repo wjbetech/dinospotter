@@ -36,7 +36,7 @@ The current navigation still includes Field guide as a top-level link. The roadm
 
 ## Outstanding hands-on checks
 
-Phone feedback: the visitor reported that the site looked good overall, with awkward header navigation labels/layout. PR #25 adjusts the narrow navigation to keep labels aligned on one line; reviewed locally at 320 and 390 CSS pixels. Device/browser details and a hands-on review of the updated version are still needed.
+Phone feedback: the visitor reported that the site looked good overall, with awkward header navigation labels/layout, and requested a hamburger menu beside the title. PR #25 replaces the mobile navigation row with a collapsible menu; reviewed locally at phone widths. Device/browser details and a hands-on review of the updated version are still needed.
 
 Run these on the current deployment and record device, browser, assistive technology, date and any failures:
 

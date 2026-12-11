@@ -43,6 +43,24 @@ test("home fits a narrow screen and respects reduced motion", async ({ page }) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test("mobile navigation opens, closes with Escape, and follows links", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  const menu = page.locator(".mobile-menu-toggle");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: "Prehistoric life" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await nav.getByRole("link", { name: "Prehistoric life" }).click();
+  await expect(page).toHaveURL(/\/prehistoric-life/);
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+});
+
 test("home globe visibly rotates while motion is allowed", async ({ page }) => {
   await page.goto("/");
   const globe = page.locator("#home-globe");

@@ -1,22 +1,59 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-@media (max-width: 700px) {
+.mobile-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.5rem;
+  }
+
+  .mobile-menu-toggle {
+    display: grid;
+    grid-column: 3;
+    grid-row: 1;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .site-header #share-view-button {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   .main-nav {
-    gap: 2px;
-    justify-content: space-between;
-    flex-wrap: nowrap;
+    display: none;
+    position: absolute;
+    top: calc(100% - 0.25rem);
+    right: 1rem;
+    width: min(16rem, calc(100vw - 2rem));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .mobile-menu-toggle[aria-expanded="true"] + .main-nav {
+    display: flex;
   }
 
   .main-nav a {
     display: flex;
     min-height: 44px;
     align-items: center;
-    justify-content: center;
-    padding: 0 3px;
-    font-size: clamp(0.6875rem, 3.1vw, 0.8125rem);
-    line-height: 1.2;
-    white-space: nowrap;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
   }
 }
 
