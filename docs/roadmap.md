@@ -50,7 +50,7 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 **Outcome:** one accurate readiness picture, agreed user journeys and explicit acceptance checks before adding more features.
 
 - [x] Reconcile readiness, observability and roadmap documents against `master`; keep shipped evidence separate from pending checks. Performance measurements remain historical evidence in [`perf-budget.md`](perf-budget.md) and still need a fresh-device baseline.
-- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links.
+- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links. An initial desktop walkthrough is recorded in [stage-1-baseline.md](stage-1-baseline.md); recovery and several interactions remain open.
 - [ ] Review and confirm the proposed flow map above; then document exact page states and transitions, including entry links, back/reset, errors, empty states, mobile alternatives and when state belongs in the URL or local storage.
 - [ ] Capture a baseline at desktop, tablet and a representative mid-range mobile device: page load, map interaction, list accessibility, and the key Explore/specimen/Prehistoric Life journeys.
 - [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner.
