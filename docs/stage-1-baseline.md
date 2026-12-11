@@ -36,6 +36,8 @@ The current navigation still includes Field guide as a top-level link. The roadm
 
 ## Outstanding hands-on checks
 
+Phone feedback: the visitor reported that the site looked good overall, with awkward header navigation labels/layout. PR #25 adjusts the narrow navigation to keep labels aligned on one line; reviewed locally at 320 and 390 CSS pixels. Device/browser details and a hands-on review of the updated version are still needed.
+
 Run these on the current deployment and record device, browser, assistive technology, date and any failures:
 
 1. **Screen reader:** navigate the home and Explore headings and controls; choose a country and era; hear loading and result updates; open a specimen, check its name and save state, close it with Escape and verify focus returns. Trigger an empty search and hear the recovery action. Repeat selection and locality details in Prehistoric Life.

@@ -11,7 +11,7 @@ export function renderHeader(isHome: boolean, isPrehistoricLife = false): void {
   header.dataset.page = isPrehistoricLife ? "prehistoric-life" : isHome ? "home" : "explore";
   header.innerHTML = `
     <a class="justify-self-start font-[var(--font-display)] text-[length:var(--text-brand)] font-bold leading-none tracking-[-0.04em] text-ink no-underline" href="/">DinoSpotter</a>
-    <nav class="col-span-2 row-start-2 flex justify-center gap-1 rounded-full border border-boundary bg-paper p-1 md:col-span-1 md:row-auto" aria-label="Main navigation">
+    <nav class="main-nav col-span-2 row-start-2 flex justify-center gap-1 rounded-full border border-boundary bg-paper p-1 md:col-span-1 md:row-auto" aria-label="Main navigation">
       <a class="${navLink}" href="/explore" data-nav="explore">Explore</a>
       <a class="${navLink}" href="/prehistoric-life" data-nav="prehistoric-life">Prehistoric life</a>
       <a class="${navLink}" href="/explore#field-guide">Field guide</a>
