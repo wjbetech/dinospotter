@@ -32,7 +32,7 @@ export async function loadBlurbs(): Promise<EpochBlurb[]> {
   }
 }
 
-export function renderEraStrip(active: Era): HTMLElement {
+export function renderEraStrip(active: Era, onPick: (era: Era) => void = selectEra): HTMLElement {
   const group = document.createElement("div");
   group.className = "my-4 flex gap-2";
 
@@ -50,6 +50,7 @@ export function renderEraStrip(active: Era): HTMLElement {
       Mesozoic: "Age of dinosaurs",
       Cenozoic: "Age of mammals",
     };
+    btn.tabIndex = era === active ? 0 : -1;
     btn.dataset.era = era;
     btn.setAttribute("aria-label", era);
     btn.innerHTML = `<img aria-hidden="true" alt="" src="/sprites/${artwork[era]}.svg"><span>${era}<small>${descriptions[era]}</small></span>`;
@@ -68,7 +69,13 @@ export function renderEraStrip(active: Era): HTMLElement {
     });
 
     group.append(btn);
-    btn.addEventListener("click", () => void selectEra(era));
+    btn.addEventListener("click", () => {
+      for (const option of group.querySelectorAll("button")) {
+        option.setAttribute("aria-checked", String(option === btn));
+        option.tabIndex = option === btn ? 0 : -1;
+      }
+      onPick(era);
+    });
   }
 
   return group;

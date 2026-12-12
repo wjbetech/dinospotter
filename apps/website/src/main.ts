@@ -9,6 +9,7 @@ import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-500.css";
 
 // utils
+import { renderFieldGuide } from "./ui/field-guide.ts";
 import { mountWorkspace } from "./ui/workspace.ts";
 import { store } from "./store.ts";
 import { parseUrl } from "./url.ts";
@@ -133,7 +134,7 @@ if (isPrehistoricLife) {
 
   globeEl?.addEventListener("map-unavailable", showMapUnavailable);
   function loadGlobe(): void {
-    if (globeEl instanceof HTMLElement && !globeLoaded) {
+    if (location.hash !== "#field-guide" && globeEl instanceof HTMLElement && !globeLoaded) {
       globeLoaded = true;
       void import("./components/globe/index.ts")
         .then((m) => m.initGlobe(globeEl))
@@ -141,7 +142,17 @@ if (isPrehistoricLife) {
     }
   }
 
-  loadGlobe();
+  const guide = renderFieldGuide(parseUrl(location.search).era);
+  app.after(guide);
+  function showExploreSection() {
+    const reading = location.hash === "#field-guide";
+    document.body.classList.toggle("reading-guide", reading);
+    guide.hidden = !reading;
+    if (reading) window.scrollTo({ top: 0, behavior: "instant" });
+    else loadGlobe();
+  }
+  window.addEventListener("hashchange", showExploreSection);
+  showExploreSection();
 
   if (drawer instanceof HTMLElement) {
     drawer.insertAdjacentHTML(
@@ -293,5 +304,5 @@ if (isPrehistoricLife) {
   const init = parseUrl(location.search);
 
   store.setState({ countryCode: init.countryCode, era: init.era });
-  if (init.countryCode) void selectEra(init.era);
+  if (init.countryCode && location.hash !== "#field-guide") void selectEra(init.era);
 }

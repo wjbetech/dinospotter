@@ -4,7 +4,6 @@ import { selectFind, selectedFind } from "./selection.ts";
 import { store } from "../store.ts";
 import { parseUrl, serializeUrl, type ExploreFilters, type FossilCategory } from "../url.ts";
 import { createSearchControls } from "./search-controls.ts";
-import { renderFieldGuide } from "./field-guide.ts";
 import { renderSavedFinds } from "./saved-finds.ts";
 import { renderStatePanel } from "./state-panel.ts";
 import { setFilteredRecords } from "./filtered-records.ts";
@@ -177,11 +176,10 @@ export function mountWorkspace(drawer: HTMLElement) {
   });
 
   const library = document.createElement("section");
-  library.id = "field-guide";
   library.className = "atlas-library";
-  library.append(renderFieldGuide(), renderSavedFinds());
+  library.append(renderSavedFinds());
   document.querySelector("#app")!.append(library);
-  if (location.hash === "#field-guide" || location.hash === "#saved-finds") {
+  if (location.hash === "#saved-finds") {
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
   }
   return {
