@@ -606,6 +606,14 @@ button:hover {
   --art-color: var(--art-shell);
 }
 
+:is(.taxon-art, .callout-art):is(
+  [data-kind="ant"],
+  [data-kind="winged-insect"],
+  [data-kind="insect"]
+) {
+  --art-color: var(--art-trace);
+}
+
 .taxon-art[data-kind="brachiopod"],
 .taxon-art[data-kind="bryozoan"],
 .taxon-art[data-kind="coral"],

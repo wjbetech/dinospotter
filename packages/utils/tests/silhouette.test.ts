@@ -1,6 +1,21 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("insects share broad silhouettes but ant families override winged orders", () => {
+  const insect = { phylum: "Arthropoda", taxonClass: "Insecta" };
+  for (const taxonOrder of ["Trichoptera", "Diptera", "Hymenoptera"]) {
+    expect(spriteFor("Example", { ...insect, taxonOrder })).toBe("winged-insect");
+  }
+  expect(
+    spriteFor("Lasius schiefferdeckeri", {
+      ...insect,
+      taxonOrder: "Hymenoptera",
+      taxonFamily: "Formicidae",
+    }),
+  ).toBe("ant");
+  expect(spriteFor("Example", insect)).toBe("insect");
+});
+
 test("specific birds and trace fossils retain their artwork within dinosaur clades", () => {
   expect(artworkFor("Aves", { taxonClass: "Aves", verifiedGroup: "theropod" })).toBe("bird");
   expect(artworkFor("Grallator", { verifiedGroup: "theropod" })).toBe("trace");

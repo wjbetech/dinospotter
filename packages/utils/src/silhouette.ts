@@ -55,6 +55,9 @@ export type SvgId =
   | "fern"
   | "leaf"
   | "invertebrate"
+  | "ant"
+  | "winged-insect"
+  | "insect"
   | "brachiopod"
   | "bryozoan"
   | "coral"
@@ -228,6 +231,10 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   // Reptilia in one live occurrence sample).
   if (BIRD_ORDERS.has(order)) return "bird";
   if (PRIMATE_FAMILIES.has(family)) return "primate";
+  if (family === "formicidae") return "ant";
+  if (["diptera", "trichoptera", "hymenoptera", "odonata", "lepidoptera"].includes(order))
+    return "winged-insect";
+  if (klass === "insecta" || order === "coleoptera") return "insect";
 
   // These families are diagnostic even when PBDB omits a higher rank.
   const familyArt = MAMMAL_FAMILY_ART[family];
