@@ -177,3 +177,15 @@ test("specific artwork survives broad verified groups and respects trace evidenc
   expect(spriteFor("Grallator", { taxonFamily: "Dromaeosauridae" })).toBe("trace");
   expect(spriteFor("Mammuthus primigenius", { taxonClass: "Mammalia" })).toBe("mammoth");
 });
+
+test("microfossils use diagnostic names or PBDB ranks without guessing unknown records", () => {
+  expect(spriteFor("Dapsilodus mutatus", {})).toBe("conodont");
+  expect(spriteFor("Scabbardella altipes", {})).toBe("conodont");
+  expect(spriteFor("Eptingium manfredi", {})).toBe("radiolarian");
+  expect(spriteFor("Archaeosemantis", { phylum: "Radiozoa" })).toBe("radiolarian-frame");
+  expect(spriteFor("Trochammina indica", { phylum: "Foraminifera" })).toBe("trochammina");
+  expect(spriteFor("Elphidium", {})).toBe("foram");
+  expect(spriteFor("Ammonia", { phylum: "Foraminifera" })).toBe("foram");
+  expect(spriteFor("Cymbella", { taxonClass: "Bacillariophyceae" })).toBe("diatom");
+  expect(spriteFor("Unidentified", {})).toBe("fallback");
+});

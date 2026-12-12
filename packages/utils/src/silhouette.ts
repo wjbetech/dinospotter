@@ -49,6 +49,12 @@ export type SvgId =
   | "reptile"
   | "turtle"
   | "crocodile"
+  | "conodont"
+  | "radiolarian"
+  | "radiolarian-frame"
+  | "foram"
+  | "trochammina"
+  | "diatom"
   | "fallback";
 
 export interface TaxonHints {
@@ -105,6 +111,12 @@ const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales"]);
 // Keep rendering detail separate from the broader groups used to select callouts.
 const genusArt = new Map<string, SvgId>(
   Object.entries({
+    dapsilodus: "conodont",
+    scabbardella: "conodont",
+    eptingium: "radiolarian",
+    archaeosemantis: "radiolarian-frame",
+    trochammina: "trochammina",
+    elphidium: "foram",
     triceratops: "ceratopsian",
     styracosaurus: "ceratopsian",
     protoceratops: "ceratopsian",
@@ -166,6 +178,13 @@ export function spriteFor(
   const specific =
     genusArt.get(genus) ?? familyArt.get(hints.taxonFamily?.trim().toLowerCase() ?? "");
   if (specific) return specific;
+  const phylum = hints.phylum?.trim().toLowerCase();
+  const klass = hints.taxonClass?.trim().toLowerCase();
+  if (klass === "conodonta") return "conodont";
+  if (klass === "bacillariophyceae") return "diatom";
+  if (phylum === "foraminifera" || order === "foraminifera") return "foram";
+  if (phylum === "radiolaria" || phylum === "radiozoa" || klass === "polycystinea")
+    return "radiolarian";
   if (order === "cetacea" || order === "mysticeti") return "whale";
   if (order === "plesiosauria") return "plesiosaur";
   if (order === "lamniformes" || order === "carcharhiniformes") return "shark";

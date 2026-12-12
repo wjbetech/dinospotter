@@ -623,6 +623,22 @@ button:hover {
   --art-color: var(--art-reptile);
 }
 
+:is(.callout-art, .taxon-art):is([data-kind="foram"], [data-kind="trochammina"]) {
+  --art-color: var(--art-shell);
+}
+:is(.callout-art, .taxon-art):is(
+  [data-kind="radiolarian"],
+  [data-kind="radiolarian-frame"],
+  [data-kind="diatom"]
+) {
+  --art-color: var(--art-marine);
+}
+:is(.callout-art, .taxon-art)[data-kind="conodont"] {
+  --art-color: var(--art-trace);
+}
+:is(.callout-art, .taxon-art)[data-kind="fallback"] {
+  --art-color: var(--ink-soft);
+}
 .callout-art[data-kind="plant"],
 .callout-art[data-kind="fern"],
 .callout-art[data-kind="leaf"] {
