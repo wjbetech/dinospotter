@@ -4,7 +4,6 @@ import { selectFind, selectedFind } from "./selection.ts";
 import { store } from "../store.ts";
 import { parseUrl, serializeUrl, type ExploreFilters, type FossilCategory } from "../url.ts";
 import { createSearchControls } from "./search-controls.ts";
-import { renderFieldGuide } from "./field-guide.ts";
 import { renderSavedFinds } from "./saved-finds.ts";
 import { renderStatePanel } from "./state-panel.ts";
 import { setFilteredRecords } from "./filtered-records.ts";
@@ -132,8 +131,8 @@ export function mountWorkspace(drawer: HTMLElement) {
     results.replaceChildren();
     results.scrollTop = 0;
     summary.textContent = recordsCapped
-      ? `${filtered.length} matches · ${records.length} of ${recordsTotal} groups sampled · ${featured.length} on map`
-      : `${filtered.length} of ${records.length} groups · ${featured.length} on map`;
+      ? `${filtered.length} matches · ${records.length} of ${recordsTotal} groups sampled`
+      : `${filtered.length} of ${records.length} groups`;
     if (filtered.length) disposeRenderedCards = renderCards(results, filtered);
     else if (records.length) {
       results.append(
@@ -177,10 +176,12 @@ export function mountWorkspace(drawer: HTMLElement) {
   });
 
   const library = document.createElement("section");
-  library.id = "field-guide";
   library.className = "atlas-library";
-  library.append(renderFieldGuide(), renderSavedFinds());
+  library.append(renderSavedFinds());
   document.querySelector("#app")!.append(library);
+  if (location.hash === "#saved-finds") {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+  }
   return {
     render,
     getFilters,

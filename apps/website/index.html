@@ -14,17 +14,45 @@
   <body>
     <div id="header-mount"></div>
     <main id="home" class="home-screen" hidden>
-      <div id="home-globe" aria-hidden="true"></div>
-      <div class="home-content">
-        <h1>Find your local dinosaurs.</h1>
-        <p>
-          Explore fossil discoveries around the world, from dinosaurs and plants to life in ancient
-          seas.
-        </p>
-        <a class="home-cta" href="/explore"
-          >Get started <i data-lucide="arrow-up-right" aria-hidden="true"></i
+      <section class="valley">
+        <div class="home-content">
+          <h1>Find your local <span>dinosaurs.</span></h1>
+          <p>Discover the prehistoric animals and plants found in your part of the world.</p>
+          <a class="home-cta" href="/explore"
+            >Get started <i data-lucide="arrow-up-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </section>
+      <nav class="era-paths" aria-label="Browse prehistoric life by era">
+        <a href="/prehistoric-life?era=Paleozoic"
+          ><img src="/sprites/marine.svg" width="74" height="58" alt="" /><span
+            ><strong>Paleozoic</strong>Ancient seas</span
+          ><i data-lucide="arrow-up-right" aria-hidden="true"></i
         ></a>
-      </div>
+        <a href="/prehistoric-life?era=Mesozoic"
+          ><img src="/sprites/theropod.svg" width="74" height="58" alt="" /><span
+            ><strong>Mesozoic</strong>Age of dinosaurs</span
+          ><i data-lucide="arrow-up-right" aria-hidden="true"></i
+        ></a>
+        <a href="/prehistoric-life?era=Cenozoic"
+          ><img src="/sprites/rhino.svg" width="74" height="58" alt="" /><span
+            ><strong>Cenozoic</strong>Age of mammals</span
+          ><i data-lucide="arrow-up-right" aria-hidden="true"></i
+        ></a>
+      </nav>
+      <section class="atlas-intro">
+        <div id="home-globe" aria-hidden="true"></div>
+        <div>
+          <h2>Explore the fossil map</h2>
+          <p>
+            Choose a country and an era to see where fossils were discovered. Open a find to learn
+            its age, check the evidence or save it for later.
+          </p>
+          <a class="home-cta" href="/explore"
+            >Open the atlas <i data-lucide="arrow-up-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </section>
     </main>
     <main id="app">
       <section id="map-panel" aria-label="Fossil map">

@@ -33,6 +33,40 @@ test("home introduces the atlas and opens exploration", async ({ page }) => {
   );
 });
 
+test("an unknown country in a shared Explore link returns to the picker", async ({ page }) => {
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/occs?")) requests++;
+  });
+  await page.goto("/explore?cc=ZZ&era=Cenozoic&txn=txn:54833");
+  await expect(page.getByRole("heading", { name: "Explore the fossil record" })).toBeVisible();
+  await expect(page.getByLabel("Country")).toHaveValue("");
+  await expect(page.getByRole("radio", { name: "Cenozoic" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page).not.toHaveURL(/cc=|txn=/);
+  expect(requests).toBe(0);
+});
+
+test("field guide and saved finds links reach their sections from other pages", async ({
+  page,
+}) => {
+  for (const [label, id] of [
+    ["Field guide", "field-guide"],
+    ["Saved finds", "saved-finds"],
+  ]) {
+    await page.goto("/");
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: label })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    await expect(page.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+  }
+});
+
 test("home fits a narrow screen and respects reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -41,6 +75,24 @@ test("home fits a narrow screen and respects reduced motion", async ({ page }) =
   await expect(page.locator("#home-globe .maplibregl-canvas")).toBeVisible({ timeout: 15000 });
   await expect(page.locator("#home-globe")).not.toHaveAttribute("data-longitude", /\d/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("mobile navigation opens, closes with Escape, and follows links", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  const menu = page.locator(".mobile-menu-toggle");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: "Prehistoric life" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await nav.getByRole("link", { name: "Prehistoric life" }).click();
+  await expect(page).toHaveURL(/\/prehistoric-life/);
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 });
 
 test("home globe visibly rotates while motion is allowed", async ({ page }) => {

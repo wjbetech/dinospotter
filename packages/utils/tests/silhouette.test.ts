@@ -1,5 +1,32 @@
 import { expect, test } from "vite-plus/test";
-import { artworkFor, silhouetteFor } from "../src/silhouette.ts";
+import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
+
+test("Russian Paleozoic plants use shared leaf and plant artwork", () => {
+  expect(spriteFor("Rufloria", { phylum: "Peltaspermophyta", taxonOrder: "Vojnovskyales" })).toBe(
+    "leaf",
+  );
+  expect(spriteFor("Samaropsis", { phylum: "Gymnospermae", taxonOrder: "Coniferales" })).toBe(
+    "leaf",
+  );
+  expect(spriteFor("Paracalamites", { phylum: "Sphenophyta", taxonClass: "Sphenopsida" })).toBe(
+    "plant",
+  );
+});
+
+test("insects share broad silhouettes but ant families override winged orders", () => {
+  const insect = { phylum: "Arthropoda", taxonClass: "Insecta" };
+  for (const taxonOrder of ["Trichoptera", "Diptera", "Hymenoptera"]) {
+    expect(spriteFor("Example", { ...insect, taxonOrder })).toBe("winged-insect");
+  }
+  expect(
+    spriteFor("Lasius schiefferdeckeri", {
+      ...insect,
+      taxonOrder: "Hymenoptera",
+      taxonFamily: "Formicidae",
+    }),
+  ).toBe("ant");
+  expect(spriteFor("Example", insect)).toBe("insect");
+});
 
 test("specific birds and trace fossils retain their artwork within dinosaur clades", () => {
   expect(artworkFor("Aves", { taxonClass: "Aves", verifiedGroup: "theropod" })).toBe("bird");
@@ -165,4 +192,27 @@ test("PBDB class and order fields cover dinosaur and plant labels seen in live r
   expect(silhouetteFor("Lycophyta", { phylum: "Lycophyta" })).toBe("plant");
   expect(silhouetteFor("Polypodiopsida", { taxonClass: "Polypodiopsida" })).toBe("fern");
   expect(silhouetteFor("Algae", { taxonClass: "Algae" })).toBe("plant");
+});
+
+test("specific artwork survives broad verified groups and respects trace evidence", () => {
+  expect(spriteFor("Balaenoptera edeni", { taxonOrder: "Cetacea" })).toBe("whale");
+  expect(spriteFor("Triceratops horridus", { verifiedGroup: "ornithischian" })).toBe("ceratopsian");
+  expect(spriteFor("Stegosaurus", { verifiedGroup: "ornithischian" })).toBe("stegosaur");
+  expect(spriteFor("Unknown", { taxonFamily: "Dromaeosauridae", verifiedGroup: "theropod" })).toBe(
+    "raptor",
+  );
+  expect(spriteFor("Grallator", { taxonFamily: "Dromaeosauridae" })).toBe("trace");
+  expect(spriteFor("Mammuthus primigenius", { taxonClass: "Mammalia" })).toBe("mammoth");
+});
+
+test("microfossils use diagnostic names or PBDB ranks without guessing unknown records", () => {
+  expect(spriteFor("Dapsilodus mutatus", {})).toBe("conodont");
+  expect(spriteFor("Scabbardella altipes", {})).toBe("conodont");
+  expect(spriteFor("Eptingium manfredi", {})).toBe("radiolarian");
+  expect(spriteFor("Archaeosemantis", { phylum: "Radiozoa" })).toBe("radiolarian-frame");
+  expect(spriteFor("Trochammina indica", { phylum: "Foraminifera" })).toBe("trochammina");
+  expect(spriteFor("Elphidium", {})).toBe("foram");
+  expect(spriteFor("Ammonia", { phylum: "Foraminifera" })).toBe("foram");
+  expect(spriteFor("Cymbella", { taxonClass: "Bacillariophyceae" })).toBe("diatom");
+  expect(spriteFor("Unidentified", {})).toBe("fallback");
 });

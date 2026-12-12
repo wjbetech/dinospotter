@@ -48,15 +48,18 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
   await expect(
     page.getByRole("heading", { name: "Meet the lives behind the fossils" }),
   ).toBeVisible();
-  await expect(page.locator(".life-animal")).toHaveCount(13);
+  await expect(page.locator(".life-animal")).toHaveCount(31);
   await page.getByRole("button", { name: "Mesozoic", exact: true }).click();
-  await expect(page.locator(".life-animal")).toHaveCount(5);
+  await expect(page.locator(".life-animal")).toHaveCount(11);
   await page.getByRole("searchbox", { name: "Search animals" }).fill("Tyrannosaurus rex");
   await expect(page.locator(".life-animal")).toHaveCount(1);
   await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
 
   await expect(page).toHaveURL(/species=tyrannosaurus-rex/);
   await expect(page.locator(".life-detail")).toContainText("T. rex");
+  await expect(
+    page.getByRole("link", { name: "Open Tyrannosaurus rex PBDB taxon data (text)" }),
+  ).toHaveAttribute("href", /taxa\/single\.txt\?id=txn:54833/);
   await expect(page.locator(".life-detail")).toContainText("2 mapped finds");
   await expect(page.locator(".life-map canvas")).toBeVisible();
   await expect(page.locator(".life-site-row")).toHaveCount(2);
@@ -65,7 +68,8 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
   await expect(page).toHaveURL(/era=Mesozoic/);
   await expect(page).toHaveURL(/q=Tyrannosaurus\+rex/);
   await expect(page.locator(".life-animal")).toHaveCount(1);
-  await expect(page.locator(".life-detail-empty")).toContainText("Choose an animal");
+  await expect(page.locator(".life-detail")).toBeHidden();
+  await expect(page.locator(".life-animal")).toBeFocused();
 });
 
 test("search empty state offers a clear recovery action", async ({ page }) => {
@@ -73,7 +77,7 @@ test("search empty state offers a clear recovery action", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search animals" }).fill("not an animal");
   await expect(page.locator(".life-list-empty")).toContainText("No animals match");
   await page.locator(".life-list-empty").getByRole("button", { name: "Clear search" }).click();
-  await expect(page.locator(".life-animal")).toHaveCount(13);
+  await expect(page.locator(".life-animal")).toHaveCount(31);
 });
 
 test("occurrence failures can retry and recover to the no-mapped-finds state", async ({ page }) => {
@@ -97,6 +101,52 @@ test("occurrence failures can retry and recover to the no-mapped-finds state", a
   await page.locator(".life-retry-button").click();
   await expect(page.locator(".life-map-empty")).toContainText("No mapped fossil finds");
   expect(requests).toBe(2);
+});
+
+test("keeps locality selection available when map outlines fail", async ({ page }) => {
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: [
+          { id: "occ:1", lat: 45, lng: -110, locality: "First locality" },
+          { id: "occ:2", lat: 46, lng: -104, locality: "Second locality" },
+        ],
+        recordsReturned: 2,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  await page.getByRole("button", { name: /First locality/ }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("First locality");
+  await page.getByRole("button", { name: /Second locality/ }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("Second locality");
+});
+
+test("keeps localities selectable after the species map loses its WebGL context", async ({
+  page,
+}) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: [{ id: "occ:1", lat: 45, lng: -110, locality: "Hell Creek" }],
+        recordsReturned: 1,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await expect(page.locator(".life-map")).toHaveAttribute("data-ready", "true");
+  await page.locator(".life-map canvas").evaluate((canvas) => {
+    canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  await page.getByRole("button", { name: /Hell Creek/ }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("Hell Creek");
 });
 
 test("selected species map remains usable on a narrow screen", async ({ page }) => {
@@ -150,4 +200,20 @@ test("a focused collection entry opens with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/species=triceratops/);
   await expect(page.locator(".life-map-empty")).toBeVisible();
+});
+
+test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),
+  );
+  await page.goto("/prehistoric-life?era=Cenozoic&q=mammoth");
+  await page.getByRole("button", { name: "Surprise me" }).click();
+  await expect(page.locator(".life-detail h2")).toHaveText("Woolly mammoth");
+  await page.getByRole("button", { name: "Back to collection" }).click();
+  await expect(page.locator(".life-animal")).toBeFocused();
+  await expect(page.getByRole("searchbox")).toHaveValue("mammoth");
+  await expect(page.getByRole("button", { name: "Cenozoic", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });

@@ -1,6 +1,6 @@
 # DinoSpotter — public beta and repeat-visit roadmap
 
-Updated 2026-12-09. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
+Updated 2026-12-11. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
 
 The roadmap is tracked in [issue #23](https://github.com/wjbetech/dinospotter/issues/23). Research on museum and map-exploration patterns is in [experience-patterns.md](research/experience-patterns.md).
 
@@ -13,7 +13,7 @@ Explore where fossil finds have been recorded, browse recognizable prehistoric l
 ## Current foundation
 
 - The Explore experience has country/era selection, taxonomy-aware search and filters, map/list synchronization, specimen details, bounded result scrolling, recovery states and present-day fossil coordinates over modern borders.
-- Prehistoric Life is a separate cross-era browsing route with a curated set of 13 taxa, search, era filtering and a bounded occurrence map.
+- Prehistoric Life is a separate cross-era browsing route with a curated set of 31 taxa, search, era filtering and a bounded occurrence map.
 - Saved Finds works in browser-local storage. The site has a muted-green atlas identity, shared design tokens, self-hosted geography and server-side PBDB proxies.
 - PR #22 is merged to `master`. Its recorded verification is 80 unit tests, 34 serial browser scenarios, passing CI `check` and `perf`, successful builds and passing bundle budgets.
 - A Vercel deployment for the current master commit is recorded as READY. That status is not a production journey smoke test.
@@ -50,10 +50,11 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 **Outcome:** one accurate readiness picture, agreed user journeys and explicit acceptance checks before adding more features.
 
 - [x] Reconcile readiness, observability and roadmap documents against `master`; keep shipped evidence separate from pending checks. Performance measurements remain historical evidence in [`perf-budget.md`](perf-budget.md) and still need a fresh-device baseline.
-- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links.
-- [ ] Review and confirm the proposed flow map above; then document exact page states and transitions, including entry links, back/reset, errors, empty states, mobile alternatives and when state belongs in the URL or local storage.
-- [ ] Capture a baseline at desktop, tablet and a representative mid-range mobile device: page load, map interaction, list accessibility, and the key Explore/specimen/Prehistoric Life journeys.
-- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner.
+- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links. [Stage 1 findings](stage-1-baseline.md) record matching PBDB text records and save/reopen/remove behavior on preview `e194bc8`; production-after-merge and cross-network checks remain open.
+- [x] Exercise local map recovery for missing modules, failed outlines and simulated WebGL context loss after startup. Verify deployed behavior during the production smoke pass.
+- [ ] Review and confirm the proposed flow map above. Draft page states, transitions and state ownership are documented in [journey-contracts.md](journey-contracts.md); unknown-country/era recovery and Saved Finds navigation were reviewed on preview `1ed6a95`, while product confirmation and other recovery checks remain open.
+- [ ] Capture a baseline at desktop, tablet and a representative mid-range mobile device: page load, map interaction, list accessibility, and the key Explore/specimen/Prehistoric Life journeys. Emulated mobile and tablet observations, simulated storage recovery and a hands-on review checklist are recorded in [stage-1-baseline.md](stage-1-baseline.md); physical-device, full tablet journey and live screen-reader reviews remain open.
+- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner. [Current evidence and decisions](stage-1-baseline.md#public-beta-boundaries-current-evidence-and-decisions-still-needed) are recorded; ownership and decisions remain open.
 
 **Gate:** every primary route has a checked production smoke path, every journey has named success and recovery states, and open launch risks have an owner and verification method.
 
@@ -75,7 +76,7 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 **Outcome:** Prehistoric Life offers enough verified variety to browse, and expeditions make the catalogue discoverable without replacing free exploration.
 
 - [ ] Audit taxonomy, familiar names, accepted names, era, evidence links, artwork mapping and PBDB occurrence coverage for every candidate. Exclude candidates whose identity or rights cannot be established.
-- [ ] Grow the curated catalogue toward **30 verified taxa, with at least 10 per era**. Treat this as a target, not a promise; record gaps and explain taxa with no mapped occurrence.
+- [x] Include at least 10 species per era with individual silhouettes and [PBDB location evidence](collection-evidence.md).
 - [ ] Create **three short expeditions**, one per era, each with a clear theme, about 4–6 stops, evidence-backed interpretation and a next action.
 - [ ] Connect each expedition stop to a species detail and a location/era map context. Let a visitor save progress locally and resume without a streak or account.
 - [ ] Keep direct search, browse and map exploration available; expeditions remain optional and should not gate the catalogue.

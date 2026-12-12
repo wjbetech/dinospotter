@@ -48,9 +48,8 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator(".callout")).toHaveCount(8);
   await expect(page.locator(".card")).toHaveCount(48);
   await expect(page.locator(".results-summary")).toContainText("65 of 65 groups");
-  await expect(page.locator(".results-summary")).toContainText("12 on map");
+  await expect(page.locator(".results-summary")).not.toContainText("on map");
   const results = page.locator(".workspace-results");
-  const initialViewportY = await page.evaluate(() => window.scrollY);
   const scrollMetrics = await results.evaluate((element) => ({
     clientHeight: element.clientHeight,
     scrollHeight: element.scrollHeight,
@@ -61,7 +60,10 @@ test("featured map taxa stay separate from the lazy broader record list", async 
   await expect(page.locator("#find-search")).toBeVisible();
   await expect(page.locator('select[aria-label="Country"]')).toBeVisible();
 
+  // Focus may initiate a smooth viewport scroll; finish it before measuring End.
+  await page.addStyleTag({ content: "html { scroll-behavior: auto !important; }" });
   await results.focus();
+  const initialViewportY = await page.evaluate(() => window.scrollY);
   await page.keyboard.press("End");
   expect(await page.evaluate(() => window.scrollY)).toBe(initialViewportY);
   const broaderRecord = page.locator('.card[data-tid="txn:65"]');
@@ -90,23 +92,23 @@ test("featured map taxa stay separate from the lazy broader record list", async 
     expect(responsiveMetrics.maxHeight).toBeLessThanOrEqual(viewport.maxHeight);
     expect(responsiveMetrics.scrollHeight).toBeGreaterThan(responsiveMetrics.clientHeight);
   }
+});
 
+test("Field guide lets visitors switch eras and open one tip at a time", async ({ page }) => {
+  await page.goto("/explore?era=Mesozoic#field-guide");
   const guide = page.locator(".field-guide");
-  await guide.scrollIntoViewIfNeeded();
-  await expect(
-    guide.getByRole("heading", { name: "A short guide to the fossil record" }),
-  ).toBeVisible();
-  await expect(guide.locator(".guide-era")).toHaveCount(3);
-  await expect(guide.getByRole("heading", { name: "Fossil groups" })).toBeVisible();
-  await expect(guide.getByRole("heading", { name: "What a record count means" })).toBeVisible();
-  await expect(guide.getByRole("heading", { name: "Reading the map" })).toBeVisible();
-  await expect(guide.getByRole("link", { name: "Paleobiology Database" })).toHaveAttribute(
+  await expect(guide.getByRole("radio")).toHaveCount(3);
+  await expect(guide.getByRole("link", { name: "Find Ankylosaurus" })).toBeVisible();
+  await guide.getByRole("radio", { name: "Mesozoic" }).press("ArrowRight");
+  await expect(guide.getByRole("link", { name: "Find the woolly mammoth" })).toHaveAttribute(
     "href",
-    "https://paleobiodb.org/",
+    /species=woolly-mammoth/,
   );
+  await guide.getByText("What counts as a fossil?").click();
+  await expect(guide.getByText(/Bones, shells/)).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(guide.locator(".guide-era")).toHaveCount(3);
-  expect(await guide.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
-    true,
-  );
+  await guide.getByRole("radio", { name: "Paleozoic" }).click();
+  await expect(guide.getByRole("link", { name: "Find Opabinia" })).toBeVisible();
+  await expect(guide.getByRole("link", { name: "Paleobiology Database" })).toBeVisible();
+  expect(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
 });

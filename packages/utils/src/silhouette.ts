@@ -1,4 +1,37 @@
 export type SvgId =
+  | "diplodocus"
+  | "anomalocaris"
+  | "opabinia"
+  | "eurypterus"
+  | "elrathia"
+  | "arthropleura"
+  | "cephalaspis"
+  | "parasaurolophus"
+  | "allosaurus"
+  | "pteranodon"
+  | "plesiosaurus"
+  | "woolly-rhino"
+  | "megaloceros"
+  | "cave-bear"
+  | "steppe-bison"
+  | "giant-beaver"
+  | "thylacoleo"
+  | "ceratopsian"
+  | "ankylosaur"
+  | "stegosaur"
+  | "raptor"
+  | "mammoth"
+  | "smilodon"
+  | "sloth"
+  | "glyptodon"
+  | "dimetrodon"
+  | "shark"
+  | "plesiosaur"
+  | "dolphin"
+  | "whale"
+  | "dunkleosteus"
+  | "tiktaalik"
+  | "hallucigenia"
   | "theropod"
   | "sauropod"
   | "ornithischian"
@@ -22,6 +55,9 @@ export type SvgId =
   | "fern"
   | "leaf"
   | "invertebrate"
+  | "ant"
+  | "winged-insect"
+  | "insect"
   | "brachiopod"
   | "bryozoan"
   | "coral"
@@ -33,6 +69,12 @@ export type SvgId =
   | "reptile"
   | "turtle"
   | "crocodile"
+  | "conodont"
+  | "radiolarian"
+  | "radiolarian-frame"
+  | "foram"
+  | "trochammina"
+  | "diatom"
   | "fallback";
 
 export interface TaxonHints {
@@ -84,8 +126,58 @@ const BIRD_ORDERS = new Set([
 ]);
 
 const FERN_ORDERS = new Set(["filicales", "polypodiales", "pteridales"]);
-const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales"]);
+const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales", "coniferales", "vojnovskyales"]);
 
+// Keep rendering detail separate from the broader groups used to select callouts.
+const genusArt = new Map<string, SvgId>(
+  Object.entries({
+    dapsilodus: "conodont",
+    scabbardella: "conodont",
+    eptingium: "radiolarian",
+    archaeosemantis: "radiolarian-frame",
+    trochammina: "trochammina",
+    elphidium: "foram",
+    triceratops: "ceratopsian",
+    styracosaurus: "ceratopsian",
+    protoceratops: "ceratopsian",
+    stegosaurus: "stegosaur",
+    kentrosaurus: "stegosaur",
+    ankylosaurus: "ankylosaur",
+    euoplocephalus: "ankylosaur",
+    velociraptor: "raptor",
+    deinonychus: "raptor",
+    mammuthus: "mammoth",
+    smilodon: "smilodon",
+    megatherium: "sloth",
+    glyptodon: "glyptodon",
+    dimetrodon: "dimetrodon",
+    hallucigenia: "hallucigenia",
+    dunkleosteus: "dunkleosteus",
+    tiktaalik: "tiktaalik",
+    plesiosaurus: "plesiosaur",
+    elasmosaurus: "plesiosaur",
+    otodus: "shark",
+    carcharodon: "shark",
+    delphinus: "dolphin",
+    balaenoptera: "whale",
+    cetacea: "whale",
+    tyrannosaurus: "theropod",
+    brachiosaurus: "sauropod",
+  } as const),
+);
+const familyArt = new Map<string, SvgId>([
+  ["ceratopsidae", "ceratopsian"],
+  ["stegosauridae", "stegosaur"],
+  ["ankylosauridae", "ankylosaur"],
+  ["dromaeosauridae", "raptor"],
+  ["delphinidae", "dolphin"],
+  ["balaenopteridae", "whale"],
+  ["plesiosauridae", "plesiosaur"],
+  ["elasmosauridae", "plesiosaur"],
+  ["lamnidae", "shark"],
+  ["otodontidae", "shark"],
+  ["carcharhinidae", "shark"],
+]);
 export function artworkFor(
   taxonName: string,
   hints: TaxonHints & { verifiedGroup?: "theropod" | "sauropod" | "ornithischian" },
@@ -93,6 +185,30 @@ export function artworkFor(
   const kind = silhouetteFor(taxonName, hints);
   if (kind === "trace" || kind === "bird") return kind;
   return hints.verifiedGroup ?? kind;
+}
+
+export function spriteFor(
+  taxonName: string,
+  hints: TaxonHints & { verifiedGroup?: "theropod" | "sauropod" | "ornithischian" },
+): SvgId {
+  const kind = artworkFor(taxonName, hints);
+  if (kind === "trace" || kind === "bird") return kind;
+  const genus = taxonName.trim().toLowerCase().split(/\s+/)[0]!;
+  const order = hints.taxonOrder?.trim().toLowerCase();
+  const specific =
+    genusArt.get(genus) ?? familyArt.get(hints.taxonFamily?.trim().toLowerCase() ?? "");
+  if (specific) return specific;
+  const phylum = hints.phylum?.trim().toLowerCase();
+  const klass = hints.taxonClass?.trim().toLowerCase();
+  if (klass === "conodonta") return "conodont";
+  if (klass === "bacillariophyceae") return "diatom";
+  if (phylum === "foraminifera" || order === "foraminifera") return "foram";
+  if (phylum === "radiolaria" || phylum === "radiozoa" || klass === "polycystinea")
+    return "radiolarian";
+  if (order === "cetacea" || order === "mysticeti") return "whale";
+  if (order === "plesiosauria") return "plesiosaur";
+  if (order === "lamniformes" || order === "carcharhiniformes") return "shark";
+  return kind;
 }
 
 export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
@@ -115,6 +231,10 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   // Reptilia in one live occurrence sample).
   if (BIRD_ORDERS.has(order)) return "bird";
   if (PRIMATE_FAMILIES.has(family)) return "primate";
+  if (family === "formicidae") return "ant";
+  if (["diptera", "trichoptera", "hymenoptera", "odonata", "lepidoptera"].includes(order))
+    return "winged-insect";
+  if (klass === "insecta" || order === "coleoptera") return "insect";
 
   // These families are diagnostic even when PBDB omits a higher rank.
   const familyArt = MAMMAL_FAMILY_ART[family];
@@ -138,7 +258,11 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (FERN_ORDERS.has(order) || /polypodiopsida|pteropsida|filicopsida/.test(klass)) return "fern";
   if (LEAF_ORDERS.has(order) || /cycadopsida|ginkgoopsida|pinopsida|magnoliopsida/.test(klass))
     return "leaf";
-  if (/equisetopsida/.test(klass)) return "plant";
+  if (
+    /equisetopsida|sphenopsida/.test(klass) ||
+    ["sphenophyta", "gymnospermae", "peltaspermophyta"].includes(phylum)
+  )
+    return "plant";
   if (klass === "algae") return "plant";
 
   if (phylum === "mollusca") {

@@ -11,6 +11,7 @@ test("only queries a curated taxon and caches normalized georeferenced occurrenc
       records: [
         {
           oid: "occ:1",
+          tid: "txn:54833",
           cid: "col:10",
           lat: "45.5",
           lng: "-110.25",
@@ -22,8 +23,9 @@ test("only queries a curated taxon and caches normalized georeferenced occurrenc
           lag: 66,
           ggc: "  Near the river  ",
         },
-        { oid: "occ:2", lat: "91", lng: "10" },
-        { oid: "occ:3", lat: "", lng: "10" },
+        { oid: "occ:other", tid: "txn:1", lat: "44", lng: "12" },
+        { oid: "occ:2", tid: "txn:54833", lat: "91", lng: "10" },
+        { oid: "occ:3", tid: "txn:54833", lat: "", lng: "10" },
       ],
     });
   });
@@ -48,6 +50,7 @@ test("only queries a curated taxon and caches normalized georeferenced occurrenc
     lng: -110.25,
     formation: "Hell Creek",
     locality: "Near the river",
+    sourceUrl: "https://paleobiodb.org/data1.2/colls/single.txt?id=col:10&show=full",
   });
 });
 

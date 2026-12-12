@@ -50,7 +50,7 @@ function popupContent(site: LifeOccurrence): HTMLElement {
     source.href = site.sourceUrl;
     source.target = "_blank";
     source.rel = "noreferrer";
-    source.textContent = "View collection in PBDB";
+    source.textContent = "View PBDB collection data (text)";
     content.append(source);
   }
   return content;
@@ -88,81 +88,86 @@ export async function createLifeMap(
       .addTo(map);
   };
 
-  await new Promise<void>((resolve, reject) => {
-    map.once("error", (event) => reject(event.error));
-    map.once("load", () => {
-      void (async () => {
-        const response = await fetch("/geo/countries.geojson");
-        if (!response.ok) throw new Error("Could not load the map outline.");
-        const world = (await response.json()) as WorldCollection;
-        world.features.forEach((feature, index) => {
-          feature.properties.BORDER_COLOR = borderPalette[index % borderPalette.length]!;
-        });
-        map.addSource("life-countries", { type: "geojson", data: world });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      map.once("error", (event) => reject(event.error));
+      map.once("load", () => {
+        void (async () => {
+          const response = await fetch("/geo/countries.geojson");
+          if (!response.ok) throw new Error("Could not load the map outline.");
+          const world = (await response.json()) as WorldCollection;
+          world.features.forEach((feature, index) => {
+            feature.properties.BORDER_COLOR = borderPalette[index % borderPalette.length]!;
+          });
+          map.addSource("life-countries", { type: "geojson", data: world });
 
-        const water = new Image(192, 192);
-        water.src = "/styles/water-contours.svg";
-        await water.decode();
-        map.addImage("life-water-contours", water);
-        if (map.getLayer("bg"))
-          map.setPaintProperty("bg", "background-pattern", "life-water-contours");
-        map.addLayer({
-          id: "life-land",
-          type: "fill",
-          source: "life-countries",
-          paint: { "fill-color": "#F2F2E8" },
-        });
-        map.addLayer({
-          id: "life-country-borders",
-          type: "line",
-          source: "life-countries",
-          paint: {
-            "line-color": ["get", "BORDER_COLOR"],
-            "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.45, 4, 1],
-            "line-opacity": 0.82,
-          },
-        });
-        const data: SiteCollection = {
-          type: "FeatureCollection",
-          features: sites.map(pointFeature),
-        };
-        map.addSource("life-sites", { type: "geojson", data });
-        map.addLayer({
-          id: "life-site-points",
-          type: "circle",
-          source: "life-sites",
-          paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 4, 4, 7],
-            "circle-color": "#246B52",
-            "circle-stroke-color": "#FFFDF7",
-            "circle-stroke-width": 1.5,
-          },
-        });
-        map.on("click", "life-site-points", (event) => {
-          const feature = event.features?.[0];
-          const siteId = feature?.properties?.id;
-          const site = sites.find((candidate) => candidate.id === siteId);
-          if (site) showPopup(site);
-        });
-        map.on("mouseenter", "life-site-points", () => {
-          map.getCanvas().style.cursor = "pointer";
-        });
-        map.on("mouseleave", "life-site-points", () => {
-          map.getCanvas().style.cursor = "";
-        });
+          const water = new Image(192, 192);
+          water.src = "/styles/water-contours.svg";
+          await water.decode();
+          map.addImage("life-water-contours", water);
+          if (map.getLayer("bg"))
+            map.setPaintProperty("bg", "background-pattern", "life-water-contours");
+          map.addLayer({
+            id: "life-land",
+            type: "fill",
+            source: "life-countries",
+            paint: { "fill-color": "#F2F2E8" },
+          });
+          map.addLayer({
+            id: "life-country-borders",
+            type: "line",
+            source: "life-countries",
+            paint: {
+              "line-color": ["get", "BORDER_COLOR"],
+              "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.45, 4, 1],
+              "line-opacity": 0.82,
+            },
+          });
+          const data: SiteCollection = {
+            type: "FeatureCollection",
+            features: sites.map(pointFeature),
+          };
+          map.addSource("life-sites", { type: "geojson", data });
+          map.addLayer({
+            id: "life-site-points",
+            type: "circle",
+            source: "life-sites",
+            paint: {
+              "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 4, 4, 7],
+              "circle-color": "#246B52",
+              "circle-stroke-color": "#FFFDF7",
+              "circle-stroke-width": 1.5,
+            },
+          });
+          map.on("click", "life-site-points", (event) => {
+            const feature = event.features?.[0];
+            const siteId = feature?.properties?.id;
+            const site = sites.find((candidate) => candidate.id === siteId);
+            if (site) showPopup(site);
+          });
+          map.on("mouseenter", "life-site-points", () => {
+            map.getCanvas().style.cursor = "pointer";
+          });
+          map.on("mouseleave", "life-site-points", () => {
+            map.getCanvas().style.cursor = "";
+          });
 
-        if (sites.length === 1) {
-          const site = sites[0]!;
-          map.jumpTo({ center: [site.lng, site.lat], zoom: 2.3 });
-        } else if (sites.length > 1) {
-          const bounds = new LngLatBounds();
-          sites.forEach((site) => bounds.extend([site.lng, site.lat]));
-          map.fitBounds(bounds, { padding: 48, maxZoom: 4, duration: 0 });
-        }
-        resolve();
-      })().catch(reject);
+          if (sites.length === 1) {
+            const site = sites[0]!;
+            map.jumpTo({ center: [site.lng, site.lat], zoom: 2.3 });
+          } else if (sites.length > 1) {
+            const bounds = new LngLatBounds();
+            sites.forEach((site) => bounds.extend([site.lng, site.lat]));
+            map.fitBounds(bounds, { padding: 48, maxZoom: 4, duration: 0 });
+          }
+          resolve();
+        })().catch(reject);
+      });
     });
-  });
+  } catch (error) {
+    map.remove();
+    throw error;
+  }
 
   const focus = (siteId: string) => {
     const site = sites.find((candidate) => candidate.id === siteId);
