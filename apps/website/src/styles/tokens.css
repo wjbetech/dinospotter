@@ -1402,71 +1402,186 @@ button:hover {
   display: none;
 }
 
-.home-screen {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  flex: 1;
-  min-height: min(760px, calc(100dvh - 154px));
+.is-home .site-header {
+  background: #fffaef;
+  box-shadow: none;
+  padding-inline: 5vw;
+}
+.is-home .site-header > a {
+  display: flex;
   align-items: center;
-  overflow: hidden;
+  gap: 10px;
+}
+.is-home .site-header > a::before {
+  content: "";
+  width: 42px;
+  height: 38px;
+  background: var(--moss);
+  mask: url(/sprites/sauropod.svg) center/contain no-repeat;
+}
+.home-screen {
   background: var(--surface-home);
 }
-
-#home-globe {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 68%;
-  width: min(412px, calc(100vw - 32px));
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  background: var(--sky);
-  box-shadow: 0 24px 80px var(--shadow-ink);
-  opacity: 0.9;
-  pointer-events: none;
+.valley {
+  display: grid;
+  align-items: center;
+  min-height: clamp(460px, 46vw, 960px);
+  background:
+    linear-gradient(90deg, #fff6df85, transparent 55%),
+    url(/jurassic-valley.jpg) center top/cover no-repeat #fae6c4;
 }
-
-.home-screen::after {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--home-wash-strong) 0%,
-    var(--home-wash) 34%,
-    var(--home-wash-soft) 56%,
-    transparent 80%
-  );
-  content: "";
-  pointer-events: none;
-}
-
 .home-content {
-  position: relative;
-  z-index: 3;
-  width: min(670px, 100%);
-  padding: clamp(32px, 6vw, 88px);
+  margin: 4vw 0 6vw 7vw;
+  width: 46vw;
 }
-
-.home-content h1 {
+.home-content h1,
+.atlas-intro h2 {
   margin: 0;
-  color: var(--ink);
-  font: 700 var(--text-page) / 0.98 var(--font-display);
-  letter-spacing: -0.055em;
+  color: #123c30;
+  font: 700 clamp(3rem, 6.8vw, 9rem)/0.99 var(--font-display);
+  letter-spacing: -0.065em;
 }
-
-.home-content > p {
-  max-width: 480px;
-  margin: 24px 0 32px;
-  color: var(--ink-soft);
+.home-content h1 span {
+  display: block;
+  color: #286748;
+}
+.home-content p,
+.atlas-intro p {
+  max-width: 39ch;
+  margin: 1.4em 0;
+  color: #274539;
   font-size: var(--text-home-lede);
-  line-height: var(--leading-body);
+  line-height: 1.5;
 }
-
+.home-screen .home-cta {
+  border-radius: 100px;
+  gap: 24px;
+  padding: 16px 25px;
+  background: #174d3d;
+  color: #fffbed;
+  box-shadow: 0 6px 16px #14362826;
+}
+.home-screen .home-cta:hover {
+  background: #27664f;
+}
+.era-paths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 2rem 5vw;
+  background: #123c33;
+}
+.era-paths a {
+  display: flex;
+  align-items: center;
+  gap: 1.3vw;
+  padding: 0 3vw;
+  color: #d0e1d6;
+  text-decoration: none;
+}
+.era-paths a + a {
+  border-left: 1px solid #ffffff38;
+}
+.era-paths strong {
+  display: block;
+  font: 700 clamp(1.25rem, 1.8vw, 2rem)/1.4 var(--font-display);
+  letter-spacing: -0.035em;
+  color: #fff9e9;
+}
+.era-paths img {
+  width: clamp(44px, 6vw, 100px);
+  object-fit: contain;
+  filter: brightness(0) saturate(100%) invert(85%) sepia(33%) saturate(612%) hue-rotate(343deg);
+}
+.era-paths svg {
+  margin-left: auto;
+  width: 19px;
+  transition: transform 0.2s;
+}
+.era-paths a:hover svg {
+  transform: translate(3px, -3px);
+}
+.atlas-intro {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8vw;
+  padding: 6vw;
+}
+.atlas-intro h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  max-width: 12ch;
+}
+#home-globe {
+  width: min(412px, 42vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sky);
+  box-shadow: 0 20px 60px var(--shadow-ink);
+  pointer-events: none;
+  flex: none;
+}
+@media (max-width: 900px) {
+  .era-paths {
+    padding: 22px 1vw;
+  }
+  .era-paths a {
+    padding: 0 2vw;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 760px) {
+  .valley {
+    display: block;
+    background: #fbe6c5;
+  }
+  .valley::after {
+    content: "";
+    display: block;
+    height: 82vw;
+    background:
+      linear-gradient(#fbe6c5, transparent 6%),
+      url(/jurassic-valley.jpg) right bottom/cover;
+  }
+  .home-content {
+    text-align: center;
+    width: auto;
+    margin: 0;
+    padding: 44px 18px 22px;
+  }
+  .home-content h1 {
+    font-size: 10.9vw;
+  }
+  .home-content p {
+    margin: 18px auto 22px;
+  }
+  .era-paths {
+    grid-template-columns: 1fr;
+    padding: 8px 6vw;
+  }
+  .era-paths a {
+    padding: 14px 0;
+    gap: 20px;
+  }
+  .era-paths a + a {
+    border: 0;
+    border-top: 1px solid #ffffff38;
+  }
+  .era-paths img {
+    width: 64px;
+  }
+  .atlas-intro {
+    flex-direction: column;
+    text-align: center;
+    padding: 48px 6vw;
+  }
+  .atlas-intro h2 {
+    margin: auto;
+  }
+  #home-globe {
+    width: min(412px, 85vw);
+  }
+}
 .home-cta {
   display: inline-flex;
   align-items: center;
@@ -1697,34 +1812,6 @@ button:hover {
 
   .state-action {
     width: 100%;
-  }
-
-  #home-globe {
-    top: 74%;
-    left: 50%;
-  }
-
-  .home-screen {
-    min-height: max(820px, calc(100dvh - 190px));
-    align-items: start;
-  }
-
-  .home-screen::after {
-    background: linear-gradient(
-      180deg,
-      var(--home-wash-strong) 0%,
-      var(--home-wash) 43%,
-      var(--home-wash-soft-mobile) 70%,
-      transparent 100%
-    );
-  }
-
-  .home-content {
-    padding: 64px 24px 48px;
-  }
-
-  .home-content h1 {
-    font-size: var(--text-page-mobile);
   }
 }
 
