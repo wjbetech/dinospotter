@@ -22,7 +22,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Hallucigenia sparsa",
     era: "Paleozoic",
     description: "A small, spiny animal known from Cambrian fossils.",
-    artwork: "worm",
+    artwork: "hallucigenia",
   },
   {
     slug: "dunkleosteus",
@@ -31,7 +31,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Dunkleosteus terrelli",
     era: "Paleozoic",
     description: "An armored fish from Devonian seas.",
-    artwork: "marine",
+    artwork: "dunkleosteus",
   },
   {
     slug: "tiktaalik",
@@ -40,7 +40,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Tiktaalik roseae",
     era: "Paleozoic",
     description: "A Devonian fish with features associated with early land vertebrates.",
-    artwork: "marine",
+    artwork: "tiktaalik",
   },
   {
     slug: "dimetrodon",
@@ -49,7 +49,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Dimetrodon limbatus",
     era: "Paleozoic",
     description: "A sail-backed Permian synapsid, from the mammal lineage—not a dinosaur.",
-    artwork: "synapsid",
+    artwork: "dimetrodon",
   },
   {
     slug: "tyrannosaurus-rex",
@@ -67,7 +67,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Triceratops horridus",
     era: "Mesozoic",
     description: "A three-horned plant-eating dinosaur from the Late Cretaceous.",
-    artwork: "ornithischian",
+    artwork: "ceratopsian",
   },
   {
     slug: "stegosaurus",
@@ -76,7 +76,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Stegosaurus stenops",
     era: "Mesozoic",
     description: "A plated plant-eating dinosaur from the Late Jurassic.",
-    artwork: "ornithischian",
+    artwork: "stegosaur",
   },
   {
     slug: "velociraptor",
@@ -85,7 +85,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Velociraptor mongoliensis",
     era: "Mesozoic",
     description: "A small, feathered predator from the Late Cretaceous.",
-    artwork: "theropod",
+    artwork: "raptor",
   },
   {
     slug: "brachiosaurus",
@@ -103,7 +103,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Mammuthus primigenius",
     era: "Cenozoic",
     description: "An Ice Age elephant relative known from fossils across the Northern Hemisphere.",
-    artwork: "horse",
+    artwork: "mammoth",
   },
   {
     slug: "saber-toothed-cat",
@@ -112,7 +112,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Smilodon fatalis",
     era: "Cenozoic",
     description: "A powerful Ice Age cat with long canine teeth.",
-    artwork: "fallback",
+    artwork: "smilodon",
   },
   {
     slug: "giant-ground-sloth",
@@ -121,7 +121,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Megatherium americanum",
     era: "Cenozoic",
     description: "A large ground-dwelling sloth from Ice Age South America.",
-    artwork: "synapsid",
+    artwork: "sloth",
   },
   {
     slug: "glyptodon",
@@ -130,7 +130,7 @@ export const PREHISTORIC_TAXA: readonly PrehistoricTaxon[] = [
     scientificName: "Glyptodon clavipes",
     era: "Cenozoic",
     description: "An armored mammal related to modern armadillos.",
-    artwork: "rhino",
+    artwork: "glyptodon",
   },
 ];
 

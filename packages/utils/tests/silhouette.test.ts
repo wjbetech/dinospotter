@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { artworkFor, silhouetteFor } from "../src/silhouette.ts";
+import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
 test("specific birds and trace fossils retain their artwork within dinosaur clades", () => {
   expect(artworkFor("Aves", { taxonClass: "Aves", verifiedGroup: "theropod" })).toBe("bird");
@@ -165,4 +165,15 @@ test("PBDB class and order fields cover dinosaur and plant labels seen in live r
   expect(silhouetteFor("Lycophyta", { phylum: "Lycophyta" })).toBe("plant");
   expect(silhouetteFor("Polypodiopsida", { taxonClass: "Polypodiopsida" })).toBe("fern");
   expect(silhouetteFor("Algae", { taxonClass: "Algae" })).toBe("plant");
+});
+
+test("specific artwork survives broad verified groups and respects trace evidence", () => {
+  expect(spriteFor("Balaenoptera edeni", { taxonOrder: "Cetacea" })).toBe("whale");
+  expect(spriteFor("Triceratops horridus", { verifiedGroup: "ornithischian" })).toBe("ceratopsian");
+  expect(spriteFor("Stegosaurus", { verifiedGroup: "ornithischian" })).toBe("stegosaur");
+  expect(spriteFor("Unknown", { taxonFamily: "Dromaeosauridae", verifiedGroup: "theropod" })).toBe(
+    "raptor",
+  );
+  expect(spriteFor("Grallator", { taxonFamily: "Dromaeosauridae" })).toBe("trace");
+  expect(spriteFor("Mammuthus primigenius", { taxonClass: "Mammalia" })).toBe("mammoth");
 });

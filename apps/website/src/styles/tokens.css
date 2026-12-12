@@ -651,6 +651,7 @@ button:hover {
 .callout-art[data-kind="crinoid"],
 .callout-art[data-kind="starfish"],
 .callout-art[data-kind="sponge"],
+.callout-art[data-kind="hallucigenia"],
 .callout-art[data-kind="worm"] {
   --art-color: var(--art-shell);
 }
@@ -661,6 +662,7 @@ button:hover {
   --art-color: var(--art-reptile);
 }
 
+.callout-art[data-kind="raptor"],
 .callout-art[data-kind="theropod"] {
   --art-color: var(--art-theropod);
 }
@@ -669,6 +671,9 @@ button:hover {
   --art-color: var(--art-sauropod);
 }
 
+.callout-art[data-kind="ceratopsian"],
+.callout-art[data-kind="ankylosaur"],
+.callout-art[data-kind="stegosaur"],
 .callout-art[data-kind="ornithischian"] {
   --art-color: var(--art-ornithischian);
 }
@@ -677,10 +682,21 @@ button:hover {
   --art-color: var(--art-pterosaur);
 }
 
+.callout-art[data-kind="shark"],
+.callout-art[data-kind="plesiosaur"],
+.callout-art[data-kind="dolphin"],
+.callout-art[data-kind="whale"],
+.callout-art[data-kind="dunkleosteus"],
+.callout-art[data-kind="tiktaalik"],
 .callout-art[data-kind="marine"] {
   --art-color: var(--art-marine);
 }
 
+.callout-art[data-kind="mammoth"],
+.callout-art[data-kind="smilodon"],
+.callout-art[data-kind="sloth"],
+.callout-art[data-kind="glyptodon"],
+.callout-art[data-kind="dimetrodon"],
 .callout-art[data-kind="synapsid"],
 .callout-art[data-kind="horse"],
 .callout-art[data-kind="deer"],

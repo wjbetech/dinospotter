@@ -1,6 +1,6 @@
 import { readSavedFinds, toggleSaved } from "./selection.ts";
 import {
-  artworkFor,
+  spriteFor,
   taxonNameLabels,
   taxonOccurrenceCount,
   pbdbRecordTextUrl,
@@ -66,7 +66,7 @@ export function openTaxon(
   link.rel = "noreferrer";
   const art = document.createElement("span");
   art.className = "taxon-art detail-art";
-  art.dataset.kind = artworkFor(card.tna, card);
+  art.dataset.kind = spriteFor(card.tna, card);
   art.style.setProperty("--silhouette", "url(/sprites/" + art.dataset.kind + ".svg)");
   art.setAttribute("aria-hidden", "true");
   const artPanel = document.createElement("div");
