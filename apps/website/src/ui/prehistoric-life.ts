@@ -1,7 +1,7 @@
 import {
   createIcons,
   ArrowLeft,
-  ArrowUp,
+  Shuffle,
   ArrowUpRight,
   ExternalLink,
   MapPin,
@@ -22,7 +22,7 @@ import "../styles/prehistoric-life.css";
 type LifeEraFilter = LifeEra | "all";
 type OccurrenceResponse = { records: LifeOccurrence[]; recordsReturned: number; capped: boolean };
 const eras: LifeEraFilter[] = ["all", "Paleozoic", "Mesozoic", "Cenozoic"];
-const icons = { ArrowLeft, ArrowUp, ArrowUpRight, ExternalLink, MapPin, Search, X };
+const icons = { ArrowLeft, Shuffle, ArrowUpRight, ExternalLink, MapPin, Search, X };
 
 function readState(): { era: LifeEraFilter; query: string; slug: string | null } {
   const params = new URLSearchParams(location.search);
@@ -84,7 +84,7 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   const copy = document.createElement("div");
   const era = document.createElement("p");
   era.className = "life-detail__era";
-  era.textContent = taxon.era + " · selected species";
+  era.textContent = taxon.era;
   const title = document.createElement("h2");
   title.textContent = taxon.name;
   const scientific = document.createElement("p");
@@ -98,7 +98,10 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   source.rel = "noreferrer";
   source.setAttribute("aria-label", "Open " + taxon.scientificName + " PBDB taxon data (text)");
   source.innerHTML = '<i data-lucide="external-link" aria-hidden="true"></i>';
-  heading.append(copy, source);
+  const description = document.createElement("p");
+  description.textContent = taxon.description;
+  copy.append(description);
+  heading.append(portrait(taxon), copy, source);
   return heading;
 }
 
@@ -172,19 +175,19 @@ function renderSiteList(
   return section;
 }
 
-function renderEmptyDetail(): HTMLElement {
-  const empty = document.createElement("div");
-  empty.className = "life-detail-empty";
-  const pin = document.createElement("span");
-  pin.className = "life-detail-empty__icon";
-  pin.innerHTML = '<i data-lucide="map-pin" aria-hidden="true"></i>';
-  const heading = document.createElement("h2");
-  heading.textContent = "Choose an animal";
-  const copy = document.createElement("p");
-  copy.textContent =
-    "Select a species to see when it lived and explore documented fossil finds on the map.";
-  empty.append(pin, heading, copy);
-  return empty;
+function portrait(taxon: PrehistoricTaxon) {
+  const art = document.createElement("span");
+  art.className = "life-animal__art";
+  art.dataset.scene = ["hallucigenia", "dunkleosteus", "tiktaalik"].includes(taxon.artwork)
+    ? "sea"
+    : taxon.artwork === "mammoth"
+      ? "ice"
+      : "valley";
+  const image = new Image();
+  image.alt = "";
+  image.src = "/sprites/" + taxon.artwork + ".svg";
+  art.append(image);
+  return art;
 }
 
 export function mountPrehistoricLife(root: HTMLElement): void {
@@ -199,20 +202,18 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   root.hidden = false;
   root.innerHTML =
     '<section class="life-page" aria-labelledby="life-title">' +
-    '<header class="life-page__intro"><div><p class="life-eyebrow">Prehistoric life · three eras</p>' +
-    '<h1 id="life-title">Meet the lives behind the fossils</h1>' +
-    '<p class="life-page__lede">Browse familiar animals from across deep time, then explore where their fossils have been found.</p></div>' +
-    '<a class="life-back-link" href="/explore"><i data-lucide="arrow-left" aria-hidden="true"></i> Explore the fossil map</a></header>' +
-    '<div class="life-browser"><section class="life-collection" aria-labelledby="life-collection-title">' +
-    '<div class="life-collection__top"><div><h2 id="life-collection-title">The collection</h2>' +
-    "<p>Common names first, accepted species names alongside.</p></div>" +
+    '<header class="life-page__intro"><div><h1 id="life-title">Meet the lives behind the fossils</h1>' +
+    "<p>Pick an animal to explore its world and see where its fossils were found.</p></div>" +
+    '<button class="life-random" type="button"><i data-lucide="shuffle" aria-hidden="true"></i> Surprise me</button></header>' +
+    '<div class="life-browser"><section class="life-collection" aria-label="Animal collection">' +
+    '<div class="life-collection__top">' +
     '<div class="life-search" role="search"><i data-lucide="search" aria-hidden="true"></i>' +
     '<label class="sr-only" for="life-search-input">Search animals</label>' +
-    '<input id="life-search-input" type="search" name="q" placeholder="Search names" autocomplete="off" />' +
-    '<button type="button" class="life-search__clear" aria-label="Clear search"><i data-lucide="x" aria-hidden="true"></i></button></div></div>' +
-    '<div class="life-era-tabs" role="group" aria-label="Filter by era"></div>' +
+    '<input id="life-search-input" type="search" name="q" placeholder="Search by common or scientific name" autocomplete="off" />' +
+    '<button type="button" class="life-search__clear" aria-label="Clear search"><i data-lucide="x" aria-hidden="true"></i></button></div>' +
+    '<div class="life-era-tabs" role="group" aria-label="Filter by era"></div></div>' +
     '<p class="life-result-count" aria-live="polite"></p><div class="life-list"></div></section>' +
-    '<aside class="life-detail" aria-label="Selected prehistoric animal"></aside></div>' +
+    '<section class="life-detail" hidden aria-label="Selected prehistoric animal"></section></div>' +
     '<p class="life-source-note">Fossil finds are plotted at present-day coordinates. They show documented discoveries, not reconstructed ancient ranges. Data: ' +
     '<a href="https://paleobiodb.org/" target="_blank" rel="noreferrer">Paleobiology Database</a>.</p></section>';
 
@@ -221,11 +222,27 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   const resultCount = root.querySelector<HTMLElement>(".life-result-count")!;
   const list = root.querySelector<HTMLElement>(".life-list")!;
   const detail = root.querySelector<HTMLElement>(".life-detail")!;
+  const collection = root.querySelector<HTMLElement>(".life-collection")!;
+  const intro = root.querySelector<HTMLElement>(".life-page__intro")!;
+  const random = root.querySelector<HTMLButtonElement>(".life-random")!;
+  const back = makeButton("Back to collection", "life-return");
+  back.innerHTML = '<i data-lucide="arrow-left" aria-hidden="true"></i>Back to collection';
+  back.hidden = true;
+  detail.before(back);
+  back.addEventListener("click", () => {
+    if (history.state?.fromCollection) history.back();
+    else clearSelection(true);
+  });
+  random.addEventListener("click", () => {
+    const matches = filterPrehistoricTaxa(PREHISTORIC_TAXA, query, era);
+    const pick = matches[Math.floor(Math.random() * matches.length)];
+    if (pick) selectTaxon(pick, true);
+  });
   search.value = query;
 
   const syncUrl = (push: boolean) => {
     const url = stateUrl(era, query, selectedSlug);
-    if (push) history.pushState(null, "", url);
+    if (push) history.pushState({ fromCollection: !!selectedSlug }, "", url);
     else history.replaceState(null, "", url);
   };
 
@@ -245,6 +262,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         era = option;
         syncUrl(true);
         renderEraTabs();
+        eraTabs.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
         renderList();
       });
       eraTabs.append(button);
@@ -253,6 +271,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
 
   const renderList = () => {
     const matches = filterPrehistoricTaxa(PREHISTORIC_TAXA, query, era);
+    random.disabled = !matches.length;
     resultCount.textContent = matches.length + (matches.length === 1 ? " animal" : " animals");
     list.replaceChildren();
     if (!matches.length) {
@@ -280,13 +299,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       button.className = "life-animal";
       button.setAttribute("aria-pressed", String(taxon.slug === selectedSlug));
       button.dataset.species = taxon.slug;
-      const art = document.createElement("span");
-      art.className = "life-animal__art";
-      const image = document.createElement("img");
-      image.src = "/sprites/" + taxon.artwork + ".svg";
-      image.alt = "";
-      image.loading = "lazy";
-      art.append(image);
+      const art = portrait(taxon);
       const copy = document.createElement("span");
       copy.className = "life-animal__copy";
       const common = document.createElement("strong");
@@ -299,11 +312,12 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       const arrow = document.createElement("span");
       arrow.className = "life-animal__arrow";
       arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = "↗";
+      arrow.innerHTML = '<i data-lucide="arrow-up-right"></i>';
       button.append(art, copy, arrow);
       button.addEventListener("click", () => selectTaxon(taxon, true));
       list.append(button);
     }
+    createIcons({ icons, root: list });
   };
 
   const showLoading = (taxon: PrehistoricTaxon) => {
@@ -320,7 +334,13 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   };
 
   const renderDetail = async (taxon: PrehistoricTaxon) => {
+    collection.hidden = intro.hidden = true;
+    back.hidden = detail.hidden = false;
     showLoading(taxon);
+    const heading = detail.querySelector("h2")!;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
     const controller = new AbortController();
     activeRequest = controller;
     try {
@@ -355,7 +375,8 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       const mapNote = document.createElement("span");
       mapNote.className = "life-map-note";
       mapNote.innerHTML = '<i data-lucide="map-pin" aria-hidden="true"></i> Recorded fossil finds';
-      detail.append(mapFrame, mapNote);
+      mapFrame.append(mapNote);
+      detail.append(mapFrame);
 
       const summary = document.createElement("p");
       summary.className = "life-occurrence-summary";
@@ -424,7 +445,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       const title = document.createElement("h3");
       title.textContent = "Fossil finds could not be loaded";
       const copy = document.createElement("p");
-      copy.textContent = "The occurrence service did not return a usable map. Try again.";
+      copy.textContent = "We couldn’t retrieve the fossil records. Please try again.";
       const retry = makeButton("Try again", "life-retry-button");
       retry.addEventListener("click", () => void renderDetail(taxon));
       failed.append(title, copy, retry);
@@ -443,11 +464,18 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     activeRequest?.abort();
     activeMap?.destroy();
     activeMap = undefined;
+    const previous = selectedSlug;
     selectedSlug = null;
-    if (push) syncUrl(true);
-    detail.replaceChildren(renderEmptyDetail());
+    if (push) syncUrl(false);
+    detail.replaceChildren();
+    detail.hidden = back.hidden = true;
+    collection.hidden = intro.hidden = false;
     createIcons({ icons, root });
     renderList();
+    if (previous)
+      (
+        list.querySelector<HTMLButtonElement>('[data-species="' + previous + '"]') ?? search
+      ).focus();
   };
 
   search.addEventListener("input", () => {
@@ -468,6 +496,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     query = next.query;
     search.value = query;
     renderEraTabs();
+    selectedSlug = next.slug ?? selectedSlug;
     renderList();
     if (next.slug) {
       selectedSlug = next.slug;
@@ -481,6 +510,6 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   if (selectedSlug) {
     const initialTaxon = PREHISTORIC_TAXA.find((taxon) => taxon.slug === selectedSlug);
     if (initialTaxon) void renderDetail(initialTaxon);
-  } else detail.append(renderEmptyDetail());
+  }
   createIcons({ icons, root });
 }

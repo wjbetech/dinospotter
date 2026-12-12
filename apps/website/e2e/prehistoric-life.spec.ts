@@ -68,7 +68,8 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
   await expect(page).toHaveURL(/era=Mesozoic/);
   await expect(page).toHaveURL(/q=Tyrannosaurus\+rex/);
   await expect(page.locator(".life-animal")).toHaveCount(1);
-  await expect(page.locator(".life-detail-empty")).toContainText("Choose an animal");
+  await expect(page.locator(".life-detail")).toBeHidden();
+  await expect(page.locator(".life-animal")).toBeFocused();
 });
 
 test("search empty state offers a clear recovery action", async ({ page }) => {
@@ -199,4 +200,20 @@ test("a focused collection entry opens with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/species=triceratops/);
   await expect(page.locator(".life-map-empty")).toBeVisible();
+});
+
+test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),
+  );
+  await page.goto("/prehistoric-life?era=Cenozoic&q=mammoth");
+  await page.getByRole("button", { name: "Surprise me" }).click();
+  await expect(page.locator(".life-detail h2")).toHaveText("Woolly mammoth");
+  await page.getByRole("button", { name: "Back to collection" }).click();
+  await expect(page.locator(".life-animal")).toBeFocused();
+  await expect(page.getByRole("searchbox")).toHaveValue("mammoth");
+  await expect(page.getByRole("button", { name: "Cenozoic", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });

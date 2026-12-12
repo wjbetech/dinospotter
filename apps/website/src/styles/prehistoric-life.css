@@ -1,332 +1,320 @@
 .life-page {
-  width: min(1440px, 100%);
-  flex: 1;
-  margin: 0 auto;
-  padding: clamp(22px, 3vw, 42px);
+  width: min(100%, 1380px);
+  margin: auto;
+  padding: clamp(18px, 4vw, 56px);
 }
-
-.life-page__intro {
+.life-page [hidden] {
+  display: none;
+}
+.life-page__intro,
+.life-collection__top,
+.life-era-tabs,
+.life-search,
+.life-random,
+.life-return {
   display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--space-6);
-  margin-bottom: var(--space-6);
-}
-
-.life-eyebrow {
-  margin: 0 0 9px;
-  color: var(--moss);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.life-page__intro h1 {
-  margin: 0;
-  color: var(--ink);
-  font: 700 clamp(2rem, 3.5vw, 3rem) / 1.05 var(--font-display);
-  letter-spacing: -0.045em;
-}
-
-.life-page__lede {
-  max-width: 62ch;
-  margin: 12px 0 0;
-  color: var(--ink-soft);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-
-.life-back-link {
-  display: inline-flex;
-  min-height: 44px;
-  flex: 0 0 auto;
   align-items: center;
-  gap: 9px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  box-shadow: var(--shadow-raised);
-  color: var(--ink);
-  font-size: var(--text-label);
-  font-weight: 600;
-  text-decoration: none;
+  gap: 12px;
 }
-
-.life-back-link:hover {
-  border-color: var(--line-strong);
-  color: var(--moss-hover);
-}
-
-.life-back-link svg,
-.life-search svg,
-.life-source-link svg,
-.life-map-note svg,
-.life-detail-empty__icon svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.life-back-link:focus-visible,
-.life-source-link:focus-visible,
-.life-search__clear:focus-visible,
-.life-era-tab:focus-visible,
-.life-animal:focus-visible,
-.life-site-row:focus-visible,
-.life-retry-button:focus-visible,
-.life-clear-button:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.life-browser {
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(300px, 0.86fr) minmax(420px, 1.14fr);
-  gap: var(--space-4);
-}
-
-.life-collection,
-.life-detail {
-  min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-raised);
-}
-
-.life-collection {
-  padding: clamp(16px, 2vw, 24px);
-}
-
+.life-page__intro,
 .life-collection__top {
-  display: grid;
-  gap: var(--space-4);
+  justify-content: space-between;
 }
-
-.life-collection__top h2 {
+.life-page__intro h1 {
+  font: 700 clamp(2rem, 3.6vw, 3.5rem)/1.08 var(--font-display);
+  letter-spacing: -0.055em;
   margin: 0;
-  color: var(--ink);
-  font: 700 var(--text-dialog) / var(--leading-heading) var(--font-display);
-  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
-
-.life-collection__top p {
-  margin: 5px 0 0;
+.life-page__intro p {
   color: var(--ink-soft);
-  font-size: var(--text-caption);
+  margin: 12px 0 0;
+  font-size: 1.1rem;
 }
-
-.life-search {
-  display: flex;
-  min-height: 46px;
-  align-items: center;
-  gap: 9px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--surface-white);
-  color: var(--ink-soft);
-}
-
-.life-search:focus-within {
-  border-color: var(--moss);
-  box-shadow: 0 0 0 3px rgb(36 107 82 / 13%);
-}
-
-.life-search input {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
+.life-page :where(.life-animal, .life-era-tab, .life-search__clear) {
   border: 0;
-  outline: 0;
+  color: inherit;
   background: transparent;
-  color: var(--ink);
   font: inherit;
 }
-
-.life-search input::placeholder {
-  color: var(--ink-soft);
-  opacity: 0.8;
+.life-page svg:not(.maplibregl-map svg) {
+  width: 20px;
+  height: 20px;
 }
-
+.life-page .life-random,
+.life-page .life-return {
+  border: 0;
+  border-radius: 32px;
+  padding: 13px 21px;
+  background: #174d3d;
+  color: white;
+  white-space: nowrap;
+  box-shadow: var(--shadow-control);
+  font-weight: 600;
+}
+.life-random:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.life-page .life-random:enabled:hover,
+.life-page .life-return:hover {
+  background: var(--moss-hover);
+}
+.life-collection__top {
+  margin-top: 28px;
+}
+.life-search,
+.life-era-tabs {
+  border-radius: 28px;
+  border: 1px solid #a6b8aa;
+  background: var(--card);
+  padding: 4px;
+  box-shadow: var(--shadow-control);
+}
+.life-search {
+  flex: 1;
+  max-width: 520px;
+  padding: 0 12px 0 18px;
+  gap: 8px;
+}
+.life-search input {
+  margin: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px;
+}
+.life-search:focus-within {
+  outline: 3px solid var(--focus);
+}
 .life-search__clear {
   display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
   place-items: center;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
+  min-width: 44px;
+  height: 44px;
 }
-
-.life-search__clear:hover {
-  background: var(--surface-inset);
-  color: var(--ink);
+.life-search:has(input:placeholder-shown) .life-search__clear {
+  display: none;
 }
-
 .life-era-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: var(--space-4);
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--surface-inset);
+  gap: 3px;
 }
-
-.life-era-tab {
-  min-height: 40px;
-  padding: 7px 5px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink-soft);
-  cursor: pointer;
-  font: 600 var(--text-caption) / 1.15 var(--font-body);
+.life-page .life-era-tab {
+  border-radius: 24px;
+  padding: 0 16px;
+  min-height: 44px;
+  font-weight: 500;
 }
-
 .life-era-tab:hover {
-  color: var(--ink);
+  background: var(--surface-selected);
 }
-
 .life-era-tab[aria-pressed="true"] {
-  border-color: var(--line);
-  background: var(--card);
-  box-shadow: 0 1px 3px var(--shadow-ink-soft);
-  color: var(--moss-hover);
+  background: #195542;
+  color: white;
 }
-
 .life-result-count {
-  margin: 15px 0 6px;
+  margin: 24px 0 14px;
+  font-weight: 600;
   color: var(--ink-soft);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
 }
-
 .life-list {
   display: grid;
-  max-height: min(68dvh, 650px);
-  gap: 6px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 2px 5px 4px 2px;
-  scrollbar-color: var(--scroll-thumb) transparent;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
 }
-
-.life-animal {
-  display: grid;
-  min-height: 76px;
-  align-items: center;
-  grid-template-columns: 58px minmax(0, 1fr) 20px;
-  gap: 12px;
-  padding: 9px;
-  border: 1px solid transparent;
-  border-bottom-color: var(--line);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
+.life-page .life-animal,
+.life-detail {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-control);
+}
+.life-page .life-animal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
   text-align: left;
+  overflow: hidden;
   transition:
-    border-color 140ms ease,
-    background-color 140ms ease,
-    transform 140ms ease;
+    box-shadow 0.2s,
+    transform 0.2s;
 }
-
-.life-animal:hover {
-  transform: translateY(-1px);
-  border-color: var(--line);
-  background: var(--surface-warm);
+.life-animal:hover,
+.life-animal:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-raised);
+  border-color: var(--moss);
 }
-
-.life-animal[aria-pressed="true"] {
-  border-color: var(--line-strong);
-  background: var(--surface-selected);
-  box-shadow: inset 3px 0 var(--moss);
-}
-
 .life-animal__art {
   display: grid;
-  width: 58px;
-  height: 54px;
   place-items: center;
+  width: 100%;
+  aspect-ratio: 1.82;
+  background: url(/era-landscapes.jpg) center top/100% 303%;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background:
-    linear-gradient(0deg, transparent 49%, rgb(145 170 152 / 12%) 50%, transparent 51%),
-    linear-gradient(90deg, transparent 49%, rgb(145 170 152 / 12%) 50%, transparent 51%),
-    var(--surface-library);
-  background-size: 14px 14px;
 }
-
+.life-animal__art[data-scene="valley"] {
+  background-position: center;
+}
+.life-animal__art[data-scene="ice"] {
+  background-position: center bottom;
+}
 .life-animal__art img {
-  width: 47px;
-  height: 39px;
+  width: 72%;
+  height: 73%;
+  min-height: 0;
   object-fit: contain;
+  filter: brightness(0) saturate(100%) invert(17%) sepia(16%) saturate(1200%) hue-rotate(110deg);
+  transition: transform 0.3s;
 }
-
+.life-animal:hover img {
+  transform: scale(1.09);
+}
 .life-animal__copy {
   display: grid;
-  min-width: 0;
-  gap: 2px;
+  gap: 4px;
+  padding: 16px 44px 18px 18px;
 }
-
 .life-animal__copy strong {
-  overflow: hidden;
-  color: var(--ink);
-  font-size: var(--text-record);
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 700 clamp(1.14rem, 1.6vw, 1.5rem)/1.1 var(--font-display);
+  letter-spacing: -0.04em;
 }
-
 .life-animal__copy em {
-  overflow: hidden;
   color: var(--ink-soft);
-  font-size: var(--text-caption);
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.94rem;
+  font-style: normal;
 }
-
 .life-animal__copy small {
+  font-size: 0.78rem;
   color: var(--moss-hover);
-  font-size: var(--text-micro);
   font-weight: 600;
-  letter-spacing: 0.025em;
 }
-
 .life-animal__arrow {
-  color: var(--moss);
-  font-size: 1.15rem;
-  opacity: 0;
-  transition: opacity 140ms ease;
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--surface-selected);
 }
-
-.life-animal:hover .life-animal__arrow,
-.life-animal[aria-pressed="true"] .life-animal__arrow,
-.life-animal:focus-visible .life-animal__arrow {
-  opacity: 1;
+.life-list-empty {
+  grid-column: 1/-1;
 }
-
+.life-browser:has(.life-return:not([hidden])) {
+  max-width: 1000px;
+  margin: auto;
+}
 .life-detail {
-  min-height: 560px;
-  padding: clamp(16px, 2vw, 24px);
+  margin-top: 18px;
 }
-
+.life-detail {
+  padding: clamp(16px, 2vw, 28px);
+}
+.life-detail__heading .life-animal__art {
+  width: 32%;
+  flex: none;
+  border-radius: 12px;
+}
+.life-detail__heading div {
+  flex: 1;
+}
+.life-detail__heading p:last-child {
+  margin: 8px 0 0;
+}
+.life-detail__heading h2:focus {
+  outline: none;
+}
+@media (max-width: 1050px) {
+  .life-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .life-collection__top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .life-search {
+    max-width: none;
+    flex: auto;
+  }
+  .life-era-tab {
+    flex: 1;
+  }
+}
+@media (max-width: 760px) {
+  .life-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .life-page__intro {
+    align-items: start;
+    flex-direction: column;
+  }
+  .life-collection__top {
+    margin-top: 16px;
+  }
+  .life-page .life-era-tab {
+    padding: 0 3px;
+    font-size: 0.87rem;
+  }
+  .life-era-tabs {
+    gap: 0;
+  }
+  .life-animal__copy {
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+  .life-animal__copy em {
+    font-size: 0.82rem;
+  }
+  .life-animal__arrow {
+    display: none;
+  }
+  .life-detail__heading {
+    flex-wrap: wrap;
+  }
+  .life-detail__heading .life-animal__art {
+    width: 100%;
+  }
+  .life-detail {
+    padding: 14px;
+  }
+  .life-map {
+    height: 270px;
+  }
+  .life-sites-list__items {
+    grid-template-columns: 1fr !important;
+  }
+  .life-page__intro p {
+    font-size: 1rem;
+  }
+  .life-animal__art {
+    aspect-ratio: 1.55;
+  }
+}
+@media (max-width: 365px) {
+  .life-page {
+    padding: 12px;
+  }
+  .life-page .life-era-tab {
+    font-size: 0.8rem;
+  }
+  .life-animal__copy strong {
+    font-size: 1rem;
+  }
+}
 .life-detail__heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: 15px;
+  gap: clamp(12px, 2vw, 26px);
+  margin-bottom: 20px;
 }
 
 .life-detail__era {
@@ -377,7 +365,7 @@
 
 .life-map {
   width: 100%;
-  height: clamp(290px, 36vw, 420px);
+  height: clamp(260px, 36vw, 370px);
 }
 
 .life-map-note {
@@ -520,7 +508,6 @@
   font-weight: 600;
 }
 
-.life-detail-empty,
 .life-map-skeleton,
 .life-map-empty,
 .life-map-error,
@@ -532,29 +519,6 @@
   background: linear-gradient(140deg, var(--surface-library), var(--surface-warm));
 }
 
-.life-detail-empty {
-  min-height: 510px;
-  padding: clamp(22px, 5vw, 58px);
-}
-
-.life-detail-empty__icon {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--card);
-  color: var(--moss);
-}
-
-.life-detail-empty h2 {
-  margin: 18px 0 0;
-  color: var(--ink);
-  font: 700 var(--text-dialog) / var(--leading-heading) var(--font-display);
-}
-
-.life-detail-empty p,
 .life-map-empty p,
 .life-map-error p,
 .life-list-empty p {
@@ -621,95 +585,6 @@
 
 .life-list-empty {
   background: var(--surface-warm);
-}
-
-@media (max-width: 1000px) {
-  .life-browser {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .life-list {
-    max-height: min(42dvh, 380px);
-  }
-
-  .life-detail {
-    min-height: 0;
-  }
-
-  .life-detail-empty {
-    min-height: 240px;
-  }
-}
-
-@media (max-width: 700px) {
-  .life-page {
-    padding: 20px 14px 28px;
-  }
-
-  .life-page__intro {
-    align-items: start;
-    flex-direction: column;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
-  }
-
-  .life-page__intro h1 {
-    font-size: clamp(2rem, 9vw, 2.65rem);
-  }
-
-  .life-page__lede {
-    margin-top: 8px;
-    font-size: var(--text-label);
-  }
-
-  .life-collection,
-  .life-detail {
-    padding: 15px;
-  }
-
-  .life-era-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .life-list {
-    max-height: min(46dvh, 360px);
-  }
-
-  .life-map {
-    height: min(64vw, 330px);
-    min-height: 250px;
-  }
-
-  .life-sites-list__items {
-    max-height: 188px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .life-map-skeleton {
-    min-height: 260px;
-  }
-
-  .life-detail-empty {
-    min-height: 210px;
-    padding: 22px;
-  }
-
-  .life-animal {
-    min-height: 68px;
-    grid-template-columns: 50px minmax(0, 1fr) 16px;
-    gap: 9px;
-    padding: 7px;
-  }
-
-  .life-animal__art {
-    width: 50px;
-    height: 48px;
-  }
-
-  .life-animal__art img {
-    width: 42px;
-    height: 35px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
