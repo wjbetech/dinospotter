@@ -1,6 +1,18 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("Russian Paleozoic plants use shared leaf and plant artwork", () => {
+  expect(spriteFor("Rufloria", { phylum: "Peltaspermophyta", taxonOrder: "Vojnovskyales" })).toBe(
+    "leaf",
+  );
+  expect(spriteFor("Samaropsis", { phylum: "Gymnospermae", taxonOrder: "Coniferales" })).toBe(
+    "leaf",
+  );
+  expect(spriteFor("Paracalamites", { phylum: "Sphenophyta", taxonClass: "Sphenopsida" })).toBe(
+    "plant",
+  );
+});
+
 test("insects share broad silhouettes but ant families override winged orders", () => {
   const insect = { phylum: "Arthropoda", taxonClass: "Insecta" };
   for (const taxonOrder of ["Trichoptera", "Diptera", "Hymenoptera"]) {

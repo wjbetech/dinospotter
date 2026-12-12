@@ -126,7 +126,7 @@ const BIRD_ORDERS = new Set([
 ]);
 
 const FERN_ORDERS = new Set(["filicales", "polypodiales", "pteridales"]);
-const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales"]);
+const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales", "coniferales", "vojnovskyales"]);
 
 // Keep rendering detail separate from the broader groups used to select callouts.
 const genusArt = new Map<string, SvgId>(
@@ -258,7 +258,11 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (FERN_ORDERS.has(order) || /polypodiopsida|pteropsida|filicopsida/.test(klass)) return "fern";
   if (LEAF_ORDERS.has(order) || /cycadopsida|ginkgoopsida|pinopsida|magnoliopsida/.test(klass))
     return "leaf";
-  if (/equisetopsida/.test(klass)) return "plant";
+  if (
+    /equisetopsida|sphenopsida/.test(klass) ||
+    ["sphenophyta", "gymnospermae", "peltaspermophyta"].includes(phylum)
+  )
+    return "plant";
   if (klass === "algae") return "plant";
 
   if (phylum === "mollusca") {
