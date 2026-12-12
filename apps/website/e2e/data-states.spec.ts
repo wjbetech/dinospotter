@@ -45,6 +45,19 @@ test("keeps records usable when country outlines fail after map startup", async 
   await expect(page.locator(".card")).toHaveCount(1);
 });
 
+test("keeps records usable after the Explore WebGL context is lost", async ({ page }) => {
+  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response() }));
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  await expect(page.locator("#globe")).toHaveAttribute("data-projection", "mercator");
+  await expect(page.locator("#back-to-globe")).toBeVisible();
+  await page.locator("#globe canvas").evaluate((canvas) => {
+    canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await expect(page.locator(".map-unavailable")).toContainText("Map unavailable");
+  await expect(page.locator("#back-to-globe")).toBeHidden();
+  await expect(page.locator(".card")).toHaveCount(1);
+});
+
 test("shows a compact, accessible loading state while the fossil sample is requested", async ({
   page,
 }) => {

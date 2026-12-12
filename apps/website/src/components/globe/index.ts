@@ -57,7 +57,15 @@ export async function initGlobe(el: HTMLElement) {
     zoom: 1.5,
     attributionControl: false,
   });
+  let failed = false;
   const failMap = () => {
+    if (failed) return;
+    failed = true;
+    const back = el.parentElement?.querySelector<HTMLButtonElement>("#back-to-globe");
+    if (back) {
+      back.hidden = true;
+      back.onclick = null;
+    }
     map.remove();
     el.dispatchEvent(new Event("map-unavailable"));
   };
@@ -222,6 +230,10 @@ export async function initGlobe(el: HTMLElement) {
       let boundaryCode: string | null | undefined;
       let boundaryRequest = 0;
       let cityRequest = 0;
+      map.on("remove", () => {
+        boundaryRequest++;
+        cityRequest++;
+      });
       let focusedGeometry: CountryFeatureCollection["features"] = [];
       const setBaseCountryFilter = (countryCode: string | null) => {
         const filter = countryCode ? (["!=", "ISO2", countryCode] as const) : null;
@@ -392,6 +404,7 @@ export async function initGlobe(el: HTMLElement) {
       const unsubscribe = store.subscribe(sync);
       map.on("remove", unsubscribe);
       map.on("remove", unsubscribeFilteredRecords);
+      map.on("webglcontextlost", failMap);
       map.on("click", (event) => {
         const clickFeatures = focusedGeometry.length
           ? [

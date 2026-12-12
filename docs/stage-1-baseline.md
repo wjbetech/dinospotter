@@ -45,6 +45,8 @@ The current navigation still includes Field guide as a top-level link. The roadm
 
 ## Outstanding hands-on checks
 
+Local Chromium scenarios dispatch a WebGL context loss event after startup. Explore should hide the inactive globe control and keep records available. Prehistoric Life should still allow locality selection. Physical GPU failures and deployed behavior remain unverified.
+
 Phone feedback: the visitor reported that the site looked good overall, with awkward header navigation labels/layout, and requested a hamburger menu beside the title. PR #25 replaces the mobile navigation row with a collapsible menu; reviewed locally at phone widths. Device/browser details and a hands-on review of the updated version are still needed.
 
 Run these on the current deployment and record device, browser, assistive technology, date and any failures:

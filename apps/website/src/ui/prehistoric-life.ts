@@ -380,11 +380,13 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       };
       const placeholderList = renderSiteList(data.records, undefined, onSelect);
       detail.append(placeholderList);
-      let mapController: LifeMap;
-      try {
-        mapController = await createLifeMap(mapElement, data.records, onSelect);
-      } catch {
-        if (selectedSlug !== taxon.slug || controller.signal.aborted) return;
+      const showMapFailure = () => {
+        if (selectedSlug !== taxon.slug || controller.signal.aborted || !mapFrame.isConnected)
+          return;
+        activeMap?.destroy();
+        activeMap = undefined;
+        const currentList = detail.querySelector(".life-sites-list");
+        currentList?.replaceWith(renderSiteList(data.records, undefined, onSelect));
         const failed = document.createElement("div");
         failed.className = "life-map-error";
         failed.setAttribute("role", "status");
@@ -397,6 +399,12 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         failed.append(title, copy, retry);
         mapFrame.replaceWith(failed);
         mapNote.remove();
+      };
+      let mapController: LifeMap;
+      try {
+        mapController = await createLifeMap(mapElement, data.records, onSelect);
+      } catch {
+        showMapFailure();
         return;
       }
       if (selectedSlug !== taxon.slug || controller.signal.aborted) {
@@ -405,6 +413,8 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       }
       activeMap = mapController;
       placeholderList.replaceWith(renderSiteList(data.records, activeMap, onSelect));
+      activeMap.map.on("webglcontextlost", showMapFailure);
+      mapElement.dataset.ready = "true";
       createIcons({ icons, root });
     } catch {
       if (controller.signal.aborted || selectedSlug !== taxon.slug) return;

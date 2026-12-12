@@ -125,6 +125,29 @@ test("keeps locality selection available when map outlines fail", async ({ page 
   await expect(page.locator(".life-selected-site")).toContainText("Second locality");
 });
 
+test("keeps localities selectable after the species map loses its WebGL context", async ({
+  page,
+}) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: [{ id: "occ:1", lat: 45, lng: -110, locality: "Hell Creek" }],
+        recordsReturned: 1,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await expect(page.locator(".life-map")).toHaveAttribute("data-ready", "true");
+  await page.locator(".life-map canvas").evaluate((canvas) => {
+    canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  await page.getByRole("button", { name: /Hell Creek/ }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("Hell Creek");
+});
+
 test("selected species map remains usable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/api/life-occurrences?**", async (route) => {
