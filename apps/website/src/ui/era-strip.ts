@@ -32,7 +32,7 @@ export async function loadBlurbs(): Promise<EpochBlurb[]> {
   }
 }
 
-export function renderEraStrip(active: Era, dots: Record<Era, string>): HTMLElement {
+export function renderEraStrip(active: Era): HTMLElement {
   const group = document.createElement("div");
   group.className = "my-4 flex gap-2";
 
@@ -41,12 +41,32 @@ export function renderEraStrip(active: Era, dots: Record<Era, string>): HTMLElem
 
   for (const era of ["Paleozoic", "Mesozoic", "Cenozoic"] as Era[]) {
     const btn = document.createElement("button");
-    btn.className =
-      "min-h-11 min-w-0 flex-1 rounded-[var(--radius-control)]! border-boundary! bg-surface! px-2! py-2! text-[length:var(--text-caption)]! font-semibold! text-ink! transition-colors hover:border-moss! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[checked=true]:border-moss! aria-[checked=true]:bg-moss! aria-[checked=true]:text-on-moss!";
+    btn.className = "min-w-0 flex-1 transition-colors";
     btn.setAttribute("role", "radio");
     btn.setAttribute("aria-checked", String(era === active));
-    btn.textContent = era;
-    btn.style.setProperty("--era-color", dots[era]);
+    const artwork = { Paleozoic: "marine", Mesozoic: "theropod", Cenozoic: "rhino" };
+    const descriptions = {
+      Paleozoic: "Ancient seas",
+      Mesozoic: "Age of dinosaurs",
+      Cenozoic: "Age of mammals",
+    };
+    btn.dataset.era = era;
+    btn.setAttribute("aria-label", era);
+    btn.innerHTML = `<img aria-hidden="true" alt="" src="/sprites/${artwork[era]}.svg"><span>${era}<small>${descriptions[era]}</small></span>`;
+    btn.addEventListener("keydown", (event) => {
+      const step = ["ArrowDown", "ArrowRight"].includes(event.key)
+        ? 1
+        : ["ArrowLeft", "ArrowUp"].includes(event.key)
+          ? -1
+          : 0;
+      if (!step) return;
+      event.preventDefault();
+      const buttons = Array.from(group.querySelectorAll("button"));
+      const next = buttons[(buttons.indexOf(btn) + step + buttons.length) % buttons.length]!;
+      next.focus();
+      next.click();
+    });
+
     group.append(btn);
     btn.addEventListener("click", () => void selectEra(era));
   }

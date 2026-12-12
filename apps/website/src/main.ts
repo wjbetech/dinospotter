@@ -1,6 +1,7 @@
 // styles
 import "./styles/theme.css";
 import "./styles/tokens.css";
+import "./styles/explore.css";
 import "./styles/tailwind.css";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-700.css";
@@ -143,6 +144,10 @@ if (isPrehistoricLife) {
   loadGlobe();
 
   if (drawer instanceof HTMLElement) {
+    drawer.insertAdjacentHTML(
+      "beforeend",
+      '<label class="scope-label" for="explore-country">Country</label>',
+    );
     drawer.append(
       renderCountryListBox([...COUNTRIES], (c) => {
         const era = store.getState().era;
@@ -158,13 +163,8 @@ if (isPrehistoricLife) {
       }),
     );
 
-    drawer.append(
-      renderEraStrip(store.getState().era, {
-        Paleozoic: "#2F7D62",
-        Mesozoic: "#D9A441",
-        Cenozoic: "#DCEBF5",
-      }),
-    );
+    drawer.insertAdjacentHTML("beforeend", '<span class="scope-label">Geological era</span>');
+    drawer.append(renderEraStrip(store.getState().era));
 
     const workspace = mountWorkspace(drawer);
     window.addEventListener("popstate", () => {
@@ -174,6 +174,7 @@ if (isPrehistoricLife) {
 
     store.subscribe(() => {
       const { payload, status, countryCode, era, dataSource, retryAfterSeconds } = store.getState();
+      drawer.dataset.mode = countryCode ? "records" : "start";
       const nextContext = `${countryCode ?? ""}:${era}`;
       if (nextContext !== currentContext) {
         currentContext = nextContext;
@@ -255,8 +256,9 @@ if (isPrehistoricLife) {
           );
       }
 
-      drawer.querySelectorAll('[role="radio"]').forEach((btn) => {
-        btn.setAttribute("aria-checked", String(!!btn.textContent?.startsWith(era)));
+      drawer.querySelectorAll<HTMLButtonElement>('[role="radio"]').forEach((btn) => {
+        btn.setAttribute("aria-checked", String(btn.dataset.era === era));
+        btn.tabIndex = btn.dataset.era === era ? 0 : -1;
       });
 
       const picker = drawer.querySelector(
@@ -275,7 +277,7 @@ if (isPrehistoricLife) {
           ? [era, payload && `${payload.cards.length} featured fossil groups`]
               .filter(Boolean)
               .join(" · ")
-          : "Choose a country and era to explore its fossil record.";
+          : "Select a country on the globe or choose one below.";
 
       const txn = parseUrl(location.search).txn;
 

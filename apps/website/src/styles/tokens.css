@@ -314,16 +314,6 @@ button:hover {
   border-color: var(--moss);
 }
 
-[role="radio"]::before {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 4px;
-  border-radius: 50%;
-  background: var(--era-color);
-  content: "";
-}
-
 .results-summary,
 .source-note,
 .drawer-intro {

@@ -48,15 +48,25 @@ function bboxFor(coords: unknown): [number, number, number, number] {
 
 export async function initGlobe(el: HTMLElement) {
   await import("maplibre-gl/dist/maplibre-gl.css");
-  const { Map, setWorkerUrl } = await import("maplibre-gl");
+  const { Map, setWorkerUrl, NavigationControl } = await import("maplibre-gl");
   setWorkerUrl((await import("maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url")).default);
+  const overviewZoom = () =>
+    el.id === "home-globe"
+      ? 1.5
+      : Math.log2((Math.min(el.clientWidth, el.clientHeight) * 0.78) / 153);
   const map = new Map({
     container: el,
     style: "/styles/light.json",
     center: [0, 20],
-    zoom: 1.5,
+    zoom: overviewZoom(),
     attributionControl: false,
   });
+  if (el.id === "globe") {
+    map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+    map.on("resize", () => {
+      if (!store.getState().countryCode) map.setZoom(overviewZoom());
+    });
+  }
   let failed = false;
   const failMap = () => {
     if (failed) return;
@@ -347,7 +357,7 @@ export async function initGlobe(el: HTMLElement) {
           if (country) zoomTo(map, bboxFor(country.geometry.coordinates));
           else if (!initialGlobe) {
             const center = returnCenter ?? [0, 20];
-            map.easeTo({ center, zoom: 1.5, duration: zoomDuration() });
+            map.easeTo({ center, zoom: overviewZoom(), duration: zoomDuration() });
             if (returnCenter) el.dataset.globeCenter = returnCenter.join(",");
             returnCenter = null;
           }
