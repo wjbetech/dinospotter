@@ -48,9 +48,9 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
   await expect(
     page.getByRole("heading", { name: "Meet the lives behind the fossils" }),
   ).toBeVisible();
-  await expect(page.locator(".life-animal")).toHaveCount(13);
+  await expect(page.locator(".life-animal")).toHaveCount(31);
   await page.getByRole("button", { name: "Mesozoic", exact: true }).click();
-  await expect(page.locator(".life-animal")).toHaveCount(5);
+  await expect(page.locator(".life-animal")).toHaveCount(11);
   await page.getByRole("searchbox", { name: "Search animals" }).fill("Tyrannosaurus rex");
   await expect(page.locator(".life-animal")).toHaveCount(1);
   await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
@@ -77,7 +77,7 @@ test("search empty state offers a clear recovery action", async ({ page }) => {
   await page.getByRole("searchbox", { name: "Search animals" }).fill("not an animal");
   await expect(page.locator(".life-list-empty")).toContainText("No animals match");
   await page.locator(".life-list-empty").getByRole("button", { name: "Clear search" }).click();
-  await expect(page.locator(".life-animal")).toHaveCount(13);
+  await expect(page.locator(".life-animal")).toHaveCount(31);
 });
 
 test("occurrence failures can retry and recover to the no-mapped-finds state", async ({ page }) => {

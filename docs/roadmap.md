@@ -13,7 +13,7 @@ Explore where fossil finds have been recorded, browse recognizable prehistoric l
 ## Current foundation
 
 - The Explore experience has country/era selection, taxonomy-aware search and filters, map/list synchronization, specimen details, bounded result scrolling, recovery states and present-day fossil coordinates over modern borders.
-- Prehistoric Life is a separate cross-era browsing route with a curated set of 13 taxa, search, era filtering and a bounded occurrence map.
+- Prehistoric Life is a separate cross-era browsing route with a curated set of 31 taxa, search, era filtering and a bounded occurrence map.
 - Saved Finds works in browser-local storage. The site has a muted-green atlas identity, shared design tokens, self-hosted geography and server-side PBDB proxies.
 - PR #22 is merged to `master`. Its recorded verification is 80 unit tests, 34 serial browser scenarios, passing CI `check` and `perf`, successful builds and passing bundle budgets.
 - A Vercel deployment for the current master commit is recorded as READY. That status is not a production journey smoke test.
@@ -76,7 +76,7 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 **Outcome:** Prehistoric Life offers enough verified variety to browse, and expeditions make the catalogue discoverable without replacing free exploration.
 
 - [ ] Audit taxonomy, familiar names, accepted names, era, evidence links, artwork mapping and PBDB occurrence coverage for every candidate. Exclude candidates whose identity or rights cannot be established.
-- [ ] Grow the curated catalogue toward **30 verified taxa, with at least 10 per era**. Treat this as a target, not a promise; record gaps and explain taxa with no mapped occurrence.
+- [x] Include at least 10 species per era with individual silhouettes and [PBDB location evidence](collection-evidence.md).
 - [ ] Create **three short expeditions**, one per era, each with a clear theme, about 4–6 stops, evidence-backed interpretation and a next action.
 - [ ] Connect each expedition stop to a species detail and a location/era map context. Let a visitor save progress locally and resume without a streak or account.
 - [ ] Keep direct search, browse and map exploration available; expeditions remain optional and should not gate the catalogue.

@@ -178,9 +178,21 @@ function renderSiteList(
 function portrait(taxon: PrehistoricTaxon) {
   const art = document.createElement("span");
   art.className = "life-animal__art";
-  art.dataset.scene = ["hallucigenia", "dunkleosteus", "tiktaalik"].includes(taxon.artwork)
+  art.dataset.scene = [
+    "hallucigenia",
+    "dunkleosteus",
+    "tiktaalik",
+    "anomalocaris",
+    "opabinia",
+    "eurypterus",
+    "elrathia",
+    "cephalaspis",
+    "plesiosaurus",
+  ].includes(taxon.artwork)
     ? "sea"
-    : taxon.artwork === "mammoth"
+    : ["mammoth", "woolly-rhino", "steppe-bison", "cave-bear", "megaloceros"].includes(
+          taxon.artwork,
+        )
       ? "ice"
       : "valley";
   const image = new Image();

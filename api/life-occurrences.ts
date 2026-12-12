@@ -85,6 +85,7 @@ export async function GET(request: Request): Promise<Response> {
 
     const rawRecords = (json as { records: RawOccurrence[] }).records;
     const records = rawRecords.flatMap((record) => {
+      if (value(record, "tid") !== tid) return [];
       const lat = numberValue(record, "lat");
       const lng = numberValue(record, "lng");
       if (
