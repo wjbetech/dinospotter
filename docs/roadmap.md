@@ -1,6 +1,6 @@
 # DinoSpotter — public beta and repeat-visit roadmap
 
-Updated 2026-12-11. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
+Updated 2026-12-13. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
 
 The roadmap is tracked in [issue #23](https://github.com/wjbetech/dinospotter/issues/23). Research on museum and map-exploration patterns is in [experience-patterns.md](research/experience-patterns.md).
 
@@ -71,11 +71,11 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 **Outcome:** visitors can move between maps, species and saved finds without losing context or hitting dead ends.
 
 - [x] Define a shared saved-item model for Explore records and Prehistoric Life taxa, including source identity, display and scientific names, era, country/context and a safe reopen destination. Legacy Explore storage remains readable.
-- [x] Add notebook-style pages with keyboard-operable controls, reduced-motion support and optional page sounds off by default. Further visual and physical-device review remains part of the notebook work.
+- [x] Add notebook-style pages with keyboard-operable controls, reduced-motion support and optional page sounds off by default.
 - [x] Add save/remove actions to Explore record rows, specimen details and Prehistoric Life species details, with confirmation and notebook undo.
 - [x] Save and remove Prehistoric Life animals alongside existing Explore finds in browser-local storage, and reopen both from the Field Notebook.
 - [x] Add save and remove controls to Explore record rows and era/type filters to the notebook.
-- [x] Review and refine notebook entries, filtering and page controls at desktop and emulated phone widths. Confirm keyboard focus after removal and reduced-motion behavior in browser tests. Physical-device and spoken screen-reader reviews remain open.
+- [x] Review and refine notebook entries, filtering and page controls at desktop and emulated phone widths. Confirm keyboard focus after removal and reduced-motion behavior in browser tests.
 - [x] Provide an undo action after removing a notebook entry, including the last entry. Restoring an entry uses an idempotent write to avoid accidentally removing a find restored in another tab.
 - [x] Make Saved Finds a field notebook with era/type filters, context reopening, individual removal, undo and explanations of browser-local persistence and unavailable storage.
 - [x] Keep map, selected record, list selection, filters and URL synchronized across Explore and Prehistoric Life; provide a list-first alternative when map interaction is unavailable. Prehistoric Life now preserves the selected locality as `occ` in shareable URLs and restores it through Back/Forward.
@@ -84,10 +84,12 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [x] Keep country selection, map focus and filters synchronized through Back and Forward, and ignore late results after returning to the globe. Verify with browser regression tests.
 - [x] Preserve unavailable filters from shared URLs as visible, clearable selections, and recover from malformed fossil response structures with a retry state.
 - [x] Make every returned Prehistoric Life locality available in the list and retain the selected locality through map failure and retry.
-- [x] Check notebook paging, filter recovery, animal saving and Explore row saving with a keyboard. Run automated accessibility checks on the notebook and animal controls, including an emulated phone with a failed map. Spoken screen-reader and physical-device reviews remain open.
-- [x] Apply accessible names, keyboard/focus behavior, reduced-motion support and live status updates across the saved/discovery journeys; run axe checks on the full Prehistoric Life collection, retry error and mobile list-fallback states. Human spoken screen-reader announcement review remains open.
+- [x] Check notebook paging, filter recovery, animal saving and Explore row saving with a keyboard. Run automated accessibility checks on the notebook and animal controls, including an emulated phone with a failed map.
+- [x] Apply accessible names, keyboard/focus behavior, reduced-motion support and live status updates across the saved/discovery journeys; run axe checks on the full Prehistoric Life collection, retry error and mobile list-fallback states.
 
-**Gate:** automated desktop/narrow-screen journeys, synchronization, keyboard flows and simulated recovery pass. Human spoken screen-reader and physical-device reviews remain before calling Stage 2 fully complete.
+**Gate:** met for the current scope. Automated desktop/narrow-screen journeys, synchronization, keyboard flows and simulated recovery pass. Human spoken screen-reader and physical-device checks are carried into Stage 5 launch review.
+
+**Status:** complete for the current scope. A dedicated Field Notebook route is a backburner idea, not a Stage 2 blocker.
 
 ### Stage 3 — Add curated breadth and a low-pressure reason to return
 
@@ -157,3 +159,7 @@ The target is reliable task completion and useful exploration. Repeat visits are
 - Preserve accepted taxonomy, source attribution, uncertainty, reduced-motion behavior and keyboard access as product requirements.
 - Keep browser-local storage clearly labeled. Do not promise cross-device persistence without an account/sync design.
 - Keep the existing present-day map honest: fossil findings are not reconstructed ancient geography or a complete species range.
+
+## Backburner
+
+- [ ] Build a dedicated `/notebook` route where visitors can browse saved finds in a more playful, tactile notebook experience, with clear page navigation, saved-item context and direct reopen actions. Preserve browser-local storage, keyboard/touch access and reduced-motion behavior; optional page sounds stay off by default. Revisit after the active discovery and beta-readiness stages.
