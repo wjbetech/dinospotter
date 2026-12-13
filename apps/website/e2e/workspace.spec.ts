@@ -203,6 +203,11 @@ test("search, linked selection and persistent saved collection", async ({ page }
   await expect(page.locator('.callout[data-tid="txn:1"]')).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(page.locator(".card")).toHaveCount(2);
+  const rowSave = page.locator('.record-row:has(.card[data-tid="txn:1"]) .record-save');
+  await rowSave.click();
+  await expect(rowSave).toHaveAttribute("aria-pressed", "true");
+  await rowSave.click();
+  await expect(rowSave).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator('.card[data-tid="txn:1"]')).toHaveAttribute("aria-current", "true");
   await page.locator('.card[data-tid="txn:1"]').click();
   await expect(page.locator('.callout[data-tid="txn:1"]')).toHaveAttribute("aria-current", "true");

@@ -1,4 +1,4 @@
-import { selectFind, selectedFind } from "./selection.ts";
+import { selectFind, selectedFind, readSavedFinds, toggleSaved } from "./selection.ts";
 import {
   page,
   spriteFor,
@@ -66,6 +66,12 @@ export async function openCardModal(card: TaxonCard, returnTo: HTMLElement): Pro
 }
 export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): () => void {
   let num = 0;
+  const syncSaves = () =>
+    wrap
+      .querySelectorAll(".record-row")
+      .forEach((row) => row.dispatchEvent(new Event("notebook-sync")));
+  window.addEventListener("saved-finds-change", syncSaves);
+  window.addEventListener("storage", syncSaves);
   const sentinel = document.createElement("div");
   sentinel.classList.add("sentinel");
   function appendNext(): void {
@@ -90,9 +96,15 @@ export function renderCards(wrap: HTMLElement, cards: TaxonCard[]): () => void {
   appendNext();
   wrap.append(sentinel);
   io.observe(sentinel);
-  return () => io.disconnect();
+  return () => {
+    io.disconnect();
+    window.removeEventListener("saved-finds-change", syncSaves);
+    window.removeEventListener("storage", syncSaves);
+  };
 }
 export function renderCard(card: TaxonCard): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "record-row";
   const el = document.createElement("article");
   el.className =
     "card flex min-h-[4.25rem] cursor-pointer items-center gap-3 border-b border-boundary py-2 transition-colors hover:bg-inset focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
@@ -158,5 +170,37 @@ export function renderCard(card: TaxonCard): HTMLElement {
   }
   caption.append(details);
   el.append(figure, caption);
-  return el;
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "record-save";
+  const updateSave = () => {
+    const context = store.getState();
+    const storage = readSavedFinds();
+    const saved = storage.finds.some(
+      (find) =>
+        find.card.tid === card.tid &&
+        find.country === context.countryCode &&
+        find.era === context.era,
+    );
+    save.disabled = !storage.available || !context.countryCode;
+    save.textContent = saved ? "Saved" : "Save";
+    save.setAttribute(
+      "aria-label",
+      `${saved ? "Remove" : "Save"} ${labels.primary} ${saved ? "from" : "to"} notebook`,
+    );
+    save.setAttribute("aria-pressed", String(saved));
+  };
+  save.addEventListener("click", () => {
+    const context = store.getState();
+    if (
+      context.countryCode &&
+      !toggleSaved({ card, country: context.countryCode, era: context.era })
+    ) {
+      save.textContent = "Could not save";
+    } else updateSave();
+  });
+  updateSave();
+  row.addEventListener("notebook-sync", updateSave);
+  row.append(el, save);
+  return row;
 }

@@ -46,4 +46,9 @@ test("turn notebook pages and retain older saved finds", async ({ page }) => {
   await expect(notebook).toContainText("Tyrannosaurus");
   await notebook.getByRole("button", { name: "Previous page" }).click();
   await expect(notebook).toContainText("Theropod");
+  await expect(notebook.getByLabel("Page sounds")).not.toBeChecked();
+  await notebook.getByLabel("Era", { exact: true }).selectOption("Mesozoic");
+  await notebook.getByLabel("Find type").selectOption("prehistoric-life");
+  await expect(notebook).toContainText("Tyrannosaurus");
+  await expect(notebook).not.toContainText("Theropod");
 });

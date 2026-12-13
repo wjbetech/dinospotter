@@ -10,6 +10,35 @@ export function renderSavedFinds(): HTMLElement {
   heading.textContent = "Field notebook";
   const intro = document.createElement("p");
   intro.textContent = "Saved finds stay in this browser. Clearing its site data will remove them.";
+  const options = document.createElement("div");
+  options.className = "notebook-options";
+  const makeFilter = (labelText: string, entries: [string, string][]) => {
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", labelText);
+    for (const [value, text] of entries) select.add(new Option(text, value));
+    label.append(select);
+    options.append(label);
+    return select;
+  };
+  const era = makeFilter("Era", [
+    ["all", "All eras"],
+    ["Paleozoic", "Paleozoic"],
+    ["Mesozoic", "Mesozoic"],
+    ["Cenozoic", "Cenozoic"],
+  ]);
+  const kind = makeFilter("Find type", [
+    ["all", "All finds"],
+    ["explore", "Fossil records"],
+    ["prehistoric-life", "Prehistoric animals"],
+  ]);
+  const soundLabel = document.createElement("label");
+  soundLabel.className = "notebook-sound";
+  const sound = document.createElement("input");
+  sound.type = "checkbox";
+  soundLabel.append(sound, " Page sounds");
+  options.append(soundLabel);
   const page = document.createElement("div");
   page.className = "notebook-page";
   const list = document.createElement("div");
@@ -29,12 +58,17 @@ export function renderSavedFinds(): HTMLElement {
   const pageNumber = document.createElement("span");
   controls.append(previous, pageNumber, next);
   page.append(list, context, controls);
-  section.append(heading, intro, page);
+  section.append(heading, intro, options, page);
   let index = 0;
   let message = "";
   const pageSize = 4;
   const update = () => {
-    const { items, available } = readNotebook();
+    const { items: allItems, available } = readNotebook();
+    const items = allItems.filter(
+      (item) =>
+        (era.value === "all" || item.era === era.value) &&
+        (kind.value === "all" || item.kind === kind.value),
+    );
     list.replaceChildren();
     context.replaceChildren();
     if (!available) {
@@ -79,6 +113,7 @@ export function renderSavedFinds(): HTMLElement {
     if (items.length)
       context.textContent =
         message || `${items.length} saved ${items.length === 1 ? "find" : "finds"}`;
+    else if (allItems.length) context.textContent = "No finds match these filters.";
     else
       context.append(
         renderStatePanel({
@@ -101,15 +136,41 @@ export function renderSavedFinds(): HTMLElement {
         }),
       );
   };
-  previous.addEventListener("click", () => {
-    index--;
+  const turnPage = (direction: number) => {
+    if (sound.checked) {
+      try {
+        const audio = new AudioContext();
+        const buffer = audio.createBuffer(1, audio.sampleRate * 0.12, audio.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++)
+          samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) * 0.025;
+        const source = audio.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audio.destination);
+        source.onended = () => void audio.close();
+        source.start();
+      } catch {
+        /* Sound is optional. */
+      }
+    }
+    index += direction;
     message = "";
     update();
+    list.classList.remove("notebook-turn");
+    void list.offsetWidth;
+    list.classList.add("notebook-turn");
+  };
+  for (const filter of [era, kind])
+    filter.addEventListener("change", () => {
+      index = 0;
+      message = "";
+      update();
+    });
+  previous.addEventListener("click", () => {
+    turnPage(-1);
   });
   next.addEventListener("click", () => {
-    index++;
-    message = "";
-    update();
+    turnPage(1);
   });
   update();
   window.addEventListener("saved-finds-change", update);

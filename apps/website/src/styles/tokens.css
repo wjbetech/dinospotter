@@ -1336,6 +1336,78 @@ button:hover {
   max-width: 56rem;
 }
 
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.record-row .card {
+  min-width: 0;
+  flex: 1;
+}
+.record-save,
+.life-save-button {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #9bad9d;
+  border-radius: 0.6rem;
+  background: #fffef8;
+  color: #173d2b;
+  cursor: pointer;
+}
+.record-save[aria-pressed="true"],
+.life-save-button[aria-pressed="true"] {
+  background: #dcebe0;
+}
+.record-save:focus-visible,
+.life-save-button:focus-visible {
+  outline: 3px solid #287d68;
+  outline-offset: 2px;
+}
+.notebook-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+.notebook-options label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+.notebook-options select {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #9bad9d;
+  border-radius: 0.5rem;
+  background: #fffef8;
+  color: #173d2b;
+}
+.notebook-options .notebook-sound {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+}
+.notebook-turn {
+  transform-origin: left center;
+  animation: notebook-page-turn 250ms ease-out;
+}
+@keyframes notebook-page-turn {
+  from {
+    opacity: 0.5;
+    transform: perspective(900px) rotateY(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notebook-turn {
+    animation: none;
+  }
+}
+
 .notebook-page {
   margin-top: 1.5rem;
   padding: clamp(1.25rem, 4vw, 2.5rem);

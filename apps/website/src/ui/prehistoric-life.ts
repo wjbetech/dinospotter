@@ -103,7 +103,7 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   description.textContent = taxon.description;
   const save = document.createElement("button");
   save.type = "button";
-  save.className = "life-retry-button";
+  save.className = "life-save-button";
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   const updateSave = () => {
