@@ -506,6 +506,91 @@ test("Mesozoic field trip covers six sourced dinosaurs and reaches their fossil 
   await expect(page.getByRole("button", { name: "Take this trip again" })).toBeVisible();
 });
 
+test("Cenozoic field trip covers six sourced mammals and reaches their fossil maps", async ({
+  page,
+}) => {
+  const occurrenceByTaxon: Record<
+    string,
+    { id: string; locality: string; lat: number; lng: number }
+  > = {
+    "txn:46027": {
+      id: "occ:199325",
+      locality: "Limestone River",
+      lat: 56.5,
+      lng: -94.2,
+    },
+    "txn:46515": {
+      id: "occ:197049",
+      locality: "Cumberland Bone Cave",
+      lat: 39.691666,
+      lng: -78.787498,
+    },
+    "txn:83805": {
+      id: "occ:598077",
+      locality: "Sauce Grande River",
+      lat: -38.5,
+      lng: -61.766666,
+    },
+    "txn:83804": {
+      id: "occ:662142",
+      locality: "Garrincho",
+      lat: -8.930833,
+      lng: -42.614445,
+    },
+    "txn:54846": {
+      id: "occ:379917",
+      locality: "Houshuigou",
+      lat: 40.66,
+      lng: 110,
+    },
+    "txn:166623": {
+      id: "occ:866451",
+      locality: "Henschke’s Quarry Cave",
+      lat: -36.965279,
+      lng: 140.766663,
+    },
+  };
+  await page.route("**/api/life-occurrences?**", (route) => {
+    const tid = new URL(route.request().url()).searchParams.get("tid") ?? "";
+    const occurrence = occurrenceByTaxon[tid];
+    return route.fulfill({
+      json: {
+        records: occurrence ? [occurrence] : [],
+        recordsReturned: occurrence ? 1 : 0,
+        capped: false,
+      },
+    });
+  });
+  await page.goto("/prehistoric-life?era=Cenozoic");
+  const tripCard = page.locator('.life-expedition-card:has-text("Meet the giants of the Ice Age")');
+  await expect(tripCard).toBeVisible();
+  await tripCard.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Woolly mammoth");
+  await page.getByRole("button", { name: "See mapped fossil finds" }).click();
+  await expect(page).toHaveURL(/species=woolly-mammoth.*occ=occ%3A199325.*trip=cenozoic-ice-age/);
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Back to field trip" }).click();
+
+  const expectedStops = [
+    ["Saber-toothed cat", "stop=1"],
+    ["Giant ground sloth", "stop=2"],
+    ["Glyptodon", "stop=3"],
+    ["Woolly rhinoceros", "stop=4"],
+    ["Marsupial lion", "stop=5"],
+  ];
+  for (const [name, stop] of expectedStops) {
+    await page.getByRole("button", { name: "Next stop" }).click();
+    await expect(page.locator(".life-expedition-stop")).toContainText(name);
+    await expect(page).toHaveURL(new RegExp("trip=cenozoic-ice-age.*" + stop));
+  }
+  await page.getByRole("button", { name: "See mapped fossil finds" }).click();
+  await expect(page).toHaveURL(/species=thylacoleo.*occ=occ%3A866451.*trip=cenozoic-ice-age/);
+  await page.getByRole("button", { name: "Back to field trip" }).click();
+  await page.getByRole("button", { name: "Finish field trip" }).click();
+  await expect(page.getByRole("status")).toContainText("Field trip complete");
+  await expect(page.getByRole("button", { name: "Take this trip again" })).toBeVisible();
+});
+
 test("field trip explains when browser storage cannot save progress", async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
@@ -552,6 +637,20 @@ test("field trip remains readable and usable on a phone viewport", async ({ page
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(mesoAxe.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Back to animals" }).click();
+  const cenoTrip = page.locator('.life-expedition-card:has-text("Meet the giants of the Ice Age")');
+  await cenoTrip.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-route__list li")).toHaveCount(6);
+  const cenoDimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(cenoDimensions.content).toBeLessThanOrEqual(cenoDimensions.viewport + 1);
+  const cenoAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(cenoAxe.violations).toEqual([]);
 });
 
 test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {
