@@ -98,9 +98,10 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [ ] Audit taxonomy, familiar names, accepted names, era, evidence links, artwork mapping and PBDB occurrence coverage for every candidate. Exclude candidates whose identity or rights cannot be established.
 - [x] Include at least 10 species per era with individual silhouettes and [PBDB location evidence](collection-evidence.md).
 - [x] Build the first short expedition: a four-stop Cambrian seas trip with PBDB-backed occurrences, museum/university interpretation, uncertainty notes and a clear next action.
-- [ ] Add the remaining two short expeditions, one each for the Mesozoic and Cenozoic, with evidence-backed interpretation.
-- [x] Connect the first trip’s stops to matching species details and fossil map contexts; save progress locally with pause, resume, completion and an unavailable-storage fallback.
-- [ ] Repeat the stop-to-map and local-progress workflow for both remaining trips.
+- [x] Add the Mesozoic expedition: six familiar dinosaurs with PBDB-verified fossil records across Jurassic and Cretaceous landscapes, with museum/park references.
+- [ ] Add the final short expedition for the Cenozoic, with evidence-backed interpretation.
+- [x] Connect the first two trips’ stops to matching species details and fossil map contexts; save progress locally with pause, resume, completion and an unavailable-storage fallback.
+- [ ] Repeat the stop-to-map and local-progress workflow for the Cenozoic trip.
 - [ ] Keep direct search, browse and map exploration available; expeditions remain optional and should not gate the catalogue.
 - [ ] Review content for readable common display names alongside accepted scientific names, accurate age language, source citations and honest uncertainty.
 

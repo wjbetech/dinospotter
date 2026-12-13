@@ -83,4 +83,89 @@ export const PREHISTORIC_EXPEDITIONS: readonly PrehistoricExpedition[] = [
       },
     ],
   },
+  {
+    id: "mesozoic-worlds",
+    era: "Mesozoic",
+    title: "Six stops in the age of dinosaurs",
+    subtitle: "Late Jurassic to late Cretaceous · three fossil landscapes",
+    introduction:
+      "Follow six familiar dinosaurs through three fossil-rich landscapes: Wyoming’s Jurassic Morrison Formation, the Cretaceous Gobi Desert, and North Dakota’s Hell Creek Formation. The records span roughly 155 to 66 million years ago. Map pins show documented fossil collections at present-day coordinates, not ancient ranges or coastlines.",
+    stops: [
+      {
+        taxonSlug: "allosaurus",
+        occurrenceId: "occ:149592",
+        place: "Como Bluff, Wyoming, United States",
+        formation: "Morrison Formation · Kimmeridgian–Tithonian",
+        age: "About 154.8–143.1 million years ago",
+        story:
+          "Start with Allosaurus, described by the Natural History Museum of Utah as the most common carnivorous dinosaur in Morrison Formation ecosystems. It introduces one of the major predators in this Jurassic fossil record.",
+        interpretationUrl: "https://nhmu.utah.edu/allosaurus-fragilis",
+        interpretationLabel: "Natural History Museum of Utah · Allosaurus",
+      },
+      {
+        taxonSlug: "stegosaurus",
+        occurrenceId: "occ:219973",
+        place: "Medicine Bow River area, Wyoming, United States",
+        formation: "Morrison Formation · Kimmeridgian–Tithonian",
+        age: "About 154.8–143.1 million years ago",
+        story:
+          "Stegosaurus was a plated plant eater in the Morrison ecosystem. National Park Service fossil records place it among a community that also included long-necked sauropods and large predators.",
+        interpretationUrl: "https://www.nps.gov/dino/learn/nature/morrison-formation.htm",
+        interpretationLabel: "National Park Service · Morrison Formation",
+        mapNote:
+          "PBDB describes this coordinate as a researcher-provided estimate near the Medicine Bow River.",
+      },
+      {
+        taxonSlug: "diplodocus",
+        occurrenceId: "occ:150350",
+        place: "Sheep Creek, Wyoming, United States",
+        formation: "Morrison Formation · Kimmeridgian–Tithonian",
+        age: "About 154.8–143.1 million years ago",
+        story:
+          "Diplodocus brings the giant long-necked sauropods into view. The National Park Service lists Diplodocus among the Morrison Formation’s largest plant-eating dinosaurs.",
+        interpretationUrl: "https://www.nps.gov/dino/learn/nature/morrison-formation.htm",
+        interpretationLabel: "National Park Service · Morrison Formation",
+      },
+      {
+        taxonSlug: "velociraptor",
+        occurrenceId: "occ:220090",
+        place: "Toogreeg Shire, Ömnögovi, Mongolia",
+        formation: "Djadokhta Formation · Late Campanian",
+        age: "About 83.6–72.2 million years ago",
+        story:
+          "Much later, Velociraptor lived in the Gobi region. Its first named fossils were found in Mongolia, and museum research on the animal helped explain the close evolutionary relationship between dinosaurs and birds.",
+        interpretationUrl:
+          "https://www.amnh.org/explore/ology/ology-cards/018-velociraptor-mongoliensis",
+        interpretationLabel: "American Museum of Natural History · Velociraptor",
+        mapNote:
+          "The PBDB locality description places this site west of Bayn Dzak; the coordinate is a broad locality guide.",
+      },
+      {
+        taxonSlug: "triceratops",
+        occurrenceId: "occ:457968",
+        place: "Little Missouri National Grassland, North Dakota, United States",
+        formation: "Hell Creek Formation · Late Maastrichtian",
+        age: "About 72.2–66 million years ago",
+        story:
+          "Triceratops was among the horned plant eaters recorded in Hell Creek rocks near the end of the Cretaceous. Its occurrence record places the locality north of Marmarth and labels the plotted point as an approximate center.",
+        interpretationUrl:
+          "https://naturalhistory.si.edu/education/teaching-resources/paleontology/make-dinosaur-ecosystem-mural/dinosaurs-hell-creek",
+        interpretationLabel: "Smithsonian · Dinosaurs of Hell Creek",
+        mapNote: "PBDB calls this an approximate center, so use the pin as a regional guide.",
+      },
+      {
+        taxonSlug: "tyrannosaurus-rex",
+        occurrenceId: "occ:457806",
+        place: "Bowman County, North Dakota, United States",
+        formation: "Hell Creek Formation · Late Maastrichtian",
+        age: "About 72.2–66 million years ago",
+        story:
+          "T. rex closes the journey in the same broad Hell Creek world. Fossils from this formation record a community of predators and plant eaters; scientists keep refining what individual bones tell us about these animals.",
+        interpretationUrl: "https://www.amnh.org/dinosaurs/tyrannosaurus-rex",
+        interpretationLabel: "American Museum of Natural History · T. rex",
+        mapNote:
+          "This PBDB coordinate is tied to an approximate quarter-section locality in the collection record.",
+      },
+    ],
+  },
 ];
