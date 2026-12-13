@@ -17,6 +17,7 @@ import {
   type PrehistoricTaxon,
 } from "utils";
 import { createLifeMap, type LifeMap, type LifeOccurrence } from "./life-map.ts";
+import { readNotebook, toggleLifeSaved } from "./notebook-storage.ts";
 import "../styles/prehistoric-life.css";
 
 type LifeEraFilter = LifeEra | "all";
@@ -100,7 +101,35 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   source.innerHTML = '<i data-lucide="external-link" aria-hidden="true"></i>';
   const description = document.createElement("p");
   description.textContent = taxon.description;
-  copy.append(description);
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "life-retry-button";
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  const updateSave = () => {
+    const notebook = readNotebook();
+    const saved = notebook.items.some(
+      (item) => item.kind === "prehistoric-life" && item.slug === taxon.slug,
+    );
+    save.disabled = !notebook.available;
+    save.textContent = notebook.available
+      ? saved
+        ? "Remove from notebook"
+        : "Save to notebook"
+      : "Saving unavailable";
+    save.setAttribute("aria-pressed", String(saved));
+  };
+  updateSave();
+  save.addEventListener("click", () => {
+    if (toggleLifeSaved(taxon)) {
+      updateSave();
+      status.textContent =
+        save.getAttribute("aria-pressed") === "true"
+          ? "Saved to your notebook."
+          : "Removed from your notebook.";
+    } else status.textContent = "Browser storage is unavailable. Please try again.";
+  });
+  copy.append(description, save, status);
   heading.append(portrait(taxon), copy, source);
   return heading;
 }

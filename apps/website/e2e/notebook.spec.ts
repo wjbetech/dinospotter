@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+
+test("save an animal, reopen it from the notebook and remove it", async ({ page }) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),
+  );
+  await page.goto("/prehistoric-life?species=tyrannosaurus-rex");
+  await page.getByRole("button", { name: "Save to notebook" }).click();
+  await expect(page.getByRole("button", { name: "Remove from notebook" })).toBeVisible();
+  await page.goto("/explore#saved-finds");
+  const notebook = page.locator("#saved-finds");
+  await expect(notebook).toContainText("Tyrannosaurus");
+  await notebook.getByRole("link", { name: /Tyrannosaurus/ }).click();
+  await expect(page).toHaveURL(/prehistoric-life\?species=tyrannosaurus-rex/);
+  await expect(page.getByRole("button", { name: "Remove from notebook" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove from notebook" }).click();
+  await page.goto("/explore#saved-finds");
+  await expect(page.locator("#saved-finds")).toContainText("No finds saved yet");
+});
+
+test("turn notebook pages and retain older saved finds", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "dinospotter:saved:v1",
+      JSON.stringify([
+        { card: { tid: "txn:1", tna: "Theropoda", sites: [] }, country: "US", era: "Mesozoic" },
+      ]),
+    );
+    localStorage.setItem(
+      "dinospotter:notebook:life:v1",
+      JSON.stringify([
+        "hallucigenia",
+        "dunkleosteus",
+        "tiktaalik",
+        "dimetrodon",
+        "tyrannosaurus-rex",
+      ]),
+    );
+  });
+  await page.goto("/explore#saved-finds");
+  const notebook = page.locator("#saved-finds");
+  await expect(notebook).toContainText("Page 1 of 2");
+  await expect(notebook).toContainText("Theropod");
+  await notebook.getByRole("button", { name: "Next page" }).click();
+  await expect(notebook).toContainText("Page 2 of 2");
+  await expect(notebook).toContainText("Tyrannosaurus");
+  await notebook.getByRole("button", { name: "Previous page" }).click();
+  await expect(notebook).toContainText("Theropod");
+});

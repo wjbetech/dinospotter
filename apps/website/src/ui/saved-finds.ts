@@ -1,36 +1,44 @@
-import { taxonNameLabels } from "utils";
-import { readSavedFinds, toggleSaved } from "./selection.ts";
-import { serializeUrl, type Era } from "../url.ts";
+import { readNotebook, removeNotebookItem } from "./notebook-storage.ts";
+import { notebookItemUrl } from "./notebook-model.ts";
 import { renderStatePanel } from "./state-panel.ts";
-import { notebookItemFromFind, notebookItemUrl } from "./notebook-model.ts";
 
 export function renderSavedFinds(): HTMLElement {
-  const section = document.createElement("div");
+  const section = document.createElement("section");
   section.id = "saved-finds";
-
-  const eyebrow = document.createElement("p");
-  eyebrow.className = "eyebrow";
-  eyebrow.textContent = "Your collection";
-
+  section.className = "field-notebook";
   const heading = document.createElement("h2");
-  heading.textContent = "Saved finds";
-
-  const introduction = document.createElement("p");
-  introduction.textContent =
-    "Saved finds stay in this browser. Clearing its site data will remove them.";
-
+  heading.textContent = "Field notebook";
+  const intro = document.createElement("p");
+  intro.textContent = "Saved finds stay in this browser. Clearing its site data will remove them.";
+  const page = document.createElement("div");
+  page.className = "notebook-page";
   const list = document.createElement("div");
   list.className = "saved-list";
   const context = document.createElement("div");
   context.className = "saved-context";
-  section.append(eyebrow, heading, introduction, list, context);
-
-  let storageMessage = "";
-  const updateSaved = () => {
-    const { finds, available } = readSavedFinds();
+  context.setAttribute("role", "status");
+  const controls = document.createElement("nav");
+  controls.className = "notebook-controls";
+  controls.setAttribute("aria-label", "Notebook pages");
+  const previous = document.createElement("button");
+  previous.type = "button";
+  previous.textContent = "Previous page";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.textContent = "Next page";
+  const pageNumber = document.createElement("span");
+  controls.append(previous, pageNumber, next);
+  page.append(list, context, controls);
+  section.append(heading, intro, page);
+  let index = 0;
+  let message = "";
+  const pageSize = 4;
+  const update = () => {
+    const { items, available } = readNotebook();
     list.replaceChildren();
     context.replaceChildren();
     if (!available) {
+      controls.hidden = true;
       context.append(
         renderStatePanel({
           kind: "error",
@@ -42,70 +50,69 @@ export function renderSavedFinds(): HTMLElement {
       );
       return;
     }
-    for (const find of finds) {
+    const pages = Math.max(1, Math.ceil(items.length / pageSize));
+    index = Math.min(index, pages - 1);
+    controls.hidden = items.length === 0;
+    previous.disabled = index === 0;
+    next.disabled = index === pages - 1;
+    pageNumber.textContent = `Page ${index + 1} of ${pages}`;
+    for (const item of items.slice(index * pageSize, (index + 1) * pageSize)) {
       const row = document.createElement("div");
       row.className = "saved-list-item";
       const link = document.createElement("a");
-      const notebookItem = notebookItemFromFind(find);
-      link.href = notebookItem
-        ? (notebookItemUrl(notebookItem) ?? "/explore")
-        : `?${serializeUrl(find.country, find.era as Era, find.card.tid)}`;
-      const labels = taxonNameLabels(find.card);
-      link.textContent = `${labels.primary}${labels.scientific ? ` (${labels.scientific})` : ""} · ${find.country} · ${find.era}`;
+      link.href = notebookItemUrl(item) ?? "/prehistoric-life";
+      link.textContent = `${item.displayName}${item.scientificName !== item.displayName ? ` (${item.scientificName})` : ""} · ${item.kind === "explore" ? `${item.country} · ` : ""}${item.era}`;
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "saved-list-remove";
       remove.textContent = "Remove";
-      remove.setAttribute("aria-label", `Remove ${labels.primary} from saved finds`);
+      remove.setAttribute("aria-label", `Remove ${item.displayName} from saved finds`);
       remove.addEventListener("click", () => {
-        storageMessage = toggleSaved(find)
-          ? ""
-          : "Browser storage refused the change. Check your browser settings and try again.";
-        updateSaved();
+        message = removeNotebookItem(item)
+          ? `${item.displayName} removed.`
+          : "Browser storage refused the change. Try again.";
+        update();
       });
       row.append(link, remove);
       list.append(row);
     }
-
-    if (finds.length) {
-      context.textContent = `${finds.length} saved ${finds.length === 1 ? "find" : "finds"}`;
-      if (storageMessage) {
-        context.append(
-          renderStatePanel({
-            kind: "error",
-            icon: "CircleAlert",
-            title: "Could not update saved finds",
-            description: storageMessage,
-          }),
-        );
-      }
-      return;
-    }
-
-    context.append(
-      renderStatePanel({
-        kind: "saved-empty",
-        icon: "Bookmark",
-        title: "No finds saved yet",
-        description: "Save a fossil from its specimen view and it will be kept in this browser.",
-        actions: [
-          {
-            label: "Choose a country",
-            onClick: () => {
-              const picker = document.querySelector<HTMLSelectElement>(
-                'select[aria-label="Country"]',
-              );
-              picker?.scrollIntoView({ behavior: "smooth", block: "center" });
-              picker?.focus({ preventScroll: true });
+    if (items.length)
+      context.textContent =
+        message || `${items.length} saved ${items.length === 1 ? "find" : "finds"}`;
+    else
+      context.append(
+        renderStatePanel({
+          kind: "saved-empty",
+          icon: "Bookmark",
+          title: "No finds saved yet",
+          description: "Save a fossil or prehistoric animal to add it to your notebook.",
+          actions: [
+            {
+              label: "Choose a country",
+              onClick: () => {
+                const picker = document.querySelector<HTMLSelectElement>(
+                  'select[aria-label="Country"]',
+                );
+                picker?.scrollIntoView({ behavior: "smooth", block: "center" });
+                picker?.focus({ preventScroll: true });
+              },
             },
-          },
-        ],
-      }),
-    );
+          ],
+        }),
+      );
   };
-
-  updateSaved();
-  window.addEventListener("saved-finds-change", updateSaved);
-  window.addEventListener("storage", updateSaved);
+  previous.addEventListener("click", () => {
+    index--;
+    message = "";
+    update();
+  });
+  next.addEventListener("click", () => {
+    index++;
+    message = "";
+    update();
+  });
+  update();
+  window.addEventListener("saved-finds-change", update);
+  window.addEventListener("storage", update);
   return section;
 }
