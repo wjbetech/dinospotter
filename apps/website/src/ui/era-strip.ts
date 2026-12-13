@@ -81,6 +81,14 @@ export function renderEraStrip(active: Era, onPick: (era: Era) => void = selectE
   return group;
 }
 
+export function selectCountry(countryCode: string): void {
+  const state = store.getState();
+  if (state.countryCode === countryCode) return;
+  history.pushState(null, "", `?${serializeUrl(countryCode, state.era)}`);
+  store.setState({ countryCode, payload: null, status: "loading", dataSource: null });
+  void selectEra(state.era, false);
+}
+
 export async function selectEra(era: Era, pushHistory = true): Promise<void> {
   const { countryCode } = store.getState();
   const sequence = store.nextSeq();

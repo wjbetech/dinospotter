@@ -1,5 +1,73 @@
 import { expect, test } from "@playwright/test";
 
+test("switching countries preserves the previous search when navigating back", async ({ page }) => {
+  await page.route("**/api/occs?*", (route) => {
+    const cc = new URL(route.request().url()).searchParams.get("cc");
+    return route.fulfill({
+      json: {
+        cc,
+        era: "Mesozoic",
+        cards: [
+          { tid: "txn:1", tna: "Theropoda", eag: 100, lag: 90, sites: [{ lat: 35, lng: 128 }] },
+        ],
+      },
+    });
+  });
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  const search = page.getByRole("searchbox", { name: "Search records" });
+  await page.locator('.card[data-tid="txn:1"]').waitFor();
+  await search.fill("Theropoda");
+  await expect(page).toHaveURL(/q=Theropoda/);
+  await page.getByLabel("Country").selectOption("US");
+  await expect(page).toHaveURL(/cc=US/);
+  await expect(search).toHaveValue("");
+  await expect(page.locator("#globe")).toHaveAttribute("data-country", "US");
+  await page.goBack();
+  await expect(page).toHaveURL(/cc=KR.*q=Theropoda/);
+  await expect(search).toHaveValue("Theropoda");
+  await expect(page.getByLabel("Country")).toHaveValue("KR");
+  await expect(page.locator("#globe")).toHaveAttribute("data-country", "KR");
+  await page.goForward();
+  await expect(page.getByLabel("Country")).toHaveValue("US");
+  await expect(search).toHaveValue("");
+  await expect(page.locator("#globe")).toHaveAttribute("data-country", "US");
+});
+
+test("returning to the globe ignores a late country response", async ({ page }) => {
+  let release!: () => void;
+  let started!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const requested = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  await page.route("**/api/occs?*", async (route) => {
+    started();
+    await waiting;
+    await route.fulfill({
+      json: {
+        cc: "KR",
+        era: "Mesozoic",
+        cards: [
+          { tid: "txn:1", tna: "Theropoda", eag: 100, lag: 90, sites: [{ lat: 35, lng: 128 }] },
+        ],
+      },
+    });
+  });
+  await page.goto("/explore?cc=KR&era=Mesozoic", { waitUntil: "domcontentloaded" });
+  await requested;
+  const back = page.locator("#back-to-globe");
+  await expect(back).toBeVisible();
+  await back.click();
+  const response = page.waitForResponse((result) => result.url().includes("/api/occs?"));
+  release();
+  await response;
+  await expect(page.getByLabel("Country")).toHaveValue("");
+  await expect(page).not.toHaveURL(/cc=/);
+  await expect(page.locator('.card[data-tid="txn:1"]')).toHaveCount(0);
+});
+
 test("a saved record absent from the current sample has a clear recovery path", async ({
   page,
 }) => {

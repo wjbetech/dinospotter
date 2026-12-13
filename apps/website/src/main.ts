@@ -22,7 +22,7 @@ import { renderSkeleton } from "./ui/skeleton.ts";
 import { renderCountryListBox } from "./ui/country-listbox.ts";
 import { renderEraStrip } from "./ui/era-strip.ts";
 import { renderBadge } from "./ui/badge.ts";
-import { selectEra } from "./ui/era-strip.ts";
+import { selectCountry, selectEra } from "./ui/era-strip.ts";
 import { copyFor } from "./ui/states.ts";
 import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
@@ -173,16 +173,8 @@ if (isPrehistoricLife) {
     );
     drawer.append(
       renderCountryListBox([...COUNTRIES], (c) => {
-        const era = store.getState().era;
-        workspace.clearFilters();
         loadGlobe();
-        store.setState({
-          countryCode: c.countryCode,
-          payload: null,
-          status: "loading",
-          dataSource: null,
-        });
-        void selectEra(era);
+        selectCountry(c.countryCode);
       }),
     );
 

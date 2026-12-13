@@ -10,4 +10,6 @@ Reviewed 13 December 2026 against PR #27. Automated scenarios exercise controlle
 | Prehistoric Life | Empty search, occurrence failure and retry, no mapped finds, missing outlines and simulated WebGL loss preserve locality access | `prehistoric-life.spec.ts`                               |
 | Notebook         | Empty collection, filters and reset, save/reopen/remove/undo, unavailable storage and cross-tab restoration                     | `notebook.spec.ts`, `workspace.spec.ts`                  |
 
+Country-switch tests also check that Back and Forward restore the picker, map focus and previous search. Returning to the globe invalidates a pending country request.
+
 The simulated scenarios cover desktop browsers and selected narrow viewports. A saved Explore record absent from the current sample now offers a return to available records. Continue broader keyboard, physical-device and spoken screen-reader review, including announcements during history changes. Map and URL synchronization remains open until those cases are assessed.
