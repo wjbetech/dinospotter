@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("a failed startup never shows Explore on the homepage and can be retried", async ({
+  page,
+}) => {
+  await page.route("**/src/main.ts*", (route) => route.abort(), { times: 1 });
+  await page.goto("/");
+  await expect(page.locator("#startup")).toBeVisible();
+  await expect(page.locator("#drawer")).toBeHidden();
+  await page.getByRole("link", { name: "Reload page" }).click({ timeout: 12000 });
+  await expect(page.locator("#home")).toBeVisible();
+  await expect(page.locator("#startup")).toHaveCount(0);
+  await expect(page.locator("#drawer")).toBeHidden();
+});
+
 test("the explorer loads city labels only after a country is selected", async ({ page }) => {
   const placeRequests: string[] = [];
   page.on("request", (request) => {

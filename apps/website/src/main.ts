@@ -54,6 +54,7 @@ function syncNavigation(): void {
 }
 window.addEventListener("hashchange", syncNavigation);
 syncNavigation();
+document.getElementById("startup")?.remove();
 if (isHome) {
   document.body.classList.add("is-home");
   const home = document.querySelector<HTMLElement>("#home")!;
@@ -96,15 +97,14 @@ shareButton?.addEventListener("click", async () => {
 });
 if (isPrehistoricLife) {
   document.body.classList.add("is-prehistoric-life");
-  const app = document.querySelector<HTMLElement>("#app");
   const page = document.querySelector<HTMLElement>("#prehistoric-life");
-  if (app) app.hidden = true;
   if (page)
     void import("./ui/prehistoric-life.ts").then(({ mountPrehistoricLife }) =>
       mountPrehistoricLife(page),
     );
 } else if (!isHome) {
-  const app = document.querySelector("#app")!;
+  const app = document.querySelector<HTMLElement>("#app")!;
+  app.hidden = false;
   if (!app.querySelector("#drawer")) {
     app.insertAdjacentHTML("beforeend", `<aside id="drawer"></aside>`);
   }

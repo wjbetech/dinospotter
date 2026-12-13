@@ -10,8 +10,46 @@
       content="Explore fossil discoveries by country and era with DinoSpotter."
     />
     <title>DinoSpotter — A fossil field guide</title>
+    <style>
+      /* This must work before the module graph (including app styles) arrives. */
+      #app[hidden] {
+        display: none !important;
+      }
+      #startup {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.75rem;
+        background: #f2f5ed;
+        color: #194b3c;
+        font:
+          1rem system-ui,
+          sans-serif;
+      }
+      #startup strong {
+        font-size: 1.6rem;
+      }
+      #startup a {
+        color: inherit;
+        padding: 0.75rem;
+        animation: show-retry 0s 6s backwards;
+      }
+      @keyframes show-retry {
+        from {
+          visibility: hidden;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="startup">
+      <strong>DinoSpotter</strong>
+      <span role="status">Loading the atlas…</span>
+      <a href="">Reload page</a>
+      <noscript>Enable JavaScript to explore the atlas.</noscript>
+    </div>
     <div id="header-mount"></div>
     <main id="home" class="home-screen" hidden>
       <section class="valley">
@@ -54,7 +92,7 @@
         </div>
       </section>
     </main>
-    <main id="app">
+    <main id="app" hidden>
       <section id="map-panel" aria-label="Fossil map">
         <div id="globe" role="region" aria-label="Interactive fossil map"></div>
         <button id="back-to-globe" class="map-control" type="button" hidden>
