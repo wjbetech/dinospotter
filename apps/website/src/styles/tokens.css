@@ -614,6 +614,11 @@ button:hover {
   --art-color: var(--art-trace);
 }
 
+:is(.taxon-art, .callout-art):is(
+  [data-kind="ostracod"],
+  [data-kind="graptolite"],
+  [data-kind="decapod"]
+),
 .taxon-art[data-kind="brachiopod"],
 .taxon-art[data-kind="bryozoan"],
 .taxon-art[data-kind="coral"],

@@ -77,6 +77,9 @@ function categoryForArtwork(kind: SvgId): FossilCategory {
   if (
     [
       "invertebrate",
+      "ostracod",
+      "graptolite",
+      "decapod",
       "ammonite",
       "bivalve",
       "gastropod",

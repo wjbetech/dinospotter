@@ -1,6 +1,16 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("shared invertebrate sprites follow diagnostic ranks", () => {
+  expect(spriteFor("Example", { taxonClass: "Ostracoda" })).toBe("ostracod");
+  expect(spriteFor("Example", { taxonOrder: "Graptoloidea" })).toBe("graptolite");
+  expect(spriteFor("Example", { phylum: "Arthropoda", taxonOrder: "Decapoda" })).toBe("decapod");
+  expect(spriteFor("Example", { phylum: "Arthropoda", taxonClass: "Malacostraca" })).toBe(
+    "fallback",
+  );
+  expect(spriteFor("Example", { phylum: "Mollusca", taxonOrder: "Nautilida" })).toBe("ammonite");
+});
+
 test("diagnostic fossil orders reuse shared silhouettes without guessing from broad classes", () => {
   const arthropod = { phylum: "Arthropoda", taxonClass: "Artiopoda" };
   expect(spriteFor("Ptychagnostus", { ...arthropod, taxonOrder: "Agnostida" })).toBe(

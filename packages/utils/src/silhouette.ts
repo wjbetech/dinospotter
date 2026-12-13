@@ -55,6 +55,9 @@ export type SvgId =
   | "fern"
   | "leaf"
   | "invertebrate"
+  | "ostracod"
+  | "graptolite"
+  | "decapod"
   | "ant"
   | "winged-insect"
   | "insect"
@@ -266,8 +269,14 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     return "plant";
   if (klass === "algae") return "plant";
   if (phylum === "coniferophyta" || phylum === "ginkgophyta") return "plant";
+  if (klass === "ostracoda") return "ostracod";
+  if (order === "graptoloidea" || klass === "graptolithina") return "graptolite";
+  if (order === "decapoda" && phylum === "arthropoda") return "decapod";
+  // The spiral sprite represents a coiled shell, including coiled nautiloids.
   if (
     [
+      "nautilida",
+      "clymeniida",
       "goniatitida",
       "agoniatitida",
       "prolecanitida",
