@@ -134,7 +134,21 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
     }
     if (!res.ok) throw new Error("upstream");
     const response = (await res.json()) as SitePayload;
-    if (!Array.isArray(response.cards)) throw new Error("schema");
+    const usableCards = (value: unknown): value is SitePayload["cards"] =>
+      Array.isArray(value) &&
+      value.every(
+        (card) =>
+          card &&
+          typeof card === "object" &&
+          typeof card.tid === "string" &&
+          typeof card.tna === "string" &&
+          Array.isArray(card.sites),
+      );
+    if (
+      !usableCards(response.cards) ||
+      (response.records !== undefined && !usableCards(response.records))
+    )
+      throw new Error("schema");
     const edgeStale = res.headers.get("x-vercel-cache")?.toUpperCase() === "STALE";
     const payload = {
       ...response,

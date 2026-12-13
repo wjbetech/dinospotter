@@ -1,5 +1,20 @@
 import { expect, test } from "@playwright/test";
 
+test("malformed fossil responses show recovery instead of breaking the workspace", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route("**/api/occs?*", (route) => {
+    requests++;
+    return route.fulfill({ json: requests === 1 ? { cards: [], records: "invalid" } : response() });
+  });
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  const error = page.locator(".workspace-results .state-panel--error");
+  await expect(error).toContainText("Could not load fossil records");
+  await error.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator(".card")).toHaveCount(1);
+});
+
 const response = (overrides: Record<string, unknown> = {}) => ({
   cc: "KR",
   era: "Mesozoic",

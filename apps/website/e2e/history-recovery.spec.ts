@@ -1,5 +1,31 @@
 import { expect, test } from "@playwright/test";
 
+test("shared filters absent from the current sample remain visible and can be cleared", async ({
+  page,
+}) => {
+  await page.route("**/api/occs?*", (route) =>
+    route.fulfill({
+      json: {
+        cc: "KR",
+        era: "Mesozoic",
+        cards: [
+          { tid: "txn:1", tna: "Theropoda", eag: 100, lag: 90, sites: [{ lat: 35, lng: 128 }] },
+        ],
+      },
+    }),
+  );
+  await page.goto("/explore?cc=KR&era=Mesozoic&category=plant&formation=Lost+Formation");
+  await expect(page.getByText("No matching fossil records")).toBeVisible();
+  await expect(page.getByLabel("Fossil group")).toHaveValue("plant");
+  await expect(page.getByLabel("Geological formation")).toHaveValue("Lost Formation");
+  await expect(page.getByLabel("Fossil group").locator("option:checked")).toContainText(
+    "not in this sample",
+  );
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).not.toHaveURL(/category=|formation=/);
+  await expect(page.locator('.card[data-tid="txn:1"]')).toBeVisible();
+});
+
 test("switching countries preserves the previous search when navigating back", async ({ page }) => {
   await page.route("**/api/occs?*", (route) => {
     const cc = new URL(route.request().url()).searchParams.get("cc");
