@@ -105,14 +105,7 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   return heading;
 }
 
-function renderSiteDetails(site: LifeOccurrence | null): HTMLElement {
-  const details = document.createElement("p");
-  details.className = "life-selected-site";
-  details.setAttribute("aria-live", "polite");
-  if (!site) {
-    details.textContent = "Select a point on the map or a locality below to inspect a fossil find.";
-    return details;
-  }
+function updateSiteDetails(details: HTMLElement, site: LifeOccurrence): void {
   details.textContent = [
     locationLabel(site),
     site.formation,
@@ -123,7 +116,14 @@ function renderSiteDetails(site: LifeOccurrence | null): HTMLElement {
   ]
     .filter(Boolean)
     .join(" · ");
-  return details;
+  if (site.sourceUrl) {
+    const source = document.createElement("a");
+    source.href = site.sourceUrl;
+    source.target = "_blank";
+    source.rel = "noreferrer";
+    source.textContent = "View PBDB collection data (text)";
+    details.append(" · ", source);
+  }
 }
 
 function renderSiteList(
@@ -401,12 +401,15 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       if (data.capped) summary.textContent += " · showing a sample";
       detail.append(summary);
 
-      let siteDetails = renderSiteDetails(null);
+      const siteDetails = document.createElement("p");
+      siteDetails.className = "life-selected-site";
+      siteDetails.setAttribute("aria-live", "polite");
+      siteDetails.setAttribute("aria-atomic", "true");
+      siteDetails.textContent =
+        "Select a point on the map or a locality below to inspect a fossil find.";
       detail.append(siteDetails);
       const onSelect = (site: LifeOccurrence) => {
-        const nextDetails = renderSiteDetails(site);
-        siteDetails.replaceWith(nextDetails);
-        siteDetails = nextDetails;
+        updateSiteDetails(siteDetails, site);
         detail.querySelectorAll<HTMLButtonElement>(".life-site-row").forEach((row) => {
           row.setAttribute("aria-pressed", String(row.dataset.siteId === site.id));
         });

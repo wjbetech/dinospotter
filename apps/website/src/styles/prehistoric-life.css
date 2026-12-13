@@ -503,6 +503,7 @@
 }
 
 .life-source-note a,
+.life-selected-site a,
 .life-map-popup a {
   color: var(--moss-hover);
   font-weight: 600;

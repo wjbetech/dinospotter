@@ -31,6 +31,23 @@ test("a failed startup never shows Explore on the homepage and can be retried", 
   await expect(page.locator("#drawer")).toBeHidden();
 });
 
+test("a missing collection module offers a reload at the original URL", async ({ page }) => {
+  await page.route("**/src/ui/prehistoric-life.ts*", (route) => route.fulfill({ status: 503 }), {
+    times: 1,
+  });
+  await page.goto("/prehistoric-life?era=Cenozoic", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Reload page" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search animals" })).toBeVisible();
+  await expect(page).toHaveURL(/era=Cenozoic/);
+});
+
+test("home keeps atlas navigation when the decorative globe fails", async ({ page }) => {
+  await page.route("**/src/components/globe/index.ts*", (route) => route.fulfill({ status: 503 }));
+  await page.goto("/");
+  await expect(page.locator("#home-globe")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open the atlas" })).toBeVisible();
+});
+
 test("the explorer loads city labels only after a country is selected", async ({ page }) => {
   const placeRequests: string[] = [];
   page.on("request", (request) => {

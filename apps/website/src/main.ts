@@ -58,28 +58,32 @@ if (isHome) {
   const home = document.querySelector<HTMLElement>("#home")!;
   home.hidden = false;
   const globe = home.querySelector<HTMLElement>("#home-globe")!;
-  void import("./components/globe/index.ts").then(async ({ initGlobe }) => {
-    const map = await initGlobe(globe);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let active = true;
-    map.on("remove", () => {
-      active = false;
-    });
-    let last = performance.now();
-    const rotate = (now: number) => {
-      if (active) {
-        if (document.visibilityState !== "visible") last = now;
-        else if (now - last >= 32) {
-          const elapsed = Math.min(now - last, 200);
-          map.setCenter([map.getCenter().lng + elapsed * 0.006, 20]);
-          globe.dataset.longitude = String(map.getCenter().lng);
-          last = now;
+  const hideGlobe = () => globe.remove();
+  globe.addEventListener("map-unavailable", hideGlobe, { once: true });
+  void import("./components/globe/index.ts")
+    .then(async ({ initGlobe }) => {
+      const map = await initGlobe(globe);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let active = true;
+      map.on("remove", () => {
+        active = false;
+      });
+      let last = performance.now();
+      const rotate = (now: number) => {
+        if (active) {
+          if (document.visibilityState !== "visible") last = now;
+          else if (now - last >= 32) {
+            const elapsed = Math.min(now - last, 200);
+            map.setCenter([map.getCenter().lng + elapsed * 0.006, 20]);
+            globe.dataset.longitude = String(map.getCenter().lng);
+            last = now;
+          }
+          requestAnimationFrame(rotate);
         }
-        requestAnimationFrame(rotate);
-      }
-    };
-    requestAnimationFrame(rotate);
-  });
+      };
+      requestAnimationFrame(rotate);
+    })
+    .catch(hideGlobe);
 }
 const shareButton = document.querySelector<HTMLButtonElement>("#share-view-button");
 shareButton?.addEventListener("click", async () => {
@@ -97,9 +101,19 @@ if (isPrehistoricLife) {
   document.body.classList.add("is-prehistoric-life");
   const page = document.querySelector<HTMLElement>("#prehistoric-life");
   if (page)
-    void import("./ui/prehistoric-life.ts").then(({ mountPrehistoricLife }) =>
-      mountPrehistoricLife(page),
-    );
+    void import("./ui/prehistoric-life.ts")
+      .then(({ mountPrehistoricLife }) => mountPrehistoricLife(page))
+      .catch(() => {
+        const title = document.createElement("h1");
+        title.textContent = "Prehistoric Life couldn’t load";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "home-cta";
+        retry.textContent = "Reload page";
+        retry.addEventListener("click", () => location.reload());
+        page.replaceChildren(title, retry);
+        page.hidden = false;
+      });
 } else if (!isHome) {
   const app = document.querySelector<HTMLElement>("#app")!;
   app.hidden = false;

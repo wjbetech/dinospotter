@@ -109,7 +109,13 @@ test("keeps locality selection available when map outlines fail", async ({ page 
     route.fulfill({
       json: {
         records: [
-          { id: "occ:1", lat: 45, lng: -110, locality: "First locality" },
+          {
+            id: "occ:1",
+            lat: 45,
+            lng: -110,
+            locality: "First locality",
+            sourceUrl: "https://paleobiodb.org/data1.2/colls/single.txt?id=col:11917&show=full",
+          },
           { id: "occ:2", lat: 46, lng: -104, locality: "Second locality" },
         ],
         recordsReturned: 2,
@@ -122,8 +128,11 @@ test("keeps locality selection available when map outlines fail", async ({ page 
   await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
   await page.getByRole("button", { name: /First locality/ }).click();
   await expect(page.locator(".life-selected-site")).toContainText("First locality");
+  const source = page.locator(".life-selected-site a");
+  await expect(source).toHaveAttribute("href", /colls\/single\.txt\?id=col:11917/);
   await page.getByRole("button", { name: /Second locality/ }).click();
   await expect(page.locator(".life-selected-site")).toContainText("Second locality");
+  await expect(source).toHaveCount(0);
 });
 
 test("keeps localities selectable after the species map loses its WebGL context", async ({

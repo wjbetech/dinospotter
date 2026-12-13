@@ -1,5 +1,15 @@
 # Stage 1 production baseline
 
+## PR 25 review, 13 December 2026
+
+The protected preview returned Home, Explore and Prehistoric Life HTML. US Mesozoic and T. rex occurrence endpoints returned 200. An invalid era returned 400. These are HTTP checks, not post-merge production sign-off.
+
+On local Chromium with touch emulation at 820 × 1180, Get started opened Explore. Selecting the US, recovering from an empty search and opening T. rex worked. Escape returned focus to the record. Saving, reopening from Saved Finds and removing the find succeeded. Field Guide opened and the Prehistoric Life search led to a selectable T. rex locality. No horizontal overflow or page exceptions were observed at the final step.
+
+The walkthrough exposed a missing collection link during map initialization. The selected locality now provides its own link and updates the existing live region. The map-failure test covers switching to a locality without a source. PBDB taxon 54833 and collection 11917 text endpoints returned 200 on the development network.
+
+Additional browser checks cover loss of the decorative globe module and retrying the Prehistoric Life module at the original URL. The startup failure test now waits for the intercepted request failure rather than the entire load event.
+
 Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser. Vercel records production deployment `1a821c9` as READY. This is an initial walkthrough, not the full Stage 1 smoke or physical-device review.
 
 ## Observed journeys
