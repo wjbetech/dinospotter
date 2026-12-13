@@ -55,10 +55,16 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 - [x] Confirm current beta navigation and browser-local saves. Cross-page saving is planned. Expedition flows remain proposals in [journey contracts](journey-contracts.md).
 - [x] Exercise the emulated tablet journey across Home, Explore, specimen details, Saved Finds, Field Guide and Prehistoric Life, including locality evidence without a working map.
 - [x] Document PBDB data attribution and the 2026 user guide's CC0 and citation guidance. Individual artwork provenance remains under review.
-- [ ] Complete the desktop, tablet and mobile baseline with hands-on phone performance, spoken screen-reader testing and measured device timings. See [Stage 1 findings](stage-1-baseline.md).
-- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner. [Current evidence and decisions](stage-1-baseline.md#public-beta-boundaries-current-evidence-and-decisions-still-needed) are recorded; rights, privacy copy and operational checks remain open.
+      Stage 1 is wrapped up for now by the owner's decision. The remaining work is deferred, not verified or complete. See [Stage 1 findings](stage-1-baseline.md) for existing evidence.
 
-**Gate:** every primary route has a checked production smoke path, every journey has named success and recovery states, and open launch risks have an owner and verification method.
+#### Deferred Stage 1 backlog
+
+- [ ] Complete spoken screen-reader checks and measured physical-device performance testing.
+- [ ] Finish [artwork provenance and rights review](artwork-provenance.md), recording evidence or replacing assets whose origins cannot be established.
+- [ ] Publish suitable privacy and feedback information, and verify the chosen indexing policy before a public beta.
+- [ ] Verify production analytics intake after the follow-up fix is deployed, hosting quotas and alert availability, and rehearse rollback.
+
+The owner approved the production domain, browser-local saves, GitHub Issues for feedback, and repository-owner incident and rollback responsibility. Deferring these checks permits Stage 2 work to begin and does not signify public-beta readiness.
 
 ### Stage 2 — Make discovery and saved context work as one application
 
