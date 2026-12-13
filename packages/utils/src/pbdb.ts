@@ -1,6 +1,7 @@
 import type { Era } from "./timescale.ts";
 
 export interface FossilSite {
+  plantPart?: string;
   oid: string;
   tid: string;
   tna: string;
@@ -20,6 +21,7 @@ export interface FossilSite {
 }
 
 export interface TaxonCard {
+  plantPart?: string;
   tid: string;
   tna: string;
   commonName?: string;
@@ -86,9 +88,46 @@ export function buildOccsUrls(cc: string, era: Era): string[] {
   const normalizedCc = normalizeCc(cc);
   return ERA_PERIODS[era].map(
     (period) =>
-      `https://paleobiodb.org/data1.2/occs/list.json?cc=${normalizedCc}&interval=${period}&limit=500&show=coords,ident,strat,class`,
+      `https://paleobiodb.org/data1.2/occs/list.json?cc=${normalizedCc}&interval=${period}&limit=500&show=coords,ident,strat,class,plant`,
   );
 }
+
+export const dinosaurGroups = [
+  ["Theropoda", "theropod"],
+  ["Sauropoda", "sauropod"],
+  ["Ornithischia", "ornithischian"],
+] as const;
+
+export function dinosaurQuery(cc: string, clade: string) {
+  const query = new URL("https://paleobiodb.org/data1.2/occs/list.json");
+  query.search = new URLSearchParams({
+    cc: normalizeCc(cc),
+    interval: "Mesozoic",
+    base_name: clade,
+    limit: "250",
+    show: "coords,ident,strat,class",
+  }).toString();
+  return query;
+}
+
+function rankName(value: unknown) {
+  const name = str(value).trim();
+  return /^NO_\w+_SPECIFIED$/i.test(name) ? "" : name;
+}
+
+// PBDB also reports "unassigned" and marine palynomorphs in this field.
+const plantParts = new Set([
+  "microspore",
+  "megaspore",
+  "pollen",
+  "seed/fruit",
+  "leaf",
+  "wood",
+  "plant debris",
+  "fertile axis",
+  "sterile axis",
+  "non-seed repro",
+]);
 
 export function parseOccs(json: { records: Record<string, unknown>[] }): ParsedOccurrences {
   let dropped = 0;
@@ -124,10 +163,14 @@ export function parseOccs(json: { records: Record<string, unknown>[] }): ParsedO
       lng,
       lat,
       sfm: str(r.sfm ?? ""),
-      phylum: str(r.phl ?? ""),
-      taxonClass: str(r.cll ?? ""),
-      taxonOrder: str(r.odl ?? ""),
-      taxonFamily: str(r.fml ?? ""),
+      plantPart: [r.pl1, r.pl2]
+        .flatMap((value) => str(value).toLowerCase().split(","))
+        .map((part) => part.trim())
+        .find((part) => plantParts.has(part)),
+      phylum: rankName(r.phl),
+      taxonClass: rankName(r.cll),
+      taxonOrder: rankName(r.odl),
+      taxonFamily: rankName(r.fml),
       rank: r.rnk == null || !Number.isFinite(Number(r.rnk)) ? undefined : Number(r.rnk),
       taxonFlags: str(r.flg ?? ""),
     });
@@ -194,6 +237,7 @@ export function groupByTid(rows: FossilSite[]): TaxonCard[] {
     sfm: pickSfm(sites.map((site) => site.sfm)),
     sites,
     verifiedGroup: sites.find((site) => site.verifiedGroup)?.verifiedGroup,
+    plantPart: pickFreq(sites.map((site) => site.plantPart ?? "").filter(Boolean)) || undefined,
     phylum: pickFreq(sites.map((site) => site.phylum ?? "").filter(Boolean)),
     taxonClass: pickFreq(sites.map((site) => site.taxonClass ?? "").filter(Boolean)),
     taxonOrder: pickFreq(sites.map((site) => site.taxonOrder ?? "").filter(Boolean)),

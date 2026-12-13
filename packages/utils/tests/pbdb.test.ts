@@ -1,4 +1,7 @@
 import { expect, test } from "vite-plus/test";
+import { leaders } from "../src/leaders.ts";
+import { spriteFor } from "../src/silhouette.ts";
+import { taxonCategory } from "../src/taxon-category.ts";
 import {
   buildOccsUrls,
   normalizeCc,
@@ -23,7 +26,31 @@ test("buildOccsUrls: Mesozoic → 3 URLs with cc=UK", () => {
     expect(url).toContain("show=coords,ident,strat");
   }
   expect(urls[0]).toContain("interval=Triassic");
-  expect(urls[0]).toContain("show=coords,ident,strat,class");
+  expect(urls[0]).toContain("show=coords,ident,strat,class,plant");
+});
+
+test("plant evidence survives grouping without treating ambiguous material as a plant", () => {
+  const base = {
+    tid: "txn:384249",
+    tna: "Dibolisporites",
+    eag: 413,
+    lag: 410,
+    lng: -3,
+    lat: 55,
+    phl: "NO_PHYLUM_SPECIFIED",
+    cll: "NO_CLASS_SPECIFIED",
+  };
+  const grouped = (...records: Record<string, unknown>[]) =>
+    groupByTid(parseOccs({ records: records.map((r) => ({ ...base, ...r })) }).rows)[0]!;
+  const spore = grouped({ pl1: "unassigned" }, { pl1: "microspore" });
+  expect(spriteFor(spore.tna, spore)).toBe("plant");
+  const [callout] = leaders([spore]);
+  expect(spriteFor(spore.tna, callout!)).toBe("plant");
+  expect(taxonCategory(spore)).toBe("plant");
+  const unknown = grouped({ pl1: "marine palyn" }, { pl1: "unassigned" });
+  expect(spriteFor(unknown.tna, unknown)).toBe("fallback");
+  const shell = grouped({}, {}, { phl: "Mollusca", cll: "Bivalvia", pl1: "microspore" });
+  expect(spriteFor(shell.tna, shell)).toBe("bivalve");
 });
 
 test("parseOccs carries PBDB taxonomy hints", () => {

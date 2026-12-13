@@ -29,7 +29,7 @@ export function createStore(initial: {
     if (cache.size > 12) cache.delete(cache.keys().next().value!);
   }
 
-  const VERSION = "v6";
+  const VERSION = "v7";
 
   function storageKey(key: string) {
     return `dinospotter:${VERSION}:${key}`;

@@ -78,6 +78,7 @@ export type SvgId =
   | "fallback";
 
 export interface TaxonHints {
+  plantPart?: string;
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
@@ -264,6 +265,11 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   )
     return "plant";
   if (klass === "algae") return "plant";
+  if (phylum === "coniferophyta" || phylum === "ginkgophyta") return "plant";
+  if (["goniatitida", "agoniatitida", "prolecanitida", "phylloceratida"].includes(order))
+    return "ammonite";
+  if (["placodermi", "acanthodii", "pteraspidomorpha", "thelodonti"].includes(klass))
+    return "marine";
 
   if (phylum === "mollusca") {
     if (klass === "bivalvia") return "bivalve";
@@ -314,6 +320,7 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     }
   }
 
+  if (!phylum && !klass && hints?.plantPart) return hints.plantPart === "leaf" ? "leaf" : "plant";
   if (/ammon|lithacocer|franconit|usselicer|turrilit/.test(name)) return "ammonite";
   if (/gastropod/.test(name)) return "gastropod";
   if (

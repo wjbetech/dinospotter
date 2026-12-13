@@ -1,6 +1,25 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("higher ranks cover fossil groups without matching individual genus names", () => {
+  expect(spriteFor("Sample", { phylum: "Coniferophyta" })).toBe("plant");
+  expect(spriteFor("Sample", { taxonClass: "Placodermi" })).toBe("marine");
+  expect(
+    spriteFor("Sample", {
+      phylum: "Mollusca",
+      taxonClass: "Cephalopoda",
+      taxonOrder: "Goniatitida",
+    }),
+  ).toBe("ammonite");
+  expect(
+    spriteFor("Sample", {
+      phylum: "Mollusca",
+      taxonClass: "Cephalopoda",
+      taxonOrder: "Orthocerida",
+    }),
+  ).toBe("fallback");
+});
+
 test("Russian Paleozoic plants use shared leaf and plant artwork", () => {
   expect(spriteFor("Rufloria", { phylum: "Peltaspermophyta", taxonOrder: "Vojnovskyales" })).toBe(
     "leaf",
