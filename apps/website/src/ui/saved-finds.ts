@@ -230,9 +230,11 @@ export function renderSavedFinds(): HTMLElement {
     });
   previous.addEventListener("click", () => {
     turnPage(-1);
+    if (previous.disabled) next.focus();
   });
   next.addEventListener("click", () => {
     turnPage(1);
+    if (next.disabled) previous.focus();
   });
   update();
   window.addEventListener("saved-finds-change", update);

@@ -82,6 +82,7 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.
 - [x] Audit automated recovery coverage and add regression checks for specimen history navigation and late responses. See [Stage 2 recovery audit](stage-2-recovery-audit.md) for remaining gaps.
 - [x] Keep country selection, map focus and filters synchronized through Back and Forward, and ignore late results after returning to the globe. Verify with browser regression tests.
+- [x] Check notebook paging, filter recovery, animal saving and Explore row saving with a keyboard. Run automated accessibility checks on the notebook and animal controls, including an emulated phone with a failed map. Spoken screen-reader and physical-device reviews remain open.
 - [ ] Apply accessible names, keyboard/focus behavior, reduced-motion support, contrast and screen-reader status announcements to the complete journeys.
 
 **Gate:** a first-time visitor can complete each core journey using keyboard and touch, save across routes, leave and reopen in the same browser, and recover from missing data or a failed request.

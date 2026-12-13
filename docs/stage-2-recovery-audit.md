@@ -12,4 +12,6 @@ Reviewed 13 December 2026 against PR #27. Automated scenarios exercise controlle
 
 Country-switch tests also check that Back and Forward restore the picker, map focus and previous search. Returning to the globe invalidates a pending country request.
 
+`notebook-accessibility.spec.ts` checks keyboard paging and focus at page boundaries, filter recovery, animal saving and Explore row saving when the map is unavailable on an emulated phone. Automated axe checks cover the notebook and animal detail heading. These checks do not establish what a screen reader announces.
+
 The simulated scenarios cover desktop browsers and selected narrow viewports. A saved Explore record absent from the current sample now offers a return to available records. Continue broader keyboard, physical-device and spoken screen-reader review, including announcements during history changes. Map and URL synchronization remains open until those cases are assessed.
