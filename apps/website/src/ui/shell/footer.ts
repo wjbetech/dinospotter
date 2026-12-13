@@ -16,7 +16,7 @@ export function renderFooter(isHome: boolean, isPrehistoricLife = false): void {
     </div>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <a class="${footerLink}" href="https://paleobiodb.org/">Paleobiology Database</a>
-      <a class="${footerLink}" href="/geo/ATTRIBUTION.md">Map sources</a>
+      <a class="${footerLink}" href="/geo/ATTRIBUTION.md">Data and map sources</a>
       ${isHome ? "" : `<a class="${footerLink}" href="#map-panel">Back to map <i class="inline-block size-4 align-[-0.15em]" data-lucide="arrow-up" aria-hidden="true"></i></a>`}
     </div>
   `;

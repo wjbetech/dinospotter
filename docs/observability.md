@@ -10,7 +10,7 @@ The website includes Vercel Web Analytics only for a Vercel production build. Th
 
 Vercel describes Web Analytics as anonymous and aggregated, without third-party cookies or cross-site identifiers. Its documented event data can still include a short-lived request hash, timestamp, coarse location, device/browser information and referrer origin. See [Vercel Web Analytics privacy details](https://vercel.com/docs/analytics/privacy-policy). The site should explain its analytics and browser-local storage behavior in public-facing privacy information before a public beta.
 
-**Verification status:** the production code path and route allowlist are present. Production event intake has not been confirmed after PR #22; do not infer visitor counts from the deployment state.
+Production 7fd32a6 disables automatic tracking without requesting an initial page view. The follow-up production build queued one explicit path-only view in Chromium and Firefox. Automated browsers are filtered. After deployment, use a regular browser to verify one request per fresh document, no additional requests on filter changes and matching dashboard intake.
 
 ### API health
 

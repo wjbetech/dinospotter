@@ -1,5 +1,29 @@
-import { expect, test } from "vite-plus/test";
-import { redactAnalyticsEvent } from "./analytics.ts";
+import { expect, test, vi } from "vite-plus/test";
+import { inject, pageview } from "@vercel/analytics";
+import { redactAnalyticsEvent, startAnalytics } from "./analytics.ts";
+
+vi.mock("@vercel/analytics", () => ({ inject: vi.fn(), pageview: vi.fn() }));
+
+test("only the first recognized document queues a path-only view", () => {
+  const location = new URL("https://dinospotter.example/private?cc=US");
+  vi.stubGlobal("window", { location });
+  try {
+    startAnalytics();
+    expect(inject).not.toHaveBeenCalled();
+    location.pathname = "/explore";
+    startAnalytics();
+    location.hash = "#saved-finds";
+    startAnalytics();
+    expect(inject).toHaveBeenCalledExactlyOnceWith({
+      mode: "production",
+      disableAutoTrack: true,
+      beforeSend: redactAnalyticsEvent,
+    });
+    expect(pageview).toHaveBeenCalledExactlyOnceWith({ path: "/explore" });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 test("analytics page views omit country, era, selection and fragment state", () => {
   const event = redactAnalyticsEvent({

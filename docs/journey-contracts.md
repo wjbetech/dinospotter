@@ -1,6 +1,6 @@
 # Stage 1 journey contracts
 
-Updated 2026-12-11. These contracts turn the roadmap's proposed flows into reviewable implementation targets. Existing behavior and future work are called out separately. They are not a record of user confirmation or completed screen-reader/device review.
+Updated 2026-12-13. The owner approved the current navigation and browser-local saves for beta. Cross-page saving is planned.
 
 ## Explore a place
 
@@ -38,6 +38,5 @@ Updated 2026-12-11. These contracts turn the roadmap's proposed flows into revie
 
 ## Verification still required
 
-- Production smoke of share links, saved-entry reopen/remove, source destinations and browser Back across journeys.
-- Live screen-reader testing of announcements, focus order and recovery; physical-device performance and touch review.
-- Product confirmation of the proposed navigation, cross-route saving and expedition choices before treating them as decided.
+- Live screen-reader testing of announcements, focus order and recovery; physical-device performance measurements.
+- Confirm expedition choices before implementation.

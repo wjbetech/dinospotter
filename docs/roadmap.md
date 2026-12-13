@@ -50,14 +50,21 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 **Outcome:** one accurate readiness picture, agreed user journeys and explicit acceptance checks before adding more features.
 
 - [x] Reconcile readiness, observability and roadmap documents against `master`; keep shipped evidence separate from pending checks. Performance measurements remain historical evidence in [`perf-budget.md`](perf-budget.md) and still need a fresh-device baseline.
-- [ ] Run a production smoke pass for home, Explore, Prehistoric Life and Saved Finds; verify navigation, query handling, data/API failure recovery and source links. [Stage 1 findings](stage-1-baseline.md) record matching PBDB text records and save/reopen/remove behavior on preview `e194bc8`; production-after-merge and cross-network checks remain open.
-- [x] Exercise local map recovery for missing modules, failed outlines and simulated WebGL context loss after startup. Verify deployed behavior during the production smoke pass.
-- [ ] Review and confirm the proposed flow map above. Draft page states, transitions and state ownership are documented in [journey-contracts.md](journey-contracts.md); unknown-country/era recovery and Saved Finds navigation were reviewed on preview `1ed6a95`, while product confirmation and other recovery checks remain open.
+- [x] Verify primary journeys, shared URLs, source links and simulated recovery on production after PR #25. See [Stage 1 findings](stage-1-baseline.md).
+- [x] Exercise local map recovery for missing modules, failed outlines and simulated WebGL context loss after startup. Repeated context-loss simulations on production.
+- [x] Confirm current beta navigation and browser-local saves. Cross-page saving is planned. Expedition flows remain proposals in [journey contracts](journey-contracts.md).
 - [x] Exercise the emulated tablet journey across Home, Explore, specimen details, Saved Finds, Field Guide and Prehistoric Life, including locality evidence without a working map.
-- [ ] Complete the desktop, tablet and mobile baseline with hands-on phone performance, spoken screen-reader testing and cross-network source access. See [Stage 1 findings](stage-1-baseline.md).
-- [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner. [Current evidence and decisions](stage-1-baseline.md#public-beta-boundaries-current-evidence-and-decisions-still-needed) are recorded; ownership and decisions remain open.
+- [x] Document PBDB data attribution and the 2026 user guide's CC0 and citation guidance. Individual artwork provenance remains under review.
+      Stage 1 is wrapped up for now by the owner's decision. The remaining work is deferred, not verified or complete. See [Stage 1 findings](stage-1-baseline.md) for existing evidence.
 
-**Gate:** every primary route has a checked production smoke path, every journey has named success and recovery states, and open launch risks have an owner and verification method.
+#### Deferred Stage 1 backlog
+
+- [ ] Complete spoken screen-reader checks and measured physical-device performance testing.
+- [ ] Finish [artwork provenance and rights review](artwork-provenance.md), recording evidence or replacing assets whose origins cannot be established.
+- [ ] Publish suitable privacy and feedback information, and verify the chosen indexing policy before a public beta.
+- [ ] Verify production analytics intake after the follow-up fix is deployed, hosting quotas and alert availability, and rehearse rollback.
+
+The owner approved the production domain, browser-local saves, GitHub Issues for feedback, and repository-owner incident and rollback responsibility. Deferring these checks permits Stage 2 work to begin and does not signify public-beta readiness.
 
 ### Stage 2 — Make discovery and saved context work as one application
 

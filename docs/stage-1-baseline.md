@@ -1,5 +1,14 @@
 # Stage 1 production baseline
 
+## Production after PR #25, 13 December 2026
+
+Vercel served master 7fd32a6 at dinospotter.vercel.app. [Master CI](https://github.com/wjbetech/dinospotter/actions/runs/49070613862) passed.
+
+- Desktop Firefox and Chromium tablet emulation passed Home to Explore, US search and empty recovery, T. rex details, Escape focus return, save/reopen/remove, Field Guide and Prehistoric Life locality selection. PBDB taxon 54833 and collection 11917 returned matching text records.
+- Chromium restored US Mesozoic from Share view and browser Back. Invalid country and era recovered. Keyboard and accessibility-tree checks covered the named dialog and empty results.
+- At phone width with reduced motion, simulated a 503 then retried successfully for South Korea. Simulated context loss preserved Explore records and locality evidence. Blocking storage disabled saves.
+- The owner confirmed the mobile menu, US T. rex source and Prehistoric Life locality on a phone over cellular. Visual and touch only. Device and browser unspecified.
+
 ## PR 25 review, 13 December 2026
 
 The protected preview returned Home, Explore and Prehistoric Life HTML. US Mesozoic and T. rex occurrence endpoints returned 200. An invalid era returned 400. These are HTTP checks, not post-merge production sign-off.
@@ -26,15 +35,6 @@ Checked 2026-12-11 against `https://dinospotter.vercel.app` on a desktop browser
 - A malformed Explore link with country `ZZ` previously displayed it as a country and requested records. Preview commit `00a91ac` returned to the country picker and removed the country and taxon from the URL, but displayed Mesozoic while the retained URL said Cenozoic. Preview `1ed6a95` displayed the picker with Cenozoic selected; a local browser test also verifies no occurrence request.
 - Field Guide and Saved Finds links from another page previously lost their section anchor on Explore initialization. PR #25 preserves the anchor and scrolls to the rendered section; local browser checks cover both links, their current navigation state and visible destination. On preview `1ed6a95`, Saved Finds navigation reached its visible section with the anchor preserved.
 
-## Still to check
-
-- Search, filter, share, back navigation, saved-item reopening/removal and source destinations across the main journeys.
-- No-results, missing map data, API failure, retry and unavailable-storage paths; production failures must be simulated safely rather than disrupting the live service.
-- Tablet and mobile layouts, keyboard and screen-reader interaction, reduced motion and a representative physical-device performance baseline.
-- Production analytics intake, operational ownership, public-facing privacy/contact information, indexing intent and content/artwork rights.
-
-The current navigation still includes Field guide as a top-level link. The roadmap's proposed navigation and expedition/field-notebook flows remain design proposals, not implemented or user-confirmed behavior.
-
 ## Mobile and recovery follow-up
 
 - At a 390 × 844 emulated viewport on production, the US map, horizontal callout rail and T. rex specimen dialog rendered; the dialog was scrollable and could be closed.
@@ -55,9 +55,9 @@ The current navigation still includes Field guide as a top-level link. The roadm
 
 ## Outstanding hands-on checks
 
-Local Chromium scenarios dispatch a WebGL context loss event after startup. Explore should hide the inactive globe control and keep records available. Prehistoric Life should still allow locality selection. Physical GPU failures and deployed behavior remain unverified.
+Local Chromium scenarios dispatch a WebGL context loss event after startup. Explore should hide the inactive globe control and keep records available. Prehistoric Life should still allow locality selection. Physical GPU failure remains untested.
 
-Phone feedback: the visitor reported that the site looked good overall, with awkward header navigation labels/layout, and requested a hamburger menu beside the title. PR #25 replaces the mobile navigation row with a collapsible menu; reviewed locally at phone widths. Device/browser details and a hands-on review of the updated version are still needed.
+Phone feedback: the visitor reported that the site looked good overall, with awkward header navigation labels/layout, and requested a hamburger menu beside the title. PR #25 replaces the mobile navigation row with a collapsible menu; reviewed locally at phone widths. The owner subsequently verified the menu on production.
 
 Run these on the current deployment and record device, browser, assistive technology, date and any failures:
 
@@ -69,11 +69,9 @@ These checks are not yet complete. Viewport emulation and accessibility-tree ins
 
 ## Public-beta boundaries: current evidence and decisions still needed
 
-| Area                | Evidence                                                                                                                   | Next decision or check                                                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Domain and indexing | The Vercel production site responds at `dinospotter.vercel.app`; the document has a title and description.                 | Confirm intended public domain and indexing policy before adding canonical metadata, sitemap or robots rules.               |
-| Privacy and contact | The footer describes aggregate analytics and browser-local saves.                                                          | Confirm a contact/feedback destination and publish a fuller explanation that matches actual analytics and storage behavior. |
-| Sources and rights  | Geography sources, Natural Earth terms and MapLibre license are documented in Map sources; specimen sources identify PBDB. | Review PBDB data terms and each artwork asset's provenance; verify source access outside the current network.               |
-| Operations          | Vercel hosts the website and proxy functions; logs and aggregate analytics are described in the observability runbook.     | Verify actual production intake, quotas and alert availability; name an incident owner and exercise rollback.               |
-
-These are outstanding decisions, not completed release gates.
+| Area                | Evidence                                                                                     | Next decision or check                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Domain and indexing | Owner chose dinospotter.vercel.app and a hold on indexing.                                   | Verify indexing controls before beta. No policy changes in this review.                               |
+| Privacy and contact | Owner approved browser-local saves and GitHub Issues for feedback.                           | Publish privacy information and feedback guidance that avoids personal data.                          |
+| Sources and rights  | PBDB data attribution follows the 2026 user guide. Phone source access passed over cellular. | Complete the [artwork provenance review](artwork-provenance.md).                                      |
+| Operations          | Repository owner handles incidents and approves rollbacks.                                   | Verify analytics intake, hosting quotas and alerts. Rehearse rollback on a non-production deployment. |
