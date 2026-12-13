@@ -1,6 +1,24 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("plant ranks cover fossil stems without assuming every -phyton is a plant", () => {
+  expect(spriteFor("Psilophyton princeps", { phylum: "Psilophytophyta" })).toBe("plant");
+  expect(spriteFor("Spirophyton", {})).not.toBe("plant");
+  expect(spriteFor("Gordonophyton", { phylum: "Cyanobacteria" })).not.toBe("plant");
+});
+
+test("reuse body plans only for diagnostic fossil ranks", () => {
+  expect(spriteFor("Sample", { taxonClass: "Osteostraci" })).toBe("cephalaspis");
+  expect(spriteFor("Sample", { taxonClass: "Eurypterida" })).toBe("eurypterus");
+  expect(spriteFor("Sample", { taxonClass: "Myriapoda" })).toBe("arthropleura");
+  expect(spriteFor("Sample", { taxonClass: "Cyclostomi", taxonOrder: "Conodontophorida" })).toBe(
+    "conodont",
+  );
+  expect(spriteFor("Sample", { taxonClass: "Tentaculita", taxonOrder: "Microconchida" })).not.toBe(
+    "cone-shell",
+  );
+});
+
 test("distinct shell and arachnid forms keep separate artwork", () => {
   expect(spriteFor("Sample", { taxonClass: "Scaphopoda" })).toBe("cone-shell");
   expect(spriteFor("Sample", { taxonOrder: "Helcionellida" })).toBe("cap-shell");

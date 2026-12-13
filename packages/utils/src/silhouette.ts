@@ -207,7 +207,10 @@ export function spriteFor(
   if (specific) return specific;
   const phylum = hints.phylum?.trim().toLowerCase();
   const klass = hints.taxonClass?.trim().toLowerCase();
-  if (klass === "conodonta") return "conodont";
+  if (klass === "conodonta" || order === "conodontophorida") return "conodont";
+  if (klass === "osteostraci") return "cephalaspis";
+  if (klass === "eurypterida") return "eurypterus";
+  if (klass === "myriapoda") return "arthropleura";
   if (klass === "bacillariophyceae") return "diatom";
   if (phylum === "foraminifera" || order === "foraminifera") return "foram";
   if (phylum === "radiolaria" || phylum === "radiozoa" || klass === "polycystinea")
@@ -279,24 +282,57 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
       "coniferophyta",
       "ginkgophyta",
       "magnoliophyta",
+      "psilophytophyta",
+      "lycopodophyta",
+      "pteridospermophyta",
+      "marchantiophyta",
+      "cycadeoideophyta",
+      "equisetophyta",
+      "zosterophyllophyta",
+      "aneurophytophyta",
+      "progymnospermophyta",
+      "isoetophyta",
+      "gnetophyta",
+      "anthocerophyta",
     ].includes(phylum)
   )
     return "plant";
   if (
     phylum === "hyolitha" ||
     klass === "scaphopoda" ||
-    ["orthocerida", "pseudorthocerida", "endocerida", "tentaculitida"].includes(order)
+    [
+      "orthocerida",
+      "pseudorthocerida",
+      "endocerida",
+      "tentaculitida",
+      "actinocerida",
+      "bactritida",
+      "dissidocerida",
+      "nowakiida",
+      "homoctenida",
+      "volynitida",
+      "conulariida",
+    ].includes(order) ||
+    (klass === "tentaculita" && family === "styliolinidae")
   )
     return "cone-shell";
   if (klass === "ostracoda") return "ostracod";
-  if (order === "helcionellida" || order === "patellogastropoda") return "cap-shell";
+  if (klass === "tergomya" || order === "helcionellida" || order === "patellogastropoda")
+    return "cap-shell";
   if (order === "araneae" || order === "trigonotarbida") return "spider";
-  if (order === "graptoloidea" || klass === "graptolithina") return "graptolite";
+  if (
+    order === "graptoloidea" ||
+    klass === "graptolithina" ||
+    (klass === "pterobranchia" && order === "dendroidea")
+  )
+    return "graptolite";
   if (order === "decapoda" && phylum === "arthropoda") return "decapod";
   // The spiral sprite represents a coiled shell, including coiled nautiloids.
   if (
     [
       "nautilida",
+      "tarphycerida",
+      "barrandeocerida",
       "clymeniida",
       "goniatitida",
       "agoniatitida",
@@ -311,7 +347,7 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     return "marine";
 
   if (phylum === "mollusca") {
-    if (klass === "bivalvia") return "bivalve";
+    if (klass === "bivalvia" || klass === "rostroconchia") return "bivalve";
     if (klass === "gastropoda") return "gastropod";
     if (klass === "cephalopoda") {
       if (/ammon|lithacocer|franconit|usselicer|turrilit/.test(name) || /ammon/.test(order))
@@ -322,12 +358,23 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (phylum === "brachiopoda") return "brachiopod";
   if (phylum === "bryozoa") return "bryozoan";
   if (phylum === "porifera") return "sponge";
-  if (phylum === "annelida" || phylum === "priapulida") return "worm";
+  if (
+    [
+      "annelida",
+      "priapulida",
+      "nematoda",
+      "nematomorpha",
+      "platyhelminthes",
+      "chaetognatha",
+    ].includes(phylum)
+  )
+    return "worm";
+  if (klass === "hydrozoa" && ["milleporina", "stylasterina"].includes(order)) return "coral";
   if (phylum === "cnidaria" && (klass === "anthozoa" || /rugosa|tabulata|scleractinia/.test(order)))
     return "coral";
   if (phylum === "echinodermata") {
     if (klass === "echinoidea") return "echinoid";
-    if (klass === "crinoidea") return "crinoid";
+    if (klass === "crinoidea" || klass === "eocrinoidea") return "crinoid";
     if (klass === "asteroidea" || klass === "ophiuroidea") return "starfish";
     return "fallback";
   }
