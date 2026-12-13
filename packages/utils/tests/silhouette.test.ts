@@ -24,6 +24,13 @@ test("diagnostic fossil orders reuse shared silhouettes without guessing from br
   expect(spriteFor("Sample", { ...cephalopod, taxonOrder: "Belemnitida" })).toBe("fallback");
 });
 
+test("algae use the plant group and tapered shells stay distinct from spirals", () => {
+  for (const phylum of ["Chlorophyta", "Rhodophyta", "Charophyta", "Magnoliophyta"])
+    expect(spriteFor("Sample", { phylum })).toBe("plant");
+  expect(spriteFor("Sample", { phylum: "Hyolitha" })).toBe("cone-shell");
+  expect(spriteFor("Sample", { phylum: "Cyanobacteria" })).toBe("fallback");
+});
+
 test("higher ranks cover fossil groups without matching individual genus names", () => {
   expect(spriteFor("Sample", { phylum: "Coniferophyta" })).toBe("plant");
   expect(spriteFor("Sample", { taxonClass: "Placodermi" })).toBe("marine");
@@ -40,7 +47,7 @@ test("higher ranks cover fossil groups without matching individual genus names",
       taxonClass: "Cephalopoda",
       taxonOrder: "Orthocerida",
     }),
-  ).toBe("fallback");
+  ).toBe("cone-shell");
 });
 
 test("Russian Paleozoic plants use shared leaf and plant artwork", () => {

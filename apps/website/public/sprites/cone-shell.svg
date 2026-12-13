@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor">
+  <g transform="rotate(45 50 50)">
+    <path d="M50 -5L56 24Q50 21 44 24Z
+      M43 27Q50 24 57 27L59 36Q50 32 41 36Z
+      M40 39Q50 35 60 39L62 49Q50 44 38 49Z
+      M37 52Q50 47 63 52L65 63Q50 57 35 63Z
+      M34 66Q50 60 66 66L68 78Q50 70 32 78Z
+      M31 81Q50 73 69 81L72 94Q50 83 28 94Z"/>
+    <ellipse cx="50" cy="97" rx="20" ry="6" fill="none" stroke="currentColor" stroke-width="4"/>
+  </g>
+</svg>

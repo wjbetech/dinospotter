@@ -616,6 +616,7 @@ button:hover {
 
 :is(.taxon-art, .callout-art):is(
   [data-kind="ostracod"],
+  [data-kind="cone-shell"],
   [data-kind="graptolite"],
   [data-kind="decapod"]
 ),

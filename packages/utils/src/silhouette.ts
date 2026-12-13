@@ -50,6 +50,7 @@ export type SvgId =
   | "trace"
   | "bird"
   | "ammonite"
+  | "cone-shell"
   | "bivalve"
   | "gastropod"
   | "fern"
@@ -267,8 +268,23 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     ["sphenophyta", "gymnospermae", "peltaspermophyta"].includes(phylum)
   )
     return "plant";
-  if (klass === "algae") return "plant";
-  if (phylum === "coniferophyta" || phylum === "ginkgophyta") return "plant";
+  if (
+    klass === "algae" ||
+    [
+      "rhodophyta",
+      "chlorophyta",
+      "charophyta",
+      "coniferophyta",
+      "ginkgophyta",
+      "magnoliophyta",
+    ].includes(phylum)
+  )
+    return "plant";
+  if (
+    phylum === "hyolitha" ||
+    ["orthocerida", "pseudorthocerida", "endocerida", "tentaculitida"].includes(order)
+  )
+    return "cone-shell";
   if (klass === "ostracoda") return "ostracod";
   if (order === "graptoloidea" || klass === "graptolithina") return "graptolite";
   if (order === "decapoda" && phylum === "arthropoda") return "decapod";

@@ -81,6 +81,7 @@ function categoryForArtwork(kind: SvgId): FossilCategory {
       "graptolite",
       "decapod",
       "ammonite",
+      "cone-shell",
       "bivalve",
       "gastropod",
       "brachiopod",
