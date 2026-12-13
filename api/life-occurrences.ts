@@ -1,4 +1,4 @@
-import { PREHISTORIC_TAXA } from "../packages/utils/dist/index.mjs";
+import { PREHISTORIC_TAXA, pbdbRecordTextUrl } from "../packages/utils/dist/index.mjs";
 import { logProxyFailure } from "./observability.js";
 
 const MAX_RECORDS = 120;
@@ -85,6 +85,7 @@ export async function GET(request: Request): Promise<Response> {
 
     const rawRecords = (json as { records: RawOccurrence[] }).records;
     const records = rawRecords.flatMap((record) => {
+      if (value(record, "tid") !== tid) return [];
       const lat = numberValue(record, "lat");
       const lng = numberValue(record, "lng");
       if (
@@ -112,8 +113,7 @@ export async function GET(request: Request): Promise<Response> {
           ageOlderMa: numberValue(record, "eag"),
           ageYoungerMa: numberValue(record, "lag"),
           sourceUrl: collectionId
-            ? "https://paleobiodb.org/classic/basicCollectionSearch?collection_no=" +
-              encodeURIComponent(collectionId.replace(/^col:/, ""))
+            ? pbdbRecordTextUrl("collection", collectionId) || undefined
             : undefined,
         },
       ];

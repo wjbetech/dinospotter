@@ -1,4 +1,47 @@
+import { iconEvidence } from "./icon-evidence.ts";
+
+const sparseTaxa = new Map(
+  Object.entries(iconEvidence).flatMap(([kind, ids]) =>
+    ids.map((id) => [id, kind as keyof typeof iconEvidence] as const),
+  ),
+);
+
 export type SvgId =
+  | "microfossil"
+  | "trail"
+  | "diplodocus"
+  | "anomalocaris"
+  | "opabinia"
+  | "eurypterus"
+  | "elrathia"
+  | "arthropleura"
+  | "cephalaspis"
+  | "parasaurolophus"
+  | "allosaurus"
+  | "pteranodon"
+  | "plesiosaurus"
+  | "woolly-rhino"
+  | "megaloceros"
+  | "cave-bear"
+  | "steppe-bison"
+  | "giant-beaver"
+  | "thylacoleo"
+  | "ceratopsian"
+  | "ankylosaur"
+  | "stegosaur"
+  | "raptor"
+  | "mammoth"
+  | "smilodon"
+  | "sloth"
+  | "glyptodon"
+  | "dimetrodon"
+  | "shark"
+  | "plesiosaur"
+  | "dolphin"
+  | "whale"
+  | "dunkleosteus"
+  | "tiktaalik"
+  | "hallucigenia"
   | "theropod"
   | "sauropod"
   | "ornithischian"
@@ -17,11 +60,24 @@ export type SvgId =
   | "trace"
   | "bird"
   | "ammonite"
+  | "cone-shell"
+  | "belemnite"
+  | "barnacle"
+  | "sea-cucumber"
+  | "stalked-echinoderm"
+  | "cap-shell"
+  | "spider"
   | "bivalve"
   | "gastropod"
   | "fern"
   | "leaf"
   | "invertebrate"
+  | "ostracod"
+  | "graptolite"
+  | "decapod"
+  | "ant"
+  | "winged-insect"
+  | "insect"
   | "brachiopod"
   | "bryozoan"
   | "coral"
@@ -33,9 +89,17 @@ export type SvgId =
   | "reptile"
   | "turtle"
   | "crocodile"
+  | "conodont"
+  | "radiolarian"
+  | "radiolarian-frame"
+  | "foram"
+  | "trochammina"
+  | "diatom"
   | "fallback";
 
 export interface TaxonHints {
+  tid?: string;
+  plantPart?: string;
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
@@ -84,8 +148,58 @@ const BIRD_ORDERS = new Set([
 ]);
 
 const FERN_ORDERS = new Set(["filicales", "polypodiales", "pteridales"]);
-const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales"]);
+const LEAF_ORDERS = new Set(["cycadales", "ginkgoales", "pinales", "coniferales", "vojnovskyales"]);
 
+// Keep rendering detail separate from the broader groups used to select callouts.
+const genusArt = new Map<string, SvgId>(
+  Object.entries({
+    dapsilodus: "conodont",
+    scabbardella: "conodont",
+    eptingium: "radiolarian",
+    archaeosemantis: "radiolarian-frame",
+    trochammina: "trochammina",
+    elphidium: "foram",
+    triceratops: "ceratopsian",
+    styracosaurus: "ceratopsian",
+    protoceratops: "ceratopsian",
+    stegosaurus: "stegosaur",
+    kentrosaurus: "stegosaur",
+    ankylosaurus: "ankylosaur",
+    euoplocephalus: "ankylosaur",
+    velociraptor: "raptor",
+    deinonychus: "raptor",
+    mammuthus: "mammoth",
+    smilodon: "smilodon",
+    megatherium: "sloth",
+    glyptodon: "glyptodon",
+    dimetrodon: "dimetrodon",
+    hallucigenia: "hallucigenia",
+    dunkleosteus: "dunkleosteus",
+    tiktaalik: "tiktaalik",
+    plesiosaurus: "plesiosaur",
+    elasmosaurus: "plesiosaur",
+    otodus: "shark",
+    carcharodon: "shark",
+    delphinus: "dolphin",
+    balaenoptera: "whale",
+    cetacea: "whale",
+    tyrannosaurus: "theropod",
+    brachiosaurus: "sauropod",
+  } as const),
+);
+const familyArt = new Map<string, SvgId>([
+  ["ceratopsidae", "ceratopsian"],
+  ["stegosauridae", "stegosaur"],
+  ["ankylosauridae", "ankylosaur"],
+  ["dromaeosauridae", "raptor"],
+  ["delphinidae", "dolphin"],
+  ["balaenopteridae", "whale"],
+  ["plesiosauridae", "plesiosaur"],
+  ["elasmosauridae", "plesiosaur"],
+  ["lamnidae", "shark"],
+  ["otodontidae", "shark"],
+  ["carcharhinidae", "shark"],
+]);
 export function artworkFor(
   taxonName: string,
   hints: TaxonHints & { verifiedGroup?: "theropod" | "sauropod" | "ornithischian" },
@@ -95,12 +209,59 @@ export function artworkFor(
   return hints.verifiedGroup ?? kind;
 }
 
+export function spriteFor(
+  taxonName: string,
+  hints: TaxonHints & { verifiedGroup?: "theropod" | "sauropod" | "ornithischian" },
+): SvgId {
+  const kind = artworkFor(taxonName, hints);
+  if (kind === "trace" || kind === "bird") return kind;
+  const genus = taxonName.trim().toLowerCase().split(/\s+/)[0]!;
+  const order = hints.taxonOrder?.trim().toLowerCase();
+  const specific =
+    genusArt.get(genus) ?? familyArt.get(hints.taxonFamily?.trim().toLowerCase() ?? "");
+  if (specific) return specific;
+  const phylum = hints.phylum?.trim().toLowerCase();
+  const klass = hints.taxonClass?.trim().toLowerCase();
+  if (klass === "conodonta" || order === "conodontophorida") return "conodont";
+  if (klass === "osteostraci") return "cephalaspis";
+  if (klass === "eurypterida" || order === "eurypterida") return "eurypterus";
+  if (klass === "myriapoda") return "arthropleura";
+  if (
+    klass === "bacillariophyceae" ||
+    klass === "mediophyceae" ||
+    hints.taxonFamily?.toLowerCase() === "biddulphiaceae"
+  )
+    return "diatom";
+  // Shared microscopic forms. Do not infer a particular organism from a cell outline.
+  if (
+    ((klass === "rhizopodea" || phylum === "rhizopodea") && /(?:chitina|kitina)$/.test(genus)) ||
+    (kind === "fallback" &&
+      !phylum &&
+      !klass &&
+      !order &&
+      !hints.taxonFamily &&
+      /^[a-z]+(?:sporites|triletes|spora)$/.test(genus))
+  )
+    return "microfossil";
+  if (phylum === "foraminifera" || order === "foraminifera") return "foram";
+  if (phylum === "radiolaria" || phylum === "radiozoa" || klass === "polycystinea")
+    return "radiolarian";
+  if (order === "cetacea" || order === "mysticeti") return "whale";
+  if (order === "plesiosauria") return "plesiosaur";
+  if (order === "lamniformes" || order === "carcharhiniformes") return "shark";
+  return kind;
+}
+
 export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   const phylum = (hints?.phylum ?? "").trim().toLowerCase();
   const klass = (hints?.taxonClass ?? "").trim().toLowerCase();
   const order = (hints?.taxonOrder ?? "").trim().toLowerCase();
   const family = (hints?.taxonFamily ?? "").trim().toLowerCase();
   const name = taxonName.toLowerCase();
+  // Prevent incidental matches such as "cerat" in Pseudoceratium.
+  if (["cyanobacteria", "dinozoa", "haptophyta", "ciliophora", "chrysophyceae"].includes(phylum))
+    return "microfossil";
+  if (/^pityophyllum(?:\s|$)/.test(name)) return "leaf";
 
   // Trace taxa describe evidence of an animal, rather than the animal itself.
   if (
@@ -115,6 +276,10 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   // Reptilia in one live occurrence sample).
   if (BIRD_ORDERS.has(order)) return "bird";
   if (PRIMATE_FAMILIES.has(family)) return "primate";
+  if (family === "formicidae") return "ant";
+  if (["diptera", "trichoptera", "hymenoptera", "odonata", "lepidoptera"].includes(order))
+    return "winged-insect";
+  if (klass === "insecta" || order === "coleoptera") return "insect";
 
   // These families are diagnostic even when PBDB omits a higher rank.
   const familyArt = MAMMAL_FAMILY_ART[family];
@@ -138,11 +303,88 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (FERN_ORDERS.has(order) || /polypodiopsida|pteropsida|filicopsida/.test(klass)) return "fern";
   if (LEAF_ORDERS.has(order) || /cycadopsida|ginkgoopsida|pinopsida|magnoliopsida/.test(klass))
     return "leaf";
-  if (/equisetopsida/.test(klass)) return "plant";
-  if (klass === "algae") return "plant";
+  if (
+    /equisetopsida|sphenopsida/.test(klass) ||
+    ["sphenophyta", "gymnospermae", "peltaspermophyta"].includes(phylum)
+  )
+    return "plant";
+  if (
+    klass === "algae" ||
+    [
+      "rhodophyta",
+      "chlorophyta",
+      "charophyta",
+      "coniferophyta",
+      "ginkgophyta",
+      "magnoliophyta",
+      "psilophytophyta",
+      "lycopodophyta",
+      "pteridospermophyta",
+      "marchantiophyta",
+      "cycadeoideophyta",
+      "equisetophyta",
+      "zosterophyllophyta",
+      "aneurophytophyta",
+      "progymnospermophyta",
+      "isoetophyta",
+      "gnetophyta",
+      "anthocerophyta",
+    ].includes(phylum)
+  )
+    return "plant";
+  if (
+    phylum === "hyolitha" ||
+    klass === "scaphopoda" ||
+    [
+      "orthocerida",
+      "pseudorthocerida",
+      "endocerida",
+      "tentaculitida",
+      "actinocerida",
+      "bactritida",
+      "dissidocerida",
+      "nowakiida",
+      "homoctenida",
+      "volynitida",
+      "conulariida",
+    ].includes(order) ||
+    (klass === "tentaculita" && family === "styliolinidae")
+  )
+    return "cone-shell";
+  if (klass === "ostracoda") return "ostracod";
+  if (order === "belemnitida") return "belemnite";
+  if (order === "balanomorpha") return "barnacle";
+  if (klass === "tergomya" || order === "helcionellida" || order === "patellogastropoda")
+    return "cap-shell";
+  if (order === "araneae" || order === "trigonotarbida") return "spider";
+  if (
+    order === "graptoloidea" ||
+    klass === "graptolithina" ||
+    (klass === "pterobranchia" && order === "dendroidea")
+  )
+    return "graptolite";
+  if (order === "decapoda" && phylum === "arthropoda") return "decapod";
+  // The spiral sprite represents a coiled shell, including coiled nautiloids.
+  if (
+    [
+      "nautilida",
+      "tarphycerida",
+      "barrandeocerida",
+      "clymeniida",
+      "goniatitida",
+      "agoniatitida",
+      "prolecanitida",
+      "phylloceratida",
+      "ceratitida",
+      "lytoceratida",
+    ].includes(order)
+  )
+    return "ammonite";
+  if (["placodermi", "acanthodii", "pteraspidomorpha", "thelodonti"].includes(klass))
+    return "marine";
 
   if (phylum === "mollusca") {
-    if (klass === "bivalvia") return "bivalve";
+    if (klass === "bivalvia" || klass === "rostroconchia") return "bivalve";
     if (klass === "gastropoda") return "gastropod";
     if (klass === "cephalopoda") {
       if (/ammon|lithacocer|franconit|usselicer|turrilit/.test(name) || /ammon/.test(order))
@@ -153,18 +395,34 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (phylum === "brachiopoda") return "brachiopod";
   if (phylum === "bryozoa") return "bryozoan";
   if (phylum === "porifera") return "sponge";
-  if (phylum === "annelida") return "worm";
+  if (
+    [
+      "annelida",
+      "priapulida",
+      "nematoda",
+      "nematomorpha",
+      "platyhelminthes",
+      "chaetognatha",
+    ].includes(phylum)
+  )
+    return "worm";
+  if (klass === "hydrozoa" && ["milleporina", "stylasterina"].includes(order)) return "coral";
   if (phylum === "cnidaria" && (klass === "anthozoa" || /rugosa|tabulata|scleractinia/.test(order)))
     return "coral";
   if (phylum === "echinodermata") {
+    if (klass === "holothuroidea") return "sea-cucumber";
+    if (klass === "blastoidea" || order === "rhombifera") return "stalked-echinoderm";
     if (klass === "echinoidea") return "echinoid";
-    if (klass === "crinoidea") return "crinoid";
+    if (klass === "crinoidea" || klass === "eocrinoidea") return "crinoid";
     if (klass === "asteroidea" || klass === "ophiuroidea") return "starfish";
     return "fallback";
   }
   // The existing invertebrate sprite is a trilobite. Keep it for trilobites
   // instead of reusing it for unrelated arthropods, corals, or brachiopods.
-  if (phylum === "arthropoda" && (klass === "trilobita" || /trilobit/.test(name)))
+  if (
+    phylum === "arthropoda" &&
+    (klass === "trilobita" || order === "agnostida" || /trilobit/.test(name))
+  )
     return "invertebrate";
   if (
     /tracheophyta|bryophyta|spermatophyta|pteridophyta|lycopodiophyta|lycophyta|cycadophyta|angiospermae/.test(
@@ -190,6 +448,7 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     }
   }
 
+  if (!phylum && !klass && hints?.plantPart) return hints.plantPart === "leaf" ? "leaf" : "plant";
   if (/ammon|lithacocer|franconit|usselicer|turrilit/.test(name)) return "ammonite";
   if (/gastropod/.test(name)) return "gastropod";
   if (
@@ -233,5 +492,12 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   )
     return "theropod";
 
+  // A suffix alone is unsafe (e.g. Spirophyton is an ichnofossil).
+  if (!phylum && !klass && !order && !family) {
+    const evidence = sparseTaxa.get(hints?.tid ?? "");
+    if (evidence) return evidence;
+    const genus = name.trim().split(/\s+/)[0]!;
+    if (/^[a-z]+pteris$/.test(genus)) return "plant";
+  }
   return "fallback";
 }

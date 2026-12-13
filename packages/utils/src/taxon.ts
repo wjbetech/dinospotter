@@ -8,6 +8,14 @@ export interface TaxonDetail {
   pbdbUrl: string;
 }
 
+export function pbdbRecordTextUrl(kind: "taxon" | "collection", id: string): string {
+  const number = id.replace(kind === "taxon" ? /^txn:/ : /^col:/, "");
+  if (!/^\d+$/.test(number)) return "";
+  return kind === "taxon"
+    ? `https://paleobiodb.org/data1.2/taxa/single.txt?id=txn:${number}&show=attr`
+    : `https://paleobiodb.org/data1.2/colls/single.txt?id=col:${number}&show=full`;
+}
+
 export function taxonUrl(id: string): string {
   const rawString = id.replace(/^txn:/, "");
 
@@ -28,6 +36,6 @@ export function toTaxonDetail(rec: Record<string, unknown>): TaxonDetail {
     authority: (rec.att as string | undefined) ?? "",
     parentTid: (rec.par as string | undefined) ?? "",
     occurrenceCount: rec.noc == null ? null : Number(rec.noc as string | number),
-    pbdbUrl: `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${tid}`,
+    pbdbUrl: pbdbRecordTextUrl("taxon", tid),
   };
 }

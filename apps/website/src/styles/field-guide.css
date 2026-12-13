@@ -1,0 +1,167 @@
+.reading-guide #app,
+.field-guide[hidden] {
+  display: none;
+}
+.field-guide {
+  width: min(100%, 1180px);
+  margin: auto;
+  padding: clamp(20px, 4vw, 48px);
+  scroll-margin-top: 100px;
+}
+.field-guide h1,
+.field-guide h2 {
+  font: 700 clamp(1.5rem, 2.2vw, 2rem)/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.field-guide h1 {
+  font-size: clamp(2.3rem, 4vw, 3.4rem);
+}
+.field-guide p {
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 10px 0 22px;
+}
+.guide-stage {
+  display: grid;
+  grid-template-columns: minmax(285px, 30%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+.guide-stage article,
+.guide-tips,
+.guide-picker {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-control);
+  overflow: hidden;
+}
+.guide-picker {
+  padding: 18px;
+}
+.guide-stage article {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  align-self: stretch;
+}
+.guide-story {
+  padding: clamp(18px, 2vw, 32px);
+  align-self: center;
+}
+.guide-story small {
+  display: block;
+  color: var(--moss);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+}
+.guide-story a {
+  padding: 12px 18px;
+  border-radius: 30px;
+  gap: 12px;
+}
+.guide-scene {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.guide-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/era-landscapes.jpg) center/auto 304%;
+  min-width: 100%;
+}
+.guide-scene[data-scene="sea"]::before {
+  background-position: top;
+}
+.guide-scene[data-scene="ice"]::before {
+  background-position: bottom;
+}
+.guide-scene img {
+  width: 85%;
+  height: 70%;
+  position: absolute;
+  object-fit: contain;
+  filter: brightness(0) invert(17%) sepia(16%) saturate(1200%) hue-rotate(110deg);
+}
+.guide-tips {
+  margin-top: 16px;
+}
+.guide-tips details {
+  margin: 0;
+  padding: 6px 20px;
+}
+.guide-tips details:first-child {
+  border: 0;
+}
+.guide-tips summary {
+  justify-content: start;
+  gap: 16px;
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+.guide-tips summary img {
+  width: 38px;
+  height: 34px;
+  object-fit: contain;
+  filter: brightness(0) invert(30%) sepia(23%) saturate(998%) hue-rotate(107deg);
+}
+.guide-tips summary svg {
+  margin-left: auto;
+  flex: none;
+}
+.guide-tips details:hover,
+.guide-tips details[open] {
+  background: var(--surface-selected);
+}
+.guide-tips p {
+  margin: 4px 0 15px 54px;
+  max-width: 65ch;
+}
+.field-guide .guide-source {
+  font-size: 0.92rem;
+  margin: 20px 0;
+}
+.guide-source a {
+  color: var(--moss-hover);
+}
+@media (max-width: 850px) {
+  .guide-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .guide-picker {
+    overflow: visible;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: none;
+  }
+}
+@media (max-width: 610px) {
+  .guide-stage article {
+    grid-template-columns: 1fr;
+  }
+  .guide-scene {
+    height: 39vw;
+  }
+  .guide-scene::before {
+    background-size: 100% 304%;
+  }
+  .guide-tips details {
+    padding: 10px 14px;
+  }
+  .guide-tips summary {
+    gap: 10px;
+  }
+  .guide-tips p {
+    margin-left: 0;
+  }
+}

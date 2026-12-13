@@ -9,6 +9,7 @@ export type Leader = {
   anchor: [number, number];
   callout: [number, number];
   verifiedGroup?: TaxonCard["verifiedGroup"];
+  plantPart?: string;
   phylum?: string;
   taxonClass?: string;
   taxonOrder?: string;
@@ -57,6 +58,7 @@ export function leaders(cards: TaxonCard[], max = 12, selectedTid?: string | nul
       tna: card.tna,
       commonName: card.commonName,
       verifiedGroup: card.verifiedGroup,
+      plantPart: card.plantPart,
       phylum: card.phylum,
       taxonClass: card.taxonClass,
       taxonOrder: card.taxonOrder,

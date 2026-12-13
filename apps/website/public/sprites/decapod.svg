@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor">
+  <g id="side">
+    <path d="M30 50Q19 48 16 36C4 35 2 17 15 10Q12 21 20 23L24 12Q34 27 22 35L36 43Z"/>
+    <path d="M32 52L14 48L4 38M30 57L12 59L4 67M34 63L18 69L13 80M39 67L29 79L30 88" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="39" cy="34" r="5"/>
+  </g>
+  <use href="#side" transform="translate(100 0) scale(-1 1)"/>
+  <path fill-rule="evenodd" d="M21 48Q29 36 50 36T79 48Q74 73 50 73T21 48ZM30 49Q50 39 70 49Q51 32 30 49Z"/>
+</svg>

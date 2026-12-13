@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { taxonUrl, toTaxonDetail } from "../src/taxon.ts";
+import { pbdbRecordTextUrl, taxonUrl, toTaxonDetail } from "../src/taxon.ts";
 
 test("taxonUrl normalizes taxonomical prefixes", () => {
   expect(taxonUrl("txn:123")).toBe(taxonUrl("123"));
@@ -21,5 +21,14 @@ test("toTaxonDetail maps PBDB fields + pbdbUrl", () => {
   });
 
   expect(details.tid).toBe("123");
-  expect(details.pbdbUrl).toBe("https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=123");
+  expect(details.pbdbUrl).toBe(
+    "https://paleobiodb.org/data1.2/taxa/single.txt?id=txn:123&show=attr",
+  );
+});
+
+test("source links normalize and validate taxon and collection identifiers", () => {
+  expect(pbdbRecordTextUrl("taxon", "txn:54833")).toContain("id=txn:54833");
+  expect(pbdbRecordTextUrl("collection", "col:11917")).toContain("id=col:11917");
+  expect(pbdbRecordTextUrl("taxon", "txn:1&bad=2")).toBe("");
+  expect(pbdbRecordTextUrl("collection", "col:bad")).toBe("");
 });

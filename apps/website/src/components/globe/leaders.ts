@@ -2,7 +2,7 @@ import { selectFind, onSelection, selectedFind } from "../../ui/selection.ts";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import {
   placeCallouts,
-  artworkFor,
+  spriteFor,
   leaders,
   taxonNameLabels,
   type TaxonCard,
@@ -117,7 +117,7 @@ export function renderCallouts(
     );
     const art = document.createElement("span");
     art.className = "callout-art";
-    const kind = artworkFor(item.tna, item);
+    const kind = spriteFor(item.tna, item);
     art.dataset.kind = kind;
     art.style.setProperty("--silhouette", `url('/sprites/${kind}.svg')`);
     art.setAttribute("aria-hidden", "true");

@@ -17,10 +17,11 @@ export const fossilCategories = [
 
 export type FossilCategory = (typeof fossilCategories)[number];
 
-type TaxonClassification = Pick<
-  TaxonCard,
-  "tna" | "verifiedGroup" | "phylum" | "taxonClass" | "taxonOrder" | "taxonFamily" | "taxonFlags"
->;
+type TaxonClassification = Partial<Pick<TaxonCard, "tid" | "plantPart">> &
+  Pick<
+    TaxonCard,
+    "tna" | "verifiedGroup" | "phylum" | "taxonClass" | "taxonOrder" | "taxonFamily" | "taxonFlags"
+  >;
 
 const mammalFamilies = new Set([
   "antilocapridae",
@@ -77,10 +78,23 @@ function categoryForArtwork(kind: SvgId): FossilCategory {
   if (
     [
       "invertebrate",
+      "ostracod",
+      "graptolite",
+      "decapod",
       "ammonite",
+      "cone-shell",
+      "belemnite",
+      "barnacle",
+      "sea-cucumber",
+      "stalked-echinoderm",
+      "cap-shell",
+      "spider",
       "bivalve",
       "gastropod",
       "brachiopod",
+      "ant",
+      "winged-insect",
+      "insect",
       "bryozoan",
       "coral",
       "echinoid",
@@ -93,7 +107,7 @@ function categoryForArtwork(kind: SvgId): FossilCategory {
     return "invertebrate";
   if (["horse", "deer", "bovid", "rhino", "pig", "rodent", "primate", "synapsid"].includes(kind))
     return "mammal";
-  if (kind === "trace") return "trace";
+  if (kind === "trace" || kind === "trail") return "trace";
   if (kind === "bird") return "bird";
   if (kind === "pterosaur") return "pterosaur";
   if (kind === "amphibian") return "amphibian";

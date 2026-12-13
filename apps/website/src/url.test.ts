@@ -26,4 +26,12 @@ describe("parseUrl helper", () => {
     });
     expect(parseUrl("?category=not-a-filter").filters.category).toBe("all");
   });
+
+  it("clears unknown country codes and their selected taxon", () => {
+    const state = parseUrl("?cc=ZZ&era=Cenozoic&txn=txn:54833");
+    expect(state.countryCode).toBeNull();
+    expect(state.txn).toBeNull();
+    expect(state.era).toBe("Cenozoic");
+    expect(parseUrl("?cc=us").countryCode).toBe("US");
+  });
 });

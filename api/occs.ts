@@ -1,5 +1,7 @@
 import {
   buildOccsUrls,
+  dinosaurGroups as groups,
+  dinosaurQuery,
   parseOccs,
   groupByTid,
   normalizeCc,
@@ -104,23 +106,11 @@ export async function GET(req: Request): Promise<Response> {
     }
 
     const urls = buildOccsUrls(cc, era);
-    const groups = [
-      ["Theropoda", "theropod"],
-      ["Sauropoda", "sauropod"],
-      ["Ornithischia", "ornithischian"],
-    ] as const;
     const supplementary =
       era === "Mesozoic"
         ? Promise.allSettled(
             groups.map(async ([clade, verifiedGroup]) => {
-              const query = new URL("https://paleobiodb.org/data1.2/occs/list.json");
-              query.search = new URLSearchParams({
-                cc,
-                interval: era,
-                base_name: clade,
-                limit: "250",
-                show: "coords,ident,strat,class",
-              }).toString();
+              const query = dinosaurQuery(cc, clade);
               const response = await fetch(query, { signal: AbortSignal.timeout(3500) });
               if (!response.ok) throw new Error("supplementary query failed");
               const json = await readOccs(response);

@@ -21,6 +21,43 @@ const response = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+test("keeps fossil records usable when the map cannot initialize", async ({ page }) => {
+  await page.route("**/src/components/globe/index.ts*", (route) => route.abort());
+  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response() }));
+  await page.route("**/api/taxon?*", (route) => route.fulfill({ json: { rank: "species" } }));
+
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  const notice = page.locator(".map-unavailable");
+  await expect(notice).toHaveAttribute("role", "status");
+  await expect(notice).toContainText("Map unavailable");
+  await expect(notice.getByRole("button", { name: "Reload page" })).toBeVisible();
+  const record = page.locator(".card").first();
+  await expect(record).toBeVisible();
+  await record.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("keeps records usable when country outlines fail after map startup", async ({ page }) => {
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response() }));
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  await expect(page.locator(".map-unavailable")).toContainText("Map unavailable");
+  await expect(page.locator(".card")).toHaveCount(1);
+});
+
+test("keeps records usable after the Explore WebGL context is lost", async ({ page }) => {
+  await page.route("**/api/occs?*", (route) => route.fulfill({ json: response() }));
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  await expect(page.locator("#globe")).toHaveAttribute("data-projection", "mercator");
+  await expect(page.locator("#back-to-globe")).toBeVisible();
+  await page.locator("#globe canvas").evaluate((canvas) => {
+    canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+  });
+  await expect(page.locator(".map-unavailable")).toContainText("Map unavailable");
+  await expect(page.locator("#back-to-globe")).toBeHidden();
+  await expect(page.locator(".card")).toHaveCount(1);
+});
+
 test("shows a compact, accessible loading state while the fossil sample is requested", async ({
   page,
 }) => {

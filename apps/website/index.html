@@ -10,23 +10,89 @@
       content="Explore fossil discoveries by country and era with DinoSpotter."
     />
     <title>DinoSpotter — A fossil field guide</title>
+    <style>
+      /* This must work before the module graph (including app styles) arrives. */
+      #app[hidden] {
+        display: none !important;
+      }
+      #startup {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.75rem;
+        background: #f2f5ed;
+        color: #194b3c;
+        font:
+          1rem system-ui,
+          sans-serif;
+      }
+      #startup strong {
+        font-size: 1.6rem;
+      }
+      #startup a {
+        color: inherit;
+        padding: 0.75rem;
+        animation: show-retry 0s 6s backwards;
+      }
+      @keyframes show-retry {
+        from {
+          visibility: hidden;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="startup">
+      <strong>DinoSpotter</strong>
+      <span role="status">Loading the atlas…</span>
+      <a href="">Reload page</a>
+      <noscript>Enable JavaScript to explore the atlas.</noscript>
+    </div>
     <div id="header-mount"></div>
     <main id="home" class="home-screen" hidden>
-      <div id="home-globe" aria-hidden="true"></div>
-      <div class="home-content">
-        <h1>Find your local dinosaurs.</h1>
-        <p>
-          Explore fossil discoveries around the world, from dinosaurs and plants to life in ancient
-          seas.
-        </p>
-        <a class="home-cta" href="/explore"
-          >Get started <i data-lucide="arrow-up-right" aria-hidden="true"></i
+      <section class="valley">
+        <div class="home-content">
+          <h1>Find your local <span>dinosaurs.</span></h1>
+          <p>Discover the prehistoric animals and plants found in your part of the world.</p>
+          <a class="home-cta" href="/explore"
+            >Get started <i data-lucide="arrow-up-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </section>
+      <nav class="era-paths" aria-label="Browse prehistoric life by era">
+        <a href="/prehistoric-life?era=Paleozoic"
+          ><img src="/sprites/marine.svg" width="74" height="58" alt="" /><span
+            ><strong>Paleozoic</strong>Ancient seas</span
+          ><i data-lucide="arrow-up-right" aria-hidden="true"></i
         ></a>
-      </div>
+        <a href="/prehistoric-life?era=Mesozoic"
+          ><img src="/sprites/theropod.svg" width="74" height="58" alt="" /><span
+            ><strong>Mesozoic</strong>Age of dinosaurs</span
+          ><i data-lucide="arrow-up-right" aria-hidden="true"></i
+        ></a>
+        <a href="/prehistoric-life?era=Cenozoic"
+          ><img src="/sprites/rhino.svg" width="74" height="58" alt="" /><span
+            ><strong>Cenozoic</strong>Age of mammals</span
+          ><i data-lucide="arrow-up-right" aria-hidden="true"></i
+        ></a>
+      </nav>
+      <section class="atlas-intro">
+        <div id="home-globe" aria-hidden="true"></div>
+        <div>
+          <h2>Explore the fossil map</h2>
+          <p>
+            Choose a country and an era to see where fossils were discovered. Open a find to learn
+            its age, check the evidence or save it for later.
+          </p>
+          <a class="home-cta" href="/explore"
+            >Open the atlas <i data-lucide="arrow-up-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </section>
     </main>
-    <main id="app">
+    <main id="app" hidden>
       <section id="map-panel" aria-label="Fossil map">
         <div id="globe" role="region" aria-label="Interactive fossil map"></div>
         <button id="back-to-globe" class="map-control" type="button" hidden>

@@ -136,10 +136,9 @@ test("KR: top taxa, floating callouts, cities, modal and globe return", async ({
   await expect(specimenDialog.locator(".specimen-facts")).toContainText("Gyeongsang");
   await expect(specimenDialog.getByRole("button", { name: "Save find" })).toBeVisible();
   await expect(specimenDialog.getByRole("button", { name: "Copy find link" })).toBeVisible();
-  await expect(specimenDialog.getByRole("link", { name: /Paleobiology Database/ })).toHaveAttribute(
-    "target",
-    "_blank",
-  );
+  const sourceLink = specimenDialog.getByRole("link", { name: "View PBDB taxon data (text)" });
+  await expect(sourceLink).toHaveAttribute("target", "_blank");
+  await expect(sourceLink).toHaveAttribute("href", /taxa\/single\.txt\?id=txn:8/);
   expect(
     (
       await new AxeBuilder({ page })

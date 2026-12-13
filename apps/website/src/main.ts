@@ -1,6 +1,7 @@
 // styles
 import "./styles/theme.css";
 import "./styles/tokens.css";
+import "./styles/explore.css";
 import "./styles/tailwind.css";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-700.css";
@@ -8,6 +9,7 @@ import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-500.css";
 
 // utils
+import { renderFieldGuide } from "./ui/field-guide.ts";
 import { mountWorkspace } from "./ui/workspace.ts";
 import { store } from "./store.ts";
 import { parseUrl } from "./url.ts";
@@ -26,11 +28,9 @@ import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
 import { selectFind } from "./ui/selection.ts";
 import { renderStatePanel } from "./ui/state-panel.ts";
-import { startAnalytics } from "./analytics.ts";
 
 const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
 const isPrehistoricLife = location.pathname === "/prehistoric-life";
-startAnalytics();
 renderHeader(isHome, isPrehistoricLife);
 renderFooter(isHome, isPrehistoricLife);
 createIcons({ icons: { ArrowLeft, ArrowUp, ArrowUpRight } });
@@ -52,33 +52,38 @@ function syncNavigation(): void {
 }
 window.addEventListener("hashchange", syncNavigation);
 syncNavigation();
+document.getElementById("startup")?.remove();
 if (isHome) {
   document.body.classList.add("is-home");
   const home = document.querySelector<HTMLElement>("#home")!;
   home.hidden = false;
   const globe = home.querySelector<HTMLElement>("#home-globe")!;
-  void import("./components/globe/index.ts").then(async ({ initGlobe }) => {
-    const map = await initGlobe(globe);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let active = true;
-    map.on("remove", () => {
-      active = false;
-    });
-    let last = performance.now();
-    const rotate = (now: number) => {
-      if (active) {
-        if (document.visibilityState !== "visible") last = now;
-        else if (now - last >= 32) {
-          const elapsed = Math.min(now - last, 200);
-          map.setCenter([map.getCenter().lng + elapsed * 0.006, 20]);
-          globe.dataset.longitude = String(map.getCenter().lng);
-          last = now;
+  const hideGlobe = () => globe.remove();
+  globe.addEventListener("map-unavailable", hideGlobe, { once: true });
+  void import("./components/globe/index.ts")
+    .then(async ({ initGlobe }) => {
+      const map = await initGlobe(globe);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let active = true;
+      map.on("remove", () => {
+        active = false;
+      });
+      let last = performance.now();
+      const rotate = (now: number) => {
+        if (active) {
+          if (document.visibilityState !== "visible") last = now;
+          else if (now - last >= 32) {
+            const elapsed = Math.min(now - last, 200);
+            map.setCenter([map.getCenter().lng + elapsed * 0.006, 20]);
+            globe.dataset.longitude = String(map.getCenter().lng);
+            last = now;
+          }
+          requestAnimationFrame(rotate);
         }
-        requestAnimationFrame(rotate);
-      }
-    };
-    requestAnimationFrame(rotate);
-  });
+      };
+      requestAnimationFrame(rotate);
+    })
+    .catch(hideGlobe);
 }
 const shareButton = document.querySelector<HTMLButtonElement>("#share-view-button");
 shareButton?.addEventListener("click", async () => {
@@ -94,15 +99,24 @@ shareButton?.addEventListener("click", async () => {
 });
 if (isPrehistoricLife) {
   document.body.classList.add("is-prehistoric-life");
-  const app = document.querySelector<HTMLElement>("#app");
   const page = document.querySelector<HTMLElement>("#prehistoric-life");
-  if (app) app.hidden = true;
   if (page)
-    void import("./ui/prehistoric-life.ts").then(({ mountPrehistoricLife }) =>
-      mountPrehistoricLife(page),
-    );
+    void import("./ui/prehistoric-life.ts")
+      .then(({ mountPrehistoricLife }) => mountPrehistoricLife(page))
+      .catch(() => {
+        const title = document.createElement("h1");
+        title.textContent = "Prehistoric Life couldn’t load";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "home-cta";
+        retry.textContent = "Reload page";
+        retry.addEventListener("click", () => location.reload());
+        page.replaceChildren(title, retry);
+        page.hidden = false;
+      });
 } else if (!isHome) {
-  const app = document.querySelector("#app")!;
+  const app = document.querySelector<HTMLElement>("#app")!;
+  app.hidden = false;
   if (!app.querySelector("#drawer")) {
     app.insertAdjacentHTML("beforeend", `<aside id="drawer"></aside>`);
   }
@@ -111,16 +125,52 @@ if (isPrehistoricLife) {
   const drawer = document.querySelector("#drawer");
   let globeLoaded = false;
 
-  function loadGlobe(): void {
-    if (globeEl instanceof HTMLElement && !globeLoaded) {
-      globeLoaded = true;
-      void import("./components/globe/index.ts").then((m) => m.initGlobe(globeEl));
+  function showMapUnavailable(): void {
+    if (globeEl instanceof HTMLElement && !globeEl.querySelector(".map-unavailable")) {
+      globeEl.replaceChildren();
+      const notice = document.createElement("div");
+      notice.className = "map-unavailable";
+      notice.setAttribute("role", "status");
+      const title = document.createElement("h2");
+      title.textContent = "Map unavailable";
+      const copy = document.createElement("p");
+      copy.textContent = "You can still choose a country and explore fossil records in the list.";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Reload page";
+      retry.addEventListener("click", () => location.reload());
+      notice.append(title, copy, retry);
+      globeEl.append(notice);
     }
   }
 
-  loadGlobe();
+  globeEl?.addEventListener("map-unavailable", showMapUnavailable);
+  function loadGlobe(): void {
+    if (location.hash !== "#field-guide" && globeEl instanceof HTMLElement && !globeLoaded) {
+      globeLoaded = true;
+      void import("./components/globe/index.ts")
+        .then((m) => m.initGlobe(globeEl))
+        .catch(showMapUnavailable);
+    }
+  }
+
+  const guide = renderFieldGuide(parseUrl(location.search).era);
+  app.after(guide);
+  function showExploreSection() {
+    const reading = location.hash === "#field-guide";
+    document.body.classList.toggle("reading-guide", reading);
+    guide.hidden = !reading;
+    if (reading) window.scrollTo({ top: 0, behavior: "instant" });
+    else loadGlobe();
+  }
+  window.addEventListener("hashchange", showExploreSection);
+  showExploreSection();
 
   if (drawer instanceof HTMLElement) {
+    drawer.insertAdjacentHTML(
+      "beforeend",
+      '<label class="scope-label" for="explore-country">Country</label>',
+    );
     drawer.append(
       renderCountryListBox([...COUNTRIES], (c) => {
         const era = store.getState().era;
@@ -136,13 +186,8 @@ if (isPrehistoricLife) {
       }),
     );
 
-    drawer.append(
-      renderEraStrip(store.getState().era, {
-        Paleozoic: "#2F7D62",
-        Mesozoic: "#D9A441",
-        Cenozoic: "#DCEBF5",
-      }),
-    );
+    drawer.insertAdjacentHTML("beforeend", '<span class="scope-label">Geological era</span>');
+    drawer.append(renderEraStrip(store.getState().era));
 
     const workspace = mountWorkspace(drawer);
     window.addEventListener("popstate", () => {
@@ -152,6 +197,7 @@ if (isPrehistoricLife) {
 
     store.subscribe(() => {
       const { payload, status, countryCode, era, dataSource, retryAfterSeconds } = store.getState();
+      drawer.dataset.mode = countryCode ? "records" : "start";
       const nextContext = `${countryCode ?? ""}:${era}`;
       if (nextContext !== currentContext) {
         currentContext = nextContext;
@@ -233,8 +279,9 @@ if (isPrehistoricLife) {
           );
       }
 
-      drawer.querySelectorAll('[role="radio"]').forEach((btn) => {
-        btn.setAttribute("aria-checked", String(!!btn.textContent?.startsWith(era)));
+      drawer.querySelectorAll<HTMLButtonElement>('[role="radio"]').forEach((btn) => {
+        btn.setAttribute("aria-checked", String(btn.dataset.era === era));
+        btn.tabIndex = btn.dataset.era === era ? 0 : -1;
       });
 
       const picker = drawer.querySelector(
@@ -253,7 +300,7 @@ if (isPrehistoricLife) {
           ? [era, payload && `${payload.cards.length} featured fossil groups`]
               .filter(Boolean)
               .join(" · ")
-          : "Choose a country and era to explore its fossil record.";
+          : "Select a country on the globe or choose one below.";
 
       const txn = parseUrl(location.search).txn;
 
@@ -268,8 +315,15 @@ if (isPrehistoricLife) {
 
   const init = parseUrl(location.search);
 
-  if (init.countryCode) {
-    store.setState({ countryCode: init.countryCode, era: init.era });
-    void selectEra(init.era);
-  }
+  store.setState({ countryCode: init.countryCode, era: init.era });
+  if (init.countryCode && location.hash !== "#field-guide") void selectEra(init.era);
+}
+
+// Optional measurement must never gate rendering or navigation.
+if (import.meta.env.PROD && __DINOSPOTTER_VERCEL_ENV__ === "production") {
+  void import("./analytics.ts")
+    .then(({ startAnalytics }) => startAnalytics())
+    .catch(() => {
+      // Respect blocked or unavailable analytics without retrying.
+    });
 }
