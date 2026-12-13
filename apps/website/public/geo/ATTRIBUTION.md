@@ -1,5 +1,20 @@
 # Geography attribution
 
+## Fossil data
+
+DinoSpotter uses fossil occurrence and taxonomy data from the [Paleobiology
+Database](https://paleobiodb.org/), accessed through its data service. Individual
+specimen and locality links lead back to PBDB records where available. The data
+change over time and results can be served from a short-lived cache.
+
+The [2026 PBDB user guide, sections 1.6.4–1.6.6](https://doi.org/10.5070/P9.62178),
+describes publicly available PBDB data and visualizations as CC0 1.0 and
+recommends citing the database. For a reproducible download, record the API URL
+or query parameters and the date of retrieval. DinoSpotter displays live results
+and does not currently preserve the retrieval date for each individual result.
+
+## Map data and software
+
 - Globe country outlines: Natural Earth 110m Admin 0 Countries, v5.1.2, public
   domain. [Pinned source](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_admin_0_countries.geojson)
   and [terms](https://www.naturalearthdata.com/about/terms-of-use/). The bundled

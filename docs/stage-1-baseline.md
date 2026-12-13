@@ -69,9 +69,9 @@ These checks are not yet complete. Viewport emulation and accessibility-tree ins
 
 ## Public-beta boundaries: current evidence and decisions still needed
 
-| Area                | Evidence                                                           | Next decision or check                                                                                |
-| ------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Domain and indexing | Owner chose dinospotter.vercel.app and a hold on indexing.         | Verify indexing controls before beta. No policy changes in this review.                               |
-| Privacy and contact | Owner approved browser-local saves and GitHub Issues for feedback. | Publish privacy information and feedback guidance that avoids personal data.                          |
-| Sources and rights  | Phone source access passed over cellular.                          | Review PBDB terms, attribution and artwork provenance.                                                |
-| Operations          | Repository owner handles incidents and approves rollbacks.         | Verify analytics intake, hosting quotas and alerts. Rehearse rollback on a non-production deployment. |
+| Area                | Evidence                                                                                     | Next decision or check                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Domain and indexing | Owner chose dinospotter.vercel.app and a hold on indexing.                                   | Verify indexing controls before beta. No policy changes in this review.                               |
+| Privacy and contact | Owner approved browser-local saves and GitHub Issues for feedback.                           | Publish privacy information and feedback guidance that avoids personal data.                          |
+| Sources and rights  | PBDB data attribution follows the 2026 user guide. Phone source access passed over cellular. | Complete the [artwork provenance review](artwork-provenance.md).                                      |
+| Operations          | Repository owner handles incidents and approves rollbacks.                                   | Verify analytics intake, hosting quotas and alerts. Rehearse rollback on a non-production deployment. |

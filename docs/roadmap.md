@@ -54,6 +54,7 @@ Each stage is a reviewable release slice. Scope changes require updating this ro
 - [x] Exercise local map recovery for missing modules, failed outlines and simulated WebGL context loss after startup. Repeated context-loss simulations on production.
 - [x] Confirm current beta navigation and browser-local saves. Cross-page saving is planned. Expedition flows remain proposals in [journey contracts](journey-contracts.md).
 - [x] Exercise the emulated tablet journey across Home, Explore, specimen details, Saved Finds, Field Guide and Prehistoric Life, including locality evidence without a working map.
+- [x] Document PBDB data attribution and the 2026 user guide's CC0 and citation guidance. Individual artwork provenance remains under review.
 - [ ] Complete the desktop, tablet and mobile baseline with hands-on phone performance, spoken screen-reader testing and measured device timings. See [Stage 1 findings](stage-1-baseline.md).
 - [ ] Decide public-beta boundaries for domain/indexing, privacy/contact route, content/artwork rights, data attribution, feedback channel, hosting quotas and incident/rollback owner. [Current evidence and decisions](stage-1-baseline.md#public-beta-boundaries-current-evidence-and-decisions-still-needed) are recorded; rights, privacy copy and operational checks remain open.
 
