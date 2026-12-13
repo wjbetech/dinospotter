@@ -1,6 +1,15 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("distinct shell and arachnid forms keep separate artwork", () => {
+  expect(spriteFor("Sample", { taxonClass: "Scaphopoda" })).toBe("cone-shell");
+  expect(spriteFor("Sample", { taxonOrder: "Helcionellida" })).toBe("cap-shell");
+  expect(spriteFor("Sample", { taxonClass: "Arachnida", taxonOrder: "Araneae" })).toBe("spider");
+  expect(spriteFor("Sample", { taxonClass: "Arachnida", taxonOrder: "Scorpiones" })).toBe(
+    "fallback",
+  );
+});
+
 test("shared invertebrate sprites follow diagnostic ranks", () => {
   expect(spriteFor("Example", { taxonClass: "Ostracoda" })).toBe("ostracod");
   expect(spriteFor("Example", { taxonOrder: "Graptoloidea" })).toBe("graptolite");
