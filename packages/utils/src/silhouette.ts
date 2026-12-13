@@ -266,7 +266,16 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
     return "plant";
   if (klass === "algae") return "plant";
   if (phylum === "coniferophyta" || phylum === "ginkgophyta") return "plant";
-  if (["goniatitida", "agoniatitida", "prolecanitida", "phylloceratida"].includes(order))
+  if (
+    [
+      "goniatitida",
+      "agoniatitida",
+      "prolecanitida",
+      "phylloceratida",
+      "ceratitida",
+      "lytoceratida",
+    ].includes(order)
+  )
     return "ammonite";
   if (["placodermi", "acanthodii", "pteraspidomorpha", "thelodonti"].includes(klass))
     return "marine";
@@ -283,7 +292,7 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (phylum === "brachiopoda") return "brachiopod";
   if (phylum === "bryozoa") return "bryozoan";
   if (phylum === "porifera") return "sponge";
-  if (phylum === "annelida") return "worm";
+  if (phylum === "annelida" || phylum === "priapulida") return "worm";
   if (phylum === "cnidaria" && (klass === "anthozoa" || /rugosa|tabulata|scleractinia/.test(order)))
     return "coral";
   if (phylum === "echinodermata") {
@@ -294,7 +303,10 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   }
   // The existing invertebrate sprite is a trilobite. Keep it for trilobites
   // instead of reusing it for unrelated arthropods, corals, or brachiopods.
-  if (phylum === "arthropoda" && (klass === "trilobita" || /trilobit/.test(name)))
+  if (
+    phylum === "arthropoda" &&
+    (klass === "trilobita" || order === "agnostida" || /trilobit/.test(name))
+  )
     return "invertebrate";
   if (
     /tracheophyta|bryophyta|spermatophyta|pteridophyta|lycopodiophyta|lycophyta|cycadophyta|angiospermae/.test(

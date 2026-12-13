@@ -1,6 +1,19 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("diagnostic fossil orders reuse shared silhouettes without guessing from broad classes", () => {
+  const arthropod = { phylum: "Arthropoda", taxonClass: "Artiopoda" };
+  expect(spriteFor("Ptychagnostus", { ...arthropod, taxonOrder: "Agnostida" })).toBe(
+    "invertebrate",
+  );
+  expect(spriteFor("Sample", arthropod)).toBe("fallback");
+  expect(spriteFor("Cowiella", { phylum: "Priapulida" })).toBe("worm");
+  const cephalopod = { phylum: "Mollusca", taxonClass: "Cephalopoda" };
+  for (const taxonOrder of ["Ceratitida", "Lytoceratida"])
+    expect(spriteFor("Sample", { ...cephalopod, taxonOrder })).toBe("ammonite");
+  expect(spriteFor("Sample", { ...cephalopod, taxonOrder: "Belemnitida" })).toBe("fallback");
+});
+
 test("higher ranks cover fossil groups without matching individual genus names", () => {
   expect(spriteFor("Sample", { phylum: "Coniferophyta" })).toBe("plant");
   expect(spriteFor("Sample", { taxonClass: "Placodermi" })).toBe("marine");
