@@ -2,6 +2,7 @@ import { taxonNameLabels } from "utils";
 import { readSavedFinds, toggleSaved } from "./selection.ts";
 import { serializeUrl, type Era } from "../url.ts";
 import { renderStatePanel } from "./state-panel.ts";
+import { notebookItemFromFind, notebookItemUrl } from "./notebook-model.ts";
 
 export function renderSavedFinds(): HTMLElement {
   const section = document.createElement("div");
@@ -45,7 +46,10 @@ export function renderSavedFinds(): HTMLElement {
       const row = document.createElement("div");
       row.className = "saved-list-item";
       const link = document.createElement("a");
-      link.href = `?${serializeUrl(find.country, find.era as Era, find.card.tid)}`;
+      const notebookItem = notebookItemFromFind(find);
+      link.href = notebookItem
+        ? (notebookItemUrl(notebookItem) ?? "/explore")
+        : `?${serializeUrl(find.country, find.era as Era, find.card.tid)}`;
       const labels = taxonNameLabels(find.card);
       link.textContent = `${labels.primary}${labels.scientific ? ` (${labels.scientific})` : ""} · ${find.country} · ${find.era}`;
       const remove = document.createElement("button");
