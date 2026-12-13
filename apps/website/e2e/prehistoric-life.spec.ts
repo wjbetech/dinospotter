@@ -376,7 +376,7 @@ test("Cambrian field trip links map stops and resumes saved progress", async ({ 
   });
   await page.goto("/prehistoric-life");
   await expect(page.getByRole("heading", { name: "Follow a fossil story" })).toBeVisible();
-  await expect(page.locator(".life-expedition-card h3")).toHaveText(
+  await expect(page.locator(".life-expedition-card h3").first()).toHaveText(
     "A field trip through Cambrian seas",
   );
 
@@ -385,7 +385,7 @@ test("Cambrian field trip links map stops and resumes saved progress", async ({ 
     .analyze();
   expect(initialAxe.violations).toEqual([]);
 
-  await page.getByRole("button", { name: "Start field trip" }).click();
+  await page.getByRole("button", { name: "Start field trip" }).first().click();
   await expect(page).toHaveURL(/trip=cambrian-seas.*stop=0/);
   await expect(page.locator(".life-expedition-stop")).toContainText("Hallucigenia");
   const journeyAxe = await new AxeBuilder({ page })
@@ -419,6 +419,93 @@ test("Cambrian field trip links map stops and resumes saved progress", async ({ 
   await expect(page.getByRole("button", { name: "Take this trip again" })).toBeVisible();
 });
 
+test("Mesozoic field trip covers six sourced dinosaurs and reaches their fossil maps", async ({
+  page,
+}) => {
+  const occurrenceByTaxon: Record<
+    string,
+    { id: string; locality: string; lat: number; lng: number }
+  > = {
+    "txn:52962": {
+      id: "occ:149592",
+      locality: "Como Bluff",
+      lat: 41.893101,
+      lng: -106.041,
+    },
+    "txn:56491": {
+      id: "occ:219973",
+      locality: "Medicine Bow River",
+      lat: 42.017776,
+      lng: -106.048615,
+    },
+    "txn:65917": {
+      id: "occ:150350",
+      locality: "Sheep Creek",
+      lat: 42.152302,
+      lng: -105.916199,
+    },
+    "txn:54554": {
+      id: "occ:220090",
+      locality: "Toogreeg Shire",
+      lat: 44.25,
+      lng: 103.333336,
+    },
+    "txn:63766": {
+      id: "occ:457968",
+      locality: "Little Missouri National Grassland",
+      lat: 46.305,
+      lng: -103.981499,
+    },
+    "txn:54833": {
+      id: "occ:457806",
+      locality: "Hell Creek",
+      lat: 45.948799,
+      lng: -103.9617,
+    },
+  };
+  await page.route("**/api/life-occurrences?**", (route) => {
+    const tid = new URL(route.request().url()).searchParams.get("tid") ?? "";
+    const occurrence = occurrenceByTaxon[tid];
+    return route.fulfill({
+      json: {
+        records: occurrence ? [occurrence] : [],
+        recordsReturned: occurrence ? 1 : 0,
+        capped: false,
+      },
+    });
+  });
+  await page.goto("/prehistoric-life?era=Mesozoic");
+  const tripCard = page.locator(
+    '.life-expedition-card:has-text("Six stops in the age of dinosaurs")',
+  );
+  await expect(tripCard).toBeVisible();
+  await tripCard.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Allosaurus");
+  await page.getByRole("button", { name: "See mapped fossil finds" }).click();
+  await expect(page).toHaveURL(/species=allosaurus.*occ=occ%3A149592.*trip=mesozoic-worlds/);
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Back to field trip" }).click();
+
+  const expectedStops = [
+    ["Stegosaurus", "stop=1"],
+    ["Diplodocus", "stop=2"],
+    ["Velociraptor", "stop=3"],
+    ["Triceratops", "stop=4"],
+    ["T. rex", "stop=5"],
+  ];
+  for (const [name, stop] of expectedStops) {
+    await page.getByRole("button", { name: "Next stop" }).click();
+    await expect(page.locator(".life-expedition-stop")).toContainText(name);
+    await expect(page).toHaveURL(new RegExp("trip=mesozoic-worlds.*" + stop));
+  }
+  await page.getByRole("button", { name: "See mapped fossil finds" }).click();
+  await expect(page).toHaveURL(/species=tyrannosaurus-rex.*occ=occ%3A457806.*trip=mesozoic-worlds/);
+  await page.getByRole("button", { name: "Back to field trip" }).click();
+  await page.getByRole("button", { name: "Finish field trip" }).click();
+  await expect(page.getByRole("status")).toContainText("Field trip complete");
+  await expect(page.getByRole("button", { name: "Take this trip again" })).toBeVisible();
+});
+
 test("field trip explains when browser storage cannot save progress", async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {
@@ -426,7 +513,7 @@ test("field trip explains when browser storage cannot save progress", async ({ p
     };
   });
   await page.goto("/prehistoric-life");
-  await page.getByRole("button", { name: "Start field trip" }).click();
+  await page.getByRole("button", { name: "Start field trip" }).first().click();
   await expect(page.locator(".life-expedition-route__storage")).toContainText(
     "Progress saving is unavailable",
   );
@@ -435,7 +522,7 @@ test("field trip explains when browser storage cannot save progress", async ({ p
 test("field trip remains readable and usable on a phone viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/prehistoric-life");
-  await page.getByRole("button", { name: "Start field trip" }).click();
+  await page.getByRole("button", { name: "Start field trip" }).first().click();
   await expect(page.locator(".life-expedition-stop")).toBeVisible();
   await expect(page.getByRole("button", { name: "See mapped fossil finds" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next stop" })).toBeVisible();
@@ -449,6 +536,22 @@ test("field trip remains readable and usable on a phone viewport", async ({ page
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(mobileAxe.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Back to animals" }).click();
+  const mesoTrip = page.locator(
+    '.life-expedition-card:has-text("Six stops in the age of dinosaurs")',
+  );
+  await mesoTrip.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-route__list li")).toHaveCount(6);
+  const mesoDimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(mesoDimensions.content).toBeLessThanOrEqual(mesoDimensions.viewport + 1);
+  const mesoAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(mesoAxe.violations).toEqual([]);
 });
 
 test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {
