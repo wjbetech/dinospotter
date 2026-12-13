@@ -1332,6 +1332,224 @@ button:hover {
   color: var(--moss-hover);
 }
 
+.field-notebook {
+  max-width: 70rem;
+}
+
+.field-notebook > h2 {
+  margin-bottom: 0.35rem;
+}
+.field-notebook > p {
+  color: var(--text-muted, #4b6558);
+  max-width: 50rem;
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.record-row .card {
+  min-width: 0;
+  flex: 1;
+}
+.record-save,
+.life-save-button {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #9bad9d;
+  border-radius: 0.6rem;
+  background: #fffef8;
+  color: #173d2b;
+  cursor: pointer;
+}
+.record-save[aria-pressed="true"],
+.life-save-button[aria-pressed="true"] {
+  background: #dcebe0;
+}
+.record-save:focus-visible,
+.life-save-button:focus-visible {
+  outline: 3px solid #287d68;
+  outline-offset: 2px;
+}
+.notebook-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+.notebook-options label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+.notebook-options select {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #9bad9d;
+  border-radius: 0.5rem;
+  background: #fffef8;
+  color: #173d2b;
+}
+.notebook-options .notebook-sound {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  white-space: nowrap;
+}
+.notebook-sound input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: #287d68;
+}
+.notebook-turn {
+  transform-origin: left center;
+  animation: notebook-page-turn 250ms ease-out;
+}
+@keyframes notebook-page-turn {
+  from {
+    opacity: 0.5;
+    transform: perspective(900px) rotateY(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notebook-turn {
+    animation: none;
+  }
+}
+
+.notebook-page {
+  margin-top: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-boundary, #c3cbbb);
+  border-left: 0.65rem solid #758f7b;
+  border-radius: 0.4rem 1rem 1rem 0.4rem;
+  background: repeating-linear-gradient(
+    to bottom,
+    #fbfaf3 0,
+    #fbfaf3 2.6rem,
+    #dfe8da 2.65rem,
+    #fbfaf3 2.7rem
+  );
+  box-shadow:
+    0 0.3rem 0 #e3e4d7,
+    0 0.6rem 1.5rem #173d2b24;
+}
+
+.field-notebook .saved-list-item {
+  align-items: center;
+  gap: 0.75rem;
+}
+.field-notebook .saved-list a {
+  padding: 0.9rem 0.25rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.field-notebook .saved-list a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.field-notebook .saved-list a:focus-visible {
+  outline: 3px solid #287d68;
+  outline-offset: 2px;
+  border-radius: 0.3rem;
+}
+.notebook-entry-detail {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.875rem;
+  color: #496454;
+}
+.notebook-clear,
+.notebook-undo {
+  color: #155d48;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.notebook-undo {
+  font-weight: 700;
+  margin-left: 0.35rem;
+}
+.notebook-undo:focus-visible {
+  outline: 3px solid #287d68;
+  outline-offset: 3px;
+}
+.notebook-controls span {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .notebook-page {
+    padding: 1rem;
+  }
+  .notebook-options label:not(.notebook-sound) {
+    flex: 1 1 7rem;
+    min-width: 0;
+  }
+  .notebook-options select {
+    width: 100%;
+  }
+  .notebook-options .notebook-sound {
+    flex-basis: 100%;
+  }
+  .notebook-controls {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.35rem;
+  }
+  .notebook-controls button {
+    padding: 0.65rem 0.4rem;
+    font-size: 0.75rem;
+  }
+  .notebook-controls span {
+    font-size: 0.75rem;
+  }
+}
+
+.notebook-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.notebook-controls button {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #9bad9d;
+  border-radius: 0.6rem;
+  background: #fffef8;
+  color: #173d2b;
+  cursor: pointer;
+}
+
+.notebook-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .notebook-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+  .notebook-controls button {
+    min-width: 0;
+    padding: 0.65rem 0.25rem;
+    font-size: 0.75rem;
+  }
+}
+.notebook-controls button:focus-visible {
+  outline: 3px solid #287d68;
+  outline-offset: 2px;
+}
+
 .saved-list-item {
   display: flex;
   align-items: center;

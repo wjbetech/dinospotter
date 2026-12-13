@@ -81,6 +81,14 @@ export function renderEraStrip(active: Era, onPick: (era: Era) => void = selectE
   return group;
 }
 
+export function selectCountry(countryCode: string): void {
+  const state = store.getState();
+  if (state.countryCode === countryCode) return;
+  history.pushState(null, "", `?${serializeUrl(countryCode, state.era)}`);
+  store.setState({ countryCode, payload: null, status: "loading", dataSource: null });
+  void selectEra(state.era, false);
+}
+
 export async function selectEra(era: Era, pushHistory = true): Promise<void> {
   const { countryCode } = store.getState();
   const sequence = store.nextSeq();
@@ -126,7 +134,21 @@ export async function selectEra(era: Era, pushHistory = true): Promise<void> {
     }
     if (!res.ok) throw new Error("upstream");
     const response = (await res.json()) as SitePayload;
-    if (!Array.isArray(response.cards)) throw new Error("schema");
+    const usableCards = (value: unknown): value is SitePayload["cards"] =>
+      Array.isArray(value) &&
+      value.every(
+        (card) =>
+          card &&
+          typeof card === "object" &&
+          typeof card.tid === "string" &&
+          typeof card.tna === "string" &&
+          Array.isArray(card.sites),
+      );
+    if (
+      !usableCards(response.cards) ||
+      (response.records !== undefined && !usableCards(response.records))
+    )
+      throw new Error("schema");
     const edgeStale = res.headers.get("x-vercel-cache")?.toUpperCase() === "STALE";
     const payload = {
       ...response,
@@ -186,6 +208,11 @@ if (isExploreRoute)
 if (isExploreRoute)
   window.addEventListener("popstate", () => {
     const { countryCode, era } = parseUrl(location.search);
+    const dialog = document.querySelector<HTMLDialogElement>("dialog[open].modal-panel");
+    if (dialog) {
+      dialog.dataset.historyNavigation = "true";
+      dialog.close();
+    }
     store.setState({ countryCode, payload: null, status: "idle", dataSource: null });
     void selectEra(era, false);
   });

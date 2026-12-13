@@ -12,7 +12,7 @@ import "@fontsource/atkinson-hyperlegible-next/latin-500.css";
 import { renderFieldGuide } from "./ui/field-guide.ts";
 import { mountWorkspace } from "./ui/workspace.ts";
 import { store } from "./store.ts";
-import { parseUrl } from "./url.ts";
+import { parseUrl, serializeUrl } from "./url.ts";
 import { COUNTRIES } from "utils";
 import { ArrowLeft, ArrowUp, ArrowUpRight, createIcons } from "lucide";
 
@@ -22,7 +22,7 @@ import { renderSkeleton } from "./ui/skeleton.ts";
 import { renderCountryListBox } from "./ui/country-listbox.ts";
 import { renderEraStrip } from "./ui/era-strip.ts";
 import { renderBadge } from "./ui/badge.ts";
-import { selectEra } from "./ui/era-strip.ts";
+import { selectCountry, selectEra } from "./ui/era-strip.ts";
 import { copyFor } from "./ui/states.ts";
 import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
@@ -173,16 +173,8 @@ if (isPrehistoricLife) {
     );
     drawer.append(
       renderCountryListBox([...COUNTRIES], (c) => {
-        const era = store.getState().era;
-        workspace.clearFilters();
         loadGlobe();
-        store.setState({
-          countryCode: c.countryCode,
-          payload: null,
-          status: "loading",
-          dataSource: null,
-        });
-        void selectEra(era);
+        selectCountry(c.countryCode);
       }),
     );
 
@@ -206,7 +198,9 @@ if (isPrehistoricLife) {
       }
 
       drawer
-        .querySelectorAll(".skeleton, .card, .empty-message, .badge, .sentinel")
+        .querySelectorAll(
+          ".skeleton, .card, .empty-message, .badge, .sentinel, .missing-saved-record",
+        )
         .forEach((el) => el.remove());
 
       workspace.reset();
@@ -309,6 +303,31 @@ if (isPrehistoricLife) {
           (c) => c.tid === txn || c.tid === `txn:${txn}`,
         );
         if (hit) void openCardModal(hit, document.body);
+        else if (status === "ready" || status === "empty" || status === "stale") {
+          const notice = renderStatePanel({
+            kind: "no-results",
+            icon: "SearchX",
+            title: "Saved record not in this sample",
+            description:
+              "This fossil may have moved or may not appear in the current sample. You can still explore the available records.",
+            actions: [
+              {
+                label: "Show available records",
+                onClick: () => {
+                  const current = parseUrl(location.search);
+                  history.replaceState(
+                    null,
+                    "",
+                    `?${serializeUrl(current.countryCode, current.era, null, current.filters)}${location.hash}`,
+                  );
+                  notice.remove();
+                },
+              },
+            ],
+          });
+          notice.classList.add("missing-saved-record");
+          drawer.append(notice);
+        }
       }
     });
   }

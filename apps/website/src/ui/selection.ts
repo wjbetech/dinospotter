@@ -55,16 +55,20 @@ export function savedFinds(): SavedFind[] {
 export function toggleSaved(find: SavedFind): boolean {
   const stored = readSavedFinds();
   if (!stored.available) return false;
-  const saved = stored.finds;
-  const exists = saved.some(
+  const exists = stored.finds.some(
     (item) =>
       item.card.tid === find.card.tid && item.country === find.country && item.era === find.era,
   );
-  const next = saved.filter(
+  return setSaved(find, !exists);
+}
+export function setSaved(find: SavedFind, shouldSave: boolean): boolean {
+  const stored = readSavedFinds();
+  if (!stored.available) return false;
+  const next = stored.finds.filter(
     (item) =>
       !(item.card.tid === find.card.tid && item.country === find.country && item.era === find.era),
   );
-  if (!exists) next.push(find);
+  if (shouldSave) next.push(find);
   try {
     localStorage.setItem(key, JSON.stringify(next));
   } catch {

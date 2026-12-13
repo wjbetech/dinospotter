@@ -3,7 +3,7 @@ import { renderCallouts } from "./leaders.ts";
 import { store } from "../../store.ts";
 import { pickCountry } from "../../globe/pick.ts";
 import { zoomDuration, zoomTo } from "../../globe/zoom.ts";
-import { selectEra } from "../../ui/era-strip.ts";
+import { selectCountry, selectEra } from "../../ui/era-strip.ts";
 import { openCardModal } from "../../ui/cards.ts";
 import { serializeUrl } from "../../url.ts";
 import { getFilteredRecords, subscribeFilteredRecords } from "../../ui/filtered-records.ts";
@@ -379,6 +379,7 @@ export async function initGlobe(el: HTMLElement) {
                 status: "idle",
                 dataSource: null,
               });
+              void selectEra(era, false);
             };
           }
           const cityLoad = ++cityRequest;
@@ -424,8 +425,7 @@ export async function initGlobe(el: HTMLElement) {
           : geo.features;
         const countryCode = pickCountry([event.lngLat.lng, event.lngLat.lat], clickFeatures);
         if (!countryCode) return;
-        store.setState({ countryCode, payload: null, status: "loading", dataSource: null });
-        void selectEra(store.getState().era);
+        selectCountry(countryCode);
       });
       sync();
     })().catch(failMap);

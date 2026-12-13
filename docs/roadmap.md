@@ -1,6 +1,6 @@
 # DinoSpotter — public beta and repeat-visit roadmap
 
-Updated 2026-12-11. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
+Updated 2026-12-13. This roadmap replaces the previous feature-stage roadmap. The product goal is to make DinoSpotter trustworthy and useful for public visitors, with enough curated discovery to reward exploration and give people a good reason to return.
 
 The roadmap is tracked in [issue #23](https://github.com/wjbetech/dinospotter/issues/23). Research on museum and map-exploration patterns is in [experience-patterns.md](research/experience-patterns.md).
 
@@ -70,14 +70,26 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 
 **Outcome:** visitors can move between maps, species and saved finds without losing context or hitting dead ends.
 
-- [ ] Define one saved-item model that can represent both Explore records and Prehistoric Life taxa, including source identity, display and accepted names, era, country/context and a safe reopen destination.
-- [ ] Add save/remove actions consistently to Explore record rows, specimen details and Prehistoric Life species details; provide clear confirmation and undo or recovery where practical.
-- [ ] Make Saved Finds a useful field notebook: group or filter saved items by era/type, reopen their context, remove individual entries, and explain browser-local persistence and storage-unavailable behavior.
-- [ ] Ensure map, selected record, list selection, filters and URL remain synchronized; provide a list-first alternative when map interaction is unavailable.
-- [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.
-- [ ] Apply accessible names, keyboard/focus behavior, reduced-motion support, contrast and screen-reader status announcements to the complete journeys.
+- [x] Define a shared saved-item model for Explore records and Prehistoric Life taxa, including source identity, display and scientific names, era, country/context and a safe reopen destination. Legacy Explore storage remains readable.
+- [x] Add notebook-style pages with keyboard-operable controls, reduced-motion support and optional page sounds off by default.
+- [x] Add save/remove actions to Explore record rows, specimen details and Prehistoric Life species details, with confirmation and notebook undo.
+- [x] Save and remove Prehistoric Life animals alongside existing Explore finds in browser-local storage, and reopen both from the Field Notebook.
+- [x] Add save and remove controls to Explore record rows and era/type filters to the notebook.
+- [x] Review and refine notebook entries, filtering and page controls at desktop and emulated phone widths. Confirm keyboard focus after removal and reduced-motion behavior in browser tests.
+- [x] Provide an undo action after removing a notebook entry, including the last entry. Restoring an entry uses an idempotent write to avoid accidentally removing a find restored in another tab.
+- [x] Make Saved Finds a field notebook with era/type filters, context reopening, individual removal, undo and explanations of browser-local persistence and unavailable storage.
+- [x] Keep map, selected record, list selection, filters and URL synchronized across Explore and Prehistoric Life; provide a list-first alternative when map interaction is unavailable. Prehistoric Life now preserves the selected locality as `occ` in shareable URLs and restores it through Back/Forward.
+- [x] Complete the automated loading, empty, no-map-data, error, retry and reset audit across desktop and narrow-screen flows. See [Stage 2 recovery audit](stage-2-recovery-audit.md); live-device behavior remains a separate human check.
+- [x] Audit automated recovery coverage and add regression checks for specimen history navigation and late responses. See [Stage 2 recovery audit](stage-2-recovery-audit.md) for remaining gaps.
+- [x] Keep country selection, map focus and filters synchronized through Back and Forward, and ignore late results after returning to the globe. Verify with browser regression tests.
+- [x] Preserve unavailable filters from shared URLs as visible, clearable selections, and recover from malformed fossil response structures with a retry state.
+- [x] Make every returned Prehistoric Life locality available in the list and retain the selected locality through map failure and retry.
+- [x] Check notebook paging, filter recovery, animal saving and Explore row saving with a keyboard. Run automated accessibility checks on the notebook and animal controls, including an emulated phone with a failed map.
+- [x] Apply accessible names, keyboard/focus behavior, reduced-motion support and live status updates across the saved/discovery journeys; run axe checks on the full Prehistoric Life collection, retry error and mobile list-fallback states.
 
-**Gate:** a first-time visitor can complete each core journey using keyboard and touch, save across routes, leave and reopen in the same browser, and recover from missing data or a failed request.
+**Gate:** met for the current scope. Automated desktop/narrow-screen journeys, synchronization, keyboard flows and simulated recovery pass. Human spoken screen-reader and physical-device checks are carried into Stage 5 launch review.
+
+**Status:** complete for the current scope. A dedicated Field Notebook route is a backburner idea, not a Stage 2 blocker.
 
 ### Stage 3 — Add curated breadth and a low-pressure reason to return
 
@@ -85,8 +97,10 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 
 - [ ] Audit taxonomy, familiar names, accepted names, era, evidence links, artwork mapping and PBDB occurrence coverage for every candidate. Exclude candidates whose identity or rights cannot be established.
 - [x] Include at least 10 species per era with individual silhouettes and [PBDB location evidence](collection-evidence.md).
-- [ ] Create **three short expeditions**, one per era, each with a clear theme, about 4–6 stops, evidence-backed interpretation and a next action.
-- [ ] Connect each expedition stop to a species detail and a location/era map context. Let a visitor save progress locally and resume without a streak or account.
+- [x] Build the first short expedition: a four-stop Cambrian seas trip with PBDB-backed occurrences, museum/university interpretation, uncertainty notes and a clear next action.
+- [ ] Add the remaining two short expeditions, one each for the Mesozoic and Cenozoic, with evidence-backed interpretation.
+- [x] Connect the first trip’s stops to matching species details and fossil map contexts; save progress locally with pause, resume, completion and an unavailable-storage fallback.
+- [ ] Repeat the stop-to-map and local-progress workflow for both remaining trips.
 - [ ] Keep direct search, browse and map exploration available; expeditions remain optional and should not gate the catalogue.
 - [ ] Review content for readable common display names alongside accepted scientific names, accurate age language, source citations and honest uncertainty.
 
@@ -147,3 +161,7 @@ The target is reliable task completion and useful exploration. Repeat visits are
 - Preserve accepted taxonomy, source attribution, uncertainty, reduced-motion behavior and keyboard access as product requirements.
 - Keep browser-local storage clearly labeled. Do not promise cross-device persistence without an account/sync design.
 - Keep the existing present-day map honest: fossil findings are not reconstructed ancient geography or a complete species range.
+
+## Backburner
+
+- [ ] Build a dedicated `/notebook` route where visitors can browse saved finds in a more playful, tactile notebook experience, with clear page navigation, saved-item context and direct reopen actions. Preserve browser-local storage, keyboard/touch access and reduced-motion behavior; optional page sounds stay off by default. Revisit after the active discovery and beta-readiness stages.

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 test("browse prehistoric life, inspect mapped finds, and return with filters preserved", async ({
   page,
@@ -70,6 +71,40 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
   await expect(page.locator(".life-animal")).toHaveCount(1);
   await expect(page.locator(".life-detail")).toBeHidden();
   await expect(page.locator(".life-animal")).toBeFocused();
+});
+
+test("selected locality synchronizes with the URL and restores on browser navigation", async ({
+  page,
+}) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: [
+          { id: "occ:first", lat: 45.5, lng: -110.25, locality: "Hell Creek" },
+          { id: "occ:second", lat: 46.1, lng: -104.2, locality: "Lance Creek" },
+        ],
+        recordsReturned: 2,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life?era=Mesozoic&q=rex");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await page.getByRole("button", { name: /Lance Creek/ }).click();
+  await expect(page).toHaveURL(/species=tyrannosaurus-rex.*occ=occ%3Asecond/);
+  await expect(page.locator('.life-site-row[data-site-id="occ:second"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/era=Mesozoic.*q=rex/);
+  await page.goForward();
+  await expect(page).toHaveURL(/occ=occ%3Asecond/);
+  await expect(page.locator('.life-site-row[data-site-id="occ:second"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".life-selected-site")).toContainText("Lance Creek");
 });
 
 test("search empty state offers a clear recovery action", async ({ page }) => {
@@ -150,12 +185,53 @@ test("keeps localities selectable after the species map loses its WebGL context"
   await page.goto("/prehistoric-life");
   await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
   await expect(page.locator(".life-map")).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: /Hell Creek/ }).click();
+  await expect(page.getByRole("button", { name: /Hell Creek/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator(".life-map canvas").evaluate((canvas) => {
     canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
   });
   await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
-  await page.getByRole("button", { name: /Hell Creek/ }).click();
+  await expect(page.getByRole("button", { name: /Hell Creek/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator(".life-map-error").getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".life-map")).toHaveAttribute("data-ready", "true");
+  await expect(page.getByRole("button", { name: /Hell Creek/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(page.locator(".life-selected-site")).toContainText("Hell Creek");
+});
+
+test("every returned locality remains selectable when the map is unavailable", async ({ page }) => {
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: Array.from({ length: 12 }, (_, index) => ({
+          id: `occ:${index}`,
+          lat: 40 + index,
+          lng: -100,
+          locality: `Locality ${index + 1}`,
+        })),
+        recordsReturned: 12,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life?species=tyrannosaurus-rex");
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  await expect(page.locator(".life-site-row")).toHaveCount(12);
+  await page.getByRole("button", { name: "Locality 12 Recorded fossil occurrence" }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("Locality 12");
+  await expect(page.locator('.life-site-row[data-site-id="occ:11"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("selected species map remains usable on a narrow screen", async ({ page }) => {
@@ -209,6 +285,170 @@ test("a focused collection entry opens with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/species=triceratops/);
   await expect(page.locator(".life-map-empty")).toBeVisible();
+});
+
+test("mobile discovery recovery states remain accessible and keyboard operable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let requests = 0;
+  await page.route("**/api/life-occurrences?**", (route) => {
+    requests += 1;
+    if (requests === 1) return route.fulfill({ status: 503, body: "temporarily unavailable" });
+    return route.fulfill({
+      json: {
+        records: [{ id: "occ:mobile", lat: 45, lng: -110, locality: "Hell Creek" }],
+        recordsReturned: 1,
+        capped: false,
+      },
+    });
+  });
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.goto("/prehistoric-life");
+  const collectionViolations = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(collectionViolations.violations).toEqual([]);
+
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".life-map-error")).toContainText("could not be loaded");
+  const errorViolations = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(errorViolations.violations).toEqual([]);
+
+  await page.locator(".life-retry-button").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  const locality = page.getByRole("button", { name: /Hell Creek/ });
+  await locality.focus();
+  await page.keyboard.press("Enter");
+  await expect(locality).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/occ=occ%3Amobile/);
+  await expect(page.locator(".life-selected-site")).toContainText("Hell Creek");
+  const fallbackViolations = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(fallbackViolations.violations).toEqual([]);
+});
+
+test("Cambrian field trip links map stops and resumes saved progress", async ({ page }) => {
+  const occurrenceByTaxon: Record<
+    string,
+    { id: string; locality: string; lat: number; lng: number }
+  > = {
+    "txn:358348": {
+      id: "occ:801004",
+      locality: "Walcott Quarry",
+      lat: 51.438499,
+      lng: -116.472198,
+    },
+    "txn:490825": {
+      id: "occ:1199798",
+      locality: "Fossil Ridge",
+      lat: 51.433334,
+      lng: -116.466667,
+    },
+    "txn:490826": {
+      id: "occ:800178",
+      locality: "Walcott Quarry",
+      lat: 51.438499,
+      lng: -116.472198,
+    },
+    "txn:311125": {
+      id: "occ:539167",
+      locality: "Wheeler Shale",
+      lat: 39.2,
+      lng: -113.3,
+    },
+  };
+  await page.route("**/api/life-occurrences?**", (route) => {
+    const tid = new URL(route.request().url()).searchParams.get("tid") ?? "";
+    const occurrence = occurrenceByTaxon[tid];
+    return route.fulfill({
+      json: {
+        records: occurrence ? [occurrence] : [],
+        recordsReturned: occurrence ? 1 : 0,
+        capped: false,
+      },
+    });
+  });
+  await page.goto("/prehistoric-life");
+  await expect(page.getByRole("heading", { name: "Follow a fossil story" })).toBeVisible();
+  await expect(page.locator(".life-expedition-card h3")).toHaveText(
+    "A field trip through Cambrian seas",
+  );
+
+  const initialAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(initialAxe.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page).toHaveURL(/trip=cambrian-seas.*stop=0/);
+  await expect(page.locator(".life-expedition-stop")).toContainText("Hallucigenia");
+  const journeyAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(journeyAxe.violations).toEqual([]);
+  await page.getByRole("button", { name: "See mapped fossil finds" }).click();
+  await expect(page).toHaveURL(/species=hallucigenia.*occ=occ%3A801004.*trip=cambrian-seas/);
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  await page.locator(".life-detail__expedition-next").click();
+  await expect(page).toHaveURL(/species=anomalocaris.*occ=occ%3A1199798/);
+  await expect(page.locator(".life-detail h2")).toHaveText("Anomalocaris");
+  await page.getByRole("button", { name: "Back to field trip" }).click();
+  await expect(page).toHaveURL(/trip=cambrian-seas.*stop=1/);
+  await expect(page.locator(".life-expedition-stop")).toContainText("Anomalocaris");
+  await page.getByRole("button", { name: "Stop 3 · Opabinia" }).click();
+  await expect(page).toHaveURL(/trip=cambrian-seas.*stop=2/);
+  await page.reload();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Opabinia");
+
+  await page.getByRole("button", { name: "Back to animals" }).click();
+  await expect(page.locator(".life-animal")).toHaveCount(10);
+  await expect(page.getByRole("button", { name: "Resume field trip" })).toBeVisible();
+  await expect(page.locator(".life-expedition-card__progress")).toContainText("stop 3 of 4");
+  await page.getByRole("button", { name: "Resume field trip" }).click();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Opabinia");
+  await page.getByRole("button", { name: "Next stop" }).click();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Elrathia trilobite");
+  await page.getByRole("button", { name: "Finish field trip" }).click();
+  await expect(page.getByRole("status")).toContainText("Field trip complete");
+  await expect(page.getByRole("button", { name: "Take this trip again" })).toBeVisible();
+});
+
+test("field trip explains when browser storage cannot save progress", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage disabled", "QuotaExceededError");
+    };
+  });
+  await page.goto("/prehistoric-life");
+  await page.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-route__storage")).toContainText(
+    "Progress saving is unavailable",
+  );
+});
+
+test("field trip remains readable and usable on a phone viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/prehistoric-life");
+  await page.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-stop")).toBeVisible();
+  await expect(page.getByRole("button", { name: "See mapped fossil finds" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next stop" })).toBeVisible();
+  await expect(page.locator(".life-expedition-route")).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+  const mobileAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(mobileAxe.violations).toEqual([]);
 });
 
 test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {

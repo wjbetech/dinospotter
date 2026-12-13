@@ -1,46 +1,95 @@
 import {
   createIcons,
   ArrowLeft,
+  ArrowRight,
   Shuffle,
   ArrowUpRight,
   ExternalLink,
   MapPin,
   Search,
   X,
+  MapPinned,
+  Check,
+  RotateCcw,
 } from "lucide";
 import {
   COUNTRIES,
   filterPrehistoricTaxa,
+  PREHISTORIC_EXPEDITIONS,
   PREHISTORIC_TAXA,
   pbdbRecordTextUrl,
   type LifeEra,
+  type PrehistoricExpedition,
   type PrehistoricTaxon,
 } from "utils";
 import { createLifeMap, type LifeMap, type LifeOccurrence } from "./life-map.ts";
+import { readNotebook, toggleLifeSaved } from "./notebook-storage.ts";
+import { readExpeditionProgress, saveExpeditionProgress } from "./expedition-storage.ts";
+import { renderExpeditionCards, renderExpeditionJourney } from "./expedition-ui.ts";
 import "../styles/prehistoric-life.css";
 
 type LifeEraFilter = LifeEra | "all";
 type OccurrenceResponse = { records: LifeOccurrence[]; recordsReturned: number; capped: boolean };
 const eras: LifeEraFilter[] = ["all", "Paleozoic", "Mesozoic", "Cenozoic"];
-const icons = { ArrowLeft, Shuffle, ArrowUpRight, ExternalLink, MapPin, Search, X };
+const icons = {
+  ArrowLeft,
+  ArrowRight,
+  Shuffle,
+  ArrowUpRight,
+  ExternalLink,
+  MapPin,
+  Search,
+  X,
+  MapPinned,
+  Check,
+  RotateCcw,
+};
 
-function readState(): { era: LifeEraFilter; query: string; slug: string | null } {
+function readState(): {
+  era: LifeEraFilter;
+  query: string;
+  slug: string | null;
+  occurrence: string | null;
+  expedition: string | null;
+  stop: number;
+} {
   const params = new URLSearchParams(location.search);
   const rawEra = params.get("era");
   const era = eras.find((candidate) => candidate.toLowerCase() === rawEra?.toLowerCase());
   const slug = params.get("species");
+  const expeditionId = params.get("trip");
+  const expedition = PREHISTORIC_EXPEDITIONS.find((entry) => entry.id === expeditionId);
+  const rawStop = Number.parseInt(params.get("stop") ?? "0", 10);
   return {
     era: era ?? "all",
     query: params.get("q") ?? "",
     slug: PREHISTORIC_TAXA.some((taxon) => taxon.slug === slug) ? slug : null,
+    occurrence: params.get("occ"),
+    expedition: expedition?.id ?? null,
+    stop:
+      expedition && Number.isInteger(rawStop) && rawStop >= 0 && rawStop < expedition.stops.length
+        ? rawStop
+        : 0,
   };
 }
 
-function stateUrl(era: LifeEraFilter, query: string, slug: string | null): string {
+function stateUrl(
+  era: LifeEraFilter,
+  query: string,
+  slug: string | null,
+  occurrence: string | null,
+  expedition: string | null,
+  stop: number,
+): string {
   const params = new URLSearchParams();
   if (era !== "all") params.set("era", era);
   if (query.trim()) params.set("q", query.trim());
   if (slug) params.set("species", slug);
+  if (slug && occurrence) params.set("occ", occurrence);
+  if (expedition) {
+    params.set("trip", expedition);
+    params.set("stop", String(stop));
+  }
   return location.pathname + (params.size ? "?" + params.toString() : "");
 }
 
@@ -78,7 +127,7 @@ function locationLabel(site: LifeOccurrence): string {
   );
 }
 
-function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
+function detailHeading(taxon: PrehistoricTaxon, signal: AbortSignal): HTMLElement {
   const heading = document.createElement("header");
   heading.className = "life-detail__heading";
   const copy = document.createElement("div");
@@ -100,7 +149,42 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
   source.innerHTML = '<i data-lucide="external-link" aria-hidden="true"></i>';
   const description = document.createElement("p");
   description.textContent = taxon.description;
-  copy.append(description);
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "life-save-button";
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  const updateSave = () => {
+    const notebook = readNotebook();
+    const saved = notebook.items.some(
+      (item) => item.kind === "prehistoric-life" && item.slug === taxon.slug,
+    );
+    save.disabled = !notebook.available;
+    save.textContent = notebook.available
+      ? saved
+        ? "Remove from notebook"
+        : "Save to notebook"
+      : "Saving unavailable";
+    save.setAttribute("aria-pressed", String(saved));
+    if (!notebook.available)
+      status.textContent =
+        "Browser storage is unavailable. This animal cannot be saved or removed.";
+    else if (status.textContent?.startsWith("Browser storage is unavailable"))
+      status.textContent = "";
+  };
+  updateSave();
+  window.addEventListener("storage", updateSave, { signal });
+  window.addEventListener("saved-finds-change", updateSave, { signal });
+  save.addEventListener("click", () => {
+    if (toggleLifeSaved(taxon)) {
+      updateSave();
+      status.textContent =
+        save.getAttribute("aria-pressed") === "true"
+          ? "Saved to your notebook."
+          : "Removed from your notebook.";
+    } else status.textContent = "Browser storage is unavailable. Please try again.";
+  });
+  copy.append(description, save, status);
   heading.append(portrait(taxon), copy, source);
   return heading;
 }
@@ -130,6 +214,7 @@ function renderSiteList(
   sites: LifeOccurrence[],
   lifeMap: LifeMap | undefined,
   onSelect: (site: LifeOccurrence) => void,
+  selectedId: string | null = null,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "life-sites-list";
@@ -138,13 +223,14 @@ function renderSiteList(
   section.append(heading);
   const list = document.createElement("ul");
   list.className = "life-sites-list__items";
-  sites.slice(0, 8).forEach((site) => {
+  sites.forEach((site) => {
     const row = document.createElement("li");
     row.className = "life-site-row-item";
     const item = document.createElement("button");
     item.type = "button";
     item.className = "life-site-row";
     item.dataset.siteId = site.id;
+    item.setAttribute("aria-pressed", String(site.id === selectedId));
     const marker = document.createElement("span");
     marker.className = "life-site-row__marker";
     marker.setAttribute("aria-hidden", "true");
@@ -165,13 +251,6 @@ function renderSiteList(
     list.append(row);
   });
   section.append(list);
-  if (sites.length > 8) {
-    const note = document.createElement("p");
-    note.className = "life-sites-list__note";
-    note.textContent =
-      "The map shows " + sites.length + " mapped finds; the list highlights the first 8.";
-    section.append(note);
-  }
   return section;
 }
 
@@ -208,6 +287,11 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   let era = initial.era;
   let query = initial.query;
   let selectedSlug = initial.slug;
+  let selectedOccurrenceId = initial.occurrence;
+  let expeditionId = initial.expedition;
+  let expeditionStop = initial.stop;
+  let expeditionProgress = readExpeditionProgress();
+  let expeditionMessage = "";
   let activeMap: LifeMap | undefined;
   let activeRequest: AbortController | undefined;
 
@@ -217,6 +301,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     '<header class="life-page__intro"><div><h1 id="life-title">Meet the lives behind the fossils</h1>' +
     "<p>Pick an animal to explore its world and see where its fossils were found.</p></div>" +
     '<button class="life-random" type="button"><i data-lucide="shuffle" aria-hidden="true"></i> Surprise me</button></header>' +
+    '<div class="life-expedition-surface" hidden></div>' +
     '<div class="life-browser"><section class="life-collection" aria-label="Animal collection">' +
     '<div class="life-collection__top">' +
     '<div class="life-search" role="search"><i data-lucide="search" aria-hidden="true"></i>' +
@@ -234,6 +319,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   const resultCount = root.querySelector<HTMLElement>(".life-result-count")!;
   const list = root.querySelector<HTMLElement>(".life-list")!;
   const detail = root.querySelector<HTMLElement>(".life-detail")!;
+  const expeditionSurface = root.querySelector<HTMLElement>(".life-expedition-surface")!;
   const collection = root.querySelector<HTMLElement>(".life-collection")!;
   const intro = root.querySelector<HTMLElement>(".life-page__intro")!;
   const random = root.querySelector<HTMLButtonElement>(".life-random")!;
@@ -242,7 +328,8 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   back.hidden = true;
   detail.before(back);
   back.addEventListener("click", () => {
-    if (history.state?.fromCollection) history.back();
+    if (expeditionId) showExpedition();
+    else if (history.state?.fromCollection) history.back();
     else clearSelection(true);
   });
   random.addEventListener("click", () => {
@@ -253,10 +340,165 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   search.value = query;
 
   const syncUrl = (push: boolean) => {
-    const url = stateUrl(era, query, selectedSlug);
-    if (push) history.pushState({ fromCollection: !!selectedSlug }, "", url);
-    else history.replaceState(null, "", url);
+    const url = stateUrl(
+      era,
+      query,
+      selectedSlug,
+      selectedOccurrenceId,
+      expeditionId,
+      expeditionStop,
+    );
+    if (push)
+      history.pushState(
+        { fromCollection: !selectedSlug, fromExpedition: Boolean(expeditionId && selectedSlug) },
+        "",
+        url,
+      );
+    else history.replaceState(history.state, "", url);
   };
+
+  const renderExpeditionSurface = () => {
+    if (selectedSlug) {
+      expeditionSurface.hidden = true;
+      return;
+    }
+    expeditionSurface.hidden = false;
+    back.hidden = true;
+    detail.hidden = true;
+    if (expeditionId) {
+      const expedition = PREHISTORIC_EXPEDITIONS.find((entry) => entry.id === expeditionId);
+      if (expedition) {
+        collection.hidden = intro.hidden = true;
+        expeditionSurface.replaceChildren(
+          renderExpeditionJourney(
+            expedition,
+            expeditionStop,
+            expeditionProgress.progress[expedition.id],
+            expeditionProgress.available,
+            (stopIndex) => openExpeditionMap(expedition, stopIndex),
+            (stopIndex) => {
+              expeditionStop = stopIndex;
+              const saved = saveExpeditionProgress(expedition.id, {
+                currentStop: stopIndex,
+                completed: false,
+              });
+              expeditionProgress = readExpeditionProgress();
+              if (!saved) expeditionProgress.available = false;
+              syncUrl(false);
+              renderExpeditionSurface();
+            },
+            exitExpedition,
+            () => finishExpedition(expedition),
+          ),
+        );
+      }
+    } else {
+      collection.hidden = intro.hidden = false;
+      expeditionSurface.replaceChildren(
+        renderExpeditionCards(
+          expeditionProgress.progress,
+          expeditionProgress.available,
+          startExpedition,
+        ),
+      );
+      if (expeditionMessage) {
+        const message = document.createElement("p");
+        message.className = "life-expedition-complete";
+        message.setAttribute("role", "status");
+        message.textContent = expeditionMessage;
+        expeditionSurface.prepend(message);
+      }
+    }
+    createIcons({ icons, root: expeditionSurface });
+  };
+
+  function startExpedition(expedition: PrehistoricExpedition, stopIndex: number): void {
+    era = expedition.era;
+    expeditionId = expedition.id;
+    expeditionStop = stopIndex;
+    selectedSlug = null;
+    selectedOccurrenceId = null;
+    expeditionMessage = "";
+    const existingProgress = expeditionProgress.progress[expedition.id];
+    const saved =
+      existingProgress && !existingProgress.completed && existingProgress.currentStop === stopIndex
+        ? true
+        : saveExpeditionProgress(expedition.id, { currentStop: stopIndex, completed: false });
+    expeditionProgress = readExpeditionProgress();
+    if (!saved) expeditionProgress.available = false;
+    syncUrl(true);
+    renderExpeditionSurface();
+  }
+
+  function openExpeditionMap(expedition: PrehistoricExpedition, stopIndex: number): void {
+    const stop = expedition.stops[stopIndex];
+    const taxon = PREHISTORIC_TAXA.find((entry) => entry.slug === stop?.taxonSlug);
+    if (!stop || !taxon) return;
+    expeditionId = expedition.id;
+    expeditionStop = stopIndex;
+    era = expedition.era;
+    selectedSlug = taxon.slug;
+    selectedOccurrenceId = stop.occurrenceId;
+    const saved = saveExpeditionProgress(expedition.id, {
+      currentStop: stopIndex,
+      completed: false,
+    });
+    expeditionProgress = readExpeditionProgress();
+    if (!saved) expeditionProgress.available = false;
+    history.replaceState(
+      { fromCollection: true },
+      "",
+      stateUrl(era, query, null, null, expedition.id, stopIndex),
+    );
+    syncUrl(true);
+    renderList();
+    void renderDetail(taxon);
+  }
+
+  function exitExpedition(): void {
+    expeditionId = null;
+    expeditionStop = 0;
+    selectedSlug = null;
+    selectedOccurrenceId = null;
+    expeditionMessage = "";
+    syncUrl(false);
+    renderList();
+    renderExpeditionSurface();
+  }
+
+  function finishExpedition(expedition: PrehistoricExpedition): void {
+    const saved = saveExpeditionProgress(expedition.id, {
+      currentStop: expedition.stops.length - 1,
+      completed: true,
+    });
+    expeditionProgress = readExpeditionProgress();
+    if (!saved) expeditionProgress.available = false;
+    expeditionMessage = "Field trip complete. Pick another animal or take the trip again any time.";
+    expeditionId = null;
+    expeditionStop = 0;
+    selectedSlug = null;
+    selectedOccurrenceId = null;
+    syncUrl(false);
+    renderList();
+    renderExpeditionSurface();
+  }
+
+  function showExpedition(): void {
+    activeRequest?.abort();
+    activeMap?.destroy();
+    activeMap = undefined;
+    detail.replaceChildren();
+    selectedSlug = null;
+    selectedOccurrenceId = null;
+    detail.hidden = true;
+    back.hidden = true;
+    if (expeditionId) {
+      syncUrl(false);
+      renderExpeditionSurface();
+    } else {
+      renderExpeditionSurface();
+    }
+  }
 
   const renderEraTabs = () => {
     eraTabs.replaceChildren();
@@ -334,9 +576,10 @@ export function mountPrehistoricLife(root: HTMLElement): void {
 
   const showLoading = (taxon: PrehistoricTaxon) => {
     activeRequest?.abort();
+    activeRequest = new AbortController();
     activeMap?.destroy();
     activeMap = undefined;
-    detail.replaceChildren(detailHeading(taxon));
+    detail.replaceChildren(detailHeading(taxon, activeRequest.signal));
     const loading = document.createElement("div");
     loading.className = "life-map-skeleton";
     loading.setAttribute("role", "status");
@@ -345,16 +588,40 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     createIcons({ icons, root });
   };
 
-  const renderDetail = async (taxon: PrehistoricTaxon) => {
+  const renderDetail = async (taxon: PrehistoricTaxon, restoreSiteId: string | null = null) => {
     collection.hidden = intro.hidden = true;
+    expeditionSurface.hidden = true;
     back.hidden = detail.hidden = false;
+    back.innerHTML =
+      '<i data-lucide="arrow-left" aria-hidden="true"></i>' +
+      (expeditionId ? "Back to field trip" : "Back to collection");
     showLoading(taxon);
     const heading = detail.querySelector("h2")!;
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
-    const controller = new AbortController();
-    activeRequest = controller;
+    const expedition = PREHISTORIC_EXPEDITIONS.find((entry) => entry.id === expeditionId);
+    const expeditionStopData = expedition?.stops[expeditionStop];
+    if (expedition && expeditionStopData) {
+      const tripContext = document.createElement("div");
+      tripContext.className = "life-detail__expedition";
+      const status = document.createElement("p");
+      status.textContent =
+        "Field trip · stop " + (expeditionStop + 1) + " of " + expedition.stops.length;
+      const next = makeButton(
+        expeditionStop === expedition.stops.length - 1 ? "Finish field trip" : "Next stop",
+        "life-detail__expedition-next",
+      );
+      next.addEventListener("click", () =>
+        expeditionStop === expedition.stops.length - 1
+          ? finishExpedition(expedition)
+          : openExpeditionMap(expedition, expeditionStop + 1),
+      );
+      tripContext.append(status, next);
+      detail.querySelector(".life-detail__heading")?.append(tripContext);
+      createIcons({ icons, root: detail });
+    }
+    const controller = activeRequest!;
     try {
       const response = await fetch("/api/life-occurrences?tid=" + encodeURIComponent(taxon.tid), {
         signal: controller.signal,
@@ -408,13 +675,27 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       siteDetails.textContent =
         "Select a point on the map or a locality below to inspect a fossil find.";
       detail.append(siteDetails);
+      let selectedSite: string | null = data.records.some((site) => site.id === restoreSiteId)
+        ? restoreSiteId
+        : data.records.some((site) => site.id === selectedOccurrenceId)
+          ? selectedOccurrenceId
+          : null;
+      if (selectedOccurrenceId && !selectedSite) {
+        selectedOccurrenceId = null;
+        syncUrl(false);
+      }
+      const restoredSite = data.records.find((site) => site.id === selectedSite);
+      if (restoredSite) updateSiteDetails(siteDetails, restoredSite);
       const onSelect = (site: LifeOccurrence) => {
+        selectedSite = site.id;
+        selectedOccurrenceId = site.id;
+        syncUrl(false);
         updateSiteDetails(siteDetails, site);
         detail.querySelectorAll<HTMLButtonElement>(".life-site-row").forEach((row) => {
           row.setAttribute("aria-pressed", String(row.dataset.siteId === site.id));
         });
       };
-      const placeholderList = renderSiteList(data.records, undefined, onSelect);
+      const placeholderList = renderSiteList(data.records, undefined, onSelect, selectedSite);
       detail.append(placeholderList);
       const showMapFailure = () => {
         if (selectedSlug !== taxon.slug || controller.signal.aborted || !mapFrame.isConnected)
@@ -422,7 +703,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         activeMap?.destroy();
         activeMap = undefined;
         const currentList = detail.querySelector(".life-sites-list");
-        currentList?.replaceWith(renderSiteList(data.records, undefined, onSelect));
+        currentList?.replaceWith(renderSiteList(data.records, undefined, onSelect, selectedSite));
         const failed = document.createElement("div");
         failed.className = "life-map-error";
         failed.setAttribute("role", "status");
@@ -431,7 +712,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         const copy = document.createElement("p");
         copy.textContent = "The fossil localities are still available in the list below.";
         const retry = makeButton("Try again", "life-retry-button");
-        retry.addEventListener("click", () => void renderDetail(taxon));
+        retry.addEventListener("click", () => void renderDetail(taxon, selectedSite));
         failed.append(title, copy, retry);
         mapFrame.replaceWith(failed);
         mapNote.remove();
@@ -448,7 +729,8 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         return;
       }
       activeMap = mapController;
-      placeholderList.replaceWith(renderSiteList(data.records, activeMap, onSelect));
+      placeholderList.replaceWith(renderSiteList(data.records, activeMap, onSelect, selectedSite));
+      if (selectedSite) activeMap.focus(selectedSite);
       activeMap.map.on("webglcontextlost", showMapFailure);
       mapElement.dataset.ready = "true";
       createIcons({ icons, root });
@@ -470,6 +752,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
 
   function selectTaxon(taxon: PrehistoricTaxon, push: boolean): void {
     selectedSlug = taxon.slug;
+    selectedOccurrenceId = null;
     syncUrl(push);
     renderList();
     void renderDetail(taxon);
@@ -487,6 +770,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     collection.hidden = intro.hidden = false;
     createIcons({ icons, root });
     renderList();
+    renderExpeditionSurface();
     if (previous)
       (
         list.querySelector<HTMLButtonElement>('[data-species="' + previous + '"]') ?? search
@@ -511,13 +795,16 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     query = next.query;
     search.value = query;
     renderEraTabs();
-    selectedSlug = next.slug ?? selectedSlug;
-    renderList();
+    expeditionId = next.expedition;
+    expeditionStop = next.stop;
+    selectedOccurrenceId = next.occurrence;
     if (next.slug) {
       selectedSlug = next.slug;
+      renderList();
       const taxon = PREHISTORIC_TAXA.find((candidate) => candidate.slug === selectedSlug);
       if (taxon) void renderDetail(taxon);
-    } else clearSelection(false);
+    } else if (expeditionId) showExpedition();
+    else clearSelection(false);
   });
 
   renderEraTabs();
@@ -525,6 +812,6 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   if (selectedSlug) {
     const initialTaxon = PREHISTORIC_TAXA.find((taxon) => taxon.slug === selectedSlug);
     if (initialTaxon) void renderDetail(initialTaxon);
-  }
+  } else renderExpeditionSurface();
   createIcons({ icons, root });
 }

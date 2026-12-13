@@ -40,7 +40,7 @@ export function mountWorkspace(drawer: HTMLElement) {
     history.replaceState(
       null,
       "",
-      `?${serializeUrl(state.countryCode, state.era, txn, getFilters())}`,
+      `?${serializeUrl(state.countryCode, state.era, txn, getFilters())}${location.hash}`,
     );
   };
   const getFilters = (): ExploreFilters => ({
@@ -57,7 +57,10 @@ export function mountWorkspace(drawer: HTMLElement) {
     for (const [value, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
       select.add(new Option(`${value} (${count})`, value));
     }
-    select.value = [...counts.keys()].includes(selected) ? selected : allValue;
+    if (selected !== allValue && !counts.has(selected)) {
+      select.add(new Option(`${selected} (not in this sample)`, selected));
+    }
+    select.value = selected || allValue;
   };
   const syncOptions = () => {
     const categories = new Map<FossilCategory, number>();
@@ -85,7 +88,7 @@ export function mountWorkspace(drawer: HTMLElement) {
       other: "Other / unclassified",
     };
     for (const option of [...category.options].slice(1))
-      option.textContent = `${categoryLabels[option.value as FossilCategory] ?? option.value} (${categories.get(option.value as FossilCategory)})`;
+      option.textContent = `${categoryLabels[option.value as FossilCategory] ?? option.value} (${categories.has(option.value as FossilCategory) ? categories.get(option.value as FossilCategory) : "not in this sample"})`;
     populateOptions(formation, "All formations", formations, desiredFilters.formation);
     populateOptions(interval, "All intervals", intervals, desiredFilters.interval);
     if (records.length) {
