@@ -1,6 +1,7 @@
 import { readNotebook, removeNotebookItem } from "./notebook-storage.ts";
 import { notebookItemUrl } from "./notebook-model.ts";
 import { renderStatePanel } from "./state-panel.ts";
+import { COUNTRIES } from "utils";
 
 export function renderSavedFinds(): HTMLElement {
   const section = document.createElement("section");
@@ -8,6 +9,7 @@ export function renderSavedFinds(): HTMLElement {
   section.className = "field-notebook";
   const heading = document.createElement("h2");
   heading.textContent = "Field notebook";
+  heading.tabIndex = -1;
   const intro = document.createElement("p");
   intro.textContent = "Saved finds stay in this browser. Clearing its site data will remove them.";
   const options = document.createElement("div");
@@ -56,6 +58,8 @@ export function renderSavedFinds(): HTMLElement {
   next.type = "button";
   next.textContent = "Next page";
   const pageNumber = document.createElement("span");
+  pageNumber.setAttribute("aria-live", "polite");
+  pageNumber.setAttribute("aria-atomic", "true");
   controls.append(previous, pageNumber, next);
   page.append(list, context, controls);
   section.append(heading, intro, options, page);
@@ -95,7 +99,16 @@ export function renderSavedFinds(): HTMLElement {
       row.className = "saved-list-item";
       const link = document.createElement("a");
       link.href = notebookItemUrl(item) ?? "/prehistoric-life";
-      link.textContent = `${item.displayName}${item.scientificName !== item.displayName ? ` (${item.scientificName})` : ""} · ${item.kind === "explore" ? `${item.country} · ` : ""}${item.era}`;
+      const name = document.createElement("strong");
+      name.textContent = item.displayName;
+      const detail = document.createElement("span");
+      detail.className = "notebook-entry-detail";
+      const country =
+        item.kind === "explore"
+          ? (COUNTRIES.find((entry) => entry.countryCode === item.country)?.name ?? item.country)
+          : "Prehistoric animal";
+      detail.textContent = `${item.scientificName !== item.displayName ? `${item.scientificName} · ` : ""}${country} · ${item.era}`;
+      link.append(name, detail);
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "saved-list-remove";
@@ -106,6 +119,10 @@ export function renderSavedFinds(): HTMLElement {
           ? `${item.displayName} removed.`
           : "Browser storage refused the change. Try again.";
         update();
+        (
+          list.querySelector<HTMLElement>("a") ??
+          (controls.hidden ? heading : next.disabled ? previous : next)
+        ).focus();
       });
       row.append(link, remove);
       list.append(row);
@@ -113,8 +130,21 @@ export function renderSavedFinds(): HTMLElement {
     if (items.length)
       context.textContent =
         message || `${items.length} saved ${items.length === 1 ? "find" : "finds"}`;
-    else if (allItems.length) context.textContent = "No finds match these filters.";
-    else
+    else if (allItems.length) {
+      context.textContent = "No finds match these filters. ";
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "notebook-clear";
+      clear.textContent = "Clear filters";
+      clear.addEventListener("click", () => {
+        era.value = "all";
+        kind.value = "all";
+        index = 0;
+        update();
+        era.focus();
+      });
+      context.append(clear);
+    } else
       context.append(
         renderStatePanel({
           kind: "saved-empty",

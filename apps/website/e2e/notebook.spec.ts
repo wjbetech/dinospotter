@@ -51,4 +51,35 @@ test("turn notebook pages and retain older saved finds", async ({ page }) => {
   await notebook.getByLabel("Find type").selectOption("prehistoric-life");
   await expect(notebook).toContainText("Tyrannosaurus");
   await expect(notebook).not.toContainText("Theropod");
+  await notebook.getByLabel("Era", { exact: true }).selectOption("Cenozoic");
+  await expect(notebook).toContainText("No finds match these filters");
+  await notebook.getByRole("button", { name: "Clear filters" }).click();
+  await expect(notebook.getByLabel("Era", { exact: true })).toBeFocused();
+  await notebook.getByRole("button", { name: /Remove Hallucigenia/ }).click();
+  await expect(notebook.locator(".saved-list a").first()).toBeFocused();
+});
+
+test("notebook controls fit a narrow screen and respect reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "dinospotter:notebook:life:v1",
+      JSON.stringify([
+        "hallucigenia",
+        "dunkleosteus",
+        "tiktaalik",
+        "dimetrodon",
+        "tyrannosaurus-rex",
+      ]),
+    ),
+  );
+  await page.goto("/explore#saved-finds");
+  const notebook = page.locator("#saved-finds");
+  await notebook.getByRole("button", { name: "Next page" }).click();
+  await expect(notebook.locator(".saved-list")).toHaveCSS("animation-name", "none");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const previous = await notebook.getByRole("button", { name: "Previous page" }).boundingBox();
+  const next = await notebook.getByRole("button", { name: "Next page" }).boundingBox();
+  expect(previous?.y).toBe(next?.y);
 });
