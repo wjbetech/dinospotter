@@ -80,6 +80,7 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [ ] Make Saved Finds a useful field notebook: group or filter saved items by era/type, reopen their context, remove individual entries, and explain browser-local persistence and storage-unavailable behavior.
 - [ ] Ensure map, selected record, list selection, filters and URL remain synchronized; provide a list-first alternative when map interaction is unavailable.
 - [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.
+- [x] Audit automated recovery coverage and add regression checks for specimen history navigation and late responses. See [Stage 2 recovery audit](stage-2-recovery-audit.md) for remaining gaps.
 - [ ] Apply accessible names, keyboard/focus behavior, reduced-motion support, contrast and screen-reader status announcements to the complete journeys.
 
 **Gate:** a first-time visitor can complete each core journey using keyboard and touch, save across routes, leave and reopen in the same browser, and recover from missing data or a failed request.

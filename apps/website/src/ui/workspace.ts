@@ -40,7 +40,7 @@ export function mountWorkspace(drawer: HTMLElement) {
     history.replaceState(
       null,
       "",
-      `?${serializeUrl(state.countryCode, state.era, txn, getFilters())}`,
+      `?${serializeUrl(state.countryCode, state.era, txn, getFilters())}${location.hash}`,
     );
   };
   const getFilters = (): ExploreFilters => ({

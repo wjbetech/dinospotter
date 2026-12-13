@@ -186,6 +186,11 @@ if (isExploreRoute)
 if (isExploreRoute)
   window.addEventListener("popstate", () => {
     const { countryCode, era } = parseUrl(location.search);
+    const dialog = document.querySelector<HTMLDialogElement>("dialog[open].modal-panel");
+    if (dialog) {
+      dialog.dataset.historyNavigation = "true";
+      dialog.close();
+    }
     store.setState({ countryCode, payload: null, status: "idle", dataSource: null });
     void selectEra(era, false);
   });

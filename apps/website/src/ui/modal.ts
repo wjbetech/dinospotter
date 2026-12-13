@@ -189,12 +189,21 @@ export function openTaxon(
       dialog.remove();
       window.removeEventListener("saved-finds-change", syncSavedState);
       window.removeEventListener("storage", syncSavedState);
-      document.body.style.overflow = "";
-      history.replaceState(
-        null,
-        "",
-        `?${serializeUrl(store.getState().countryCode, store.getState().era, null, parseUrl(location.search).filters)}`,
-      );
+      if (!document.querySelector("dialog[open]")) document.body.style.overflow = "";
+      const current = parseUrl(location.search);
+      if (
+        dialog.dataset.historyNavigation !== "true" &&
+        current.countryCode === context.countryCode &&
+        current.era === context.era &&
+        (current.txn === card.tid || `txn:${current.txn}` === card.tid)
+      ) {
+        history.replaceState(
+          null,
+          "",
+          `?${serializeUrl(current.countryCode, current.era, null, current.filters)}${location.hash}`,
+        );
+      }
+      if (dialog.dataset.historyNavigation === "true") return;
       if (returnTo.isConnected) returnTo.focus({ preventScroll: true });
       else if (returnToTid) {
         const replacement = [...document.querySelectorAll<HTMLElement>(".callout")].find(
