@@ -78,16 +78,16 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [x] Review and refine notebook entries, filtering and page controls at desktop and emulated phone widths. Confirm keyboard focus after removal and reduced-motion behavior in browser tests. Physical-device and spoken screen-reader reviews remain open.
 - [x] Provide an undo action after removing a notebook entry, including the last entry. Restoring an entry uses an idempotent write to avoid accidentally removing a find restored in another tab.
 - [x] Make Saved Finds a field notebook with era/type filters, context reopening, individual removal, undo and explanations of browser-local persistence and unavailable storage.
-- [ ] Ensure map, selected record, list selection, filters and URL remain synchronized; provide a list-first alternative when map interaction is unavailable.
-- [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.
+- [x] Keep map, selected record, list selection, filters and URL synchronized across Explore and Prehistoric Life; provide a list-first alternative when map interaction is unavailable. Prehistoric Life now preserves the selected locality as `occ` in shareable URLs and restores it through Back/Forward.
+- [x] Complete the automated loading, empty, no-map-data, error, retry and reset audit across desktop and narrow-screen flows. See [Stage 2 recovery audit](stage-2-recovery-audit.md); live-device behavior remains a separate human check.
 - [x] Audit automated recovery coverage and add regression checks for specimen history navigation and late responses. See [Stage 2 recovery audit](stage-2-recovery-audit.md) for remaining gaps.
 - [x] Keep country selection, map focus and filters synchronized through Back and Forward, and ignore late results after returning to the globe. Verify with browser regression tests.
 - [x] Preserve unavailable filters from shared URLs as visible, clearable selections, and recover from malformed fossil response structures with a retry state.
 - [x] Make every returned Prehistoric Life locality available in the list and retain the selected locality through map failure and retry.
 - [x] Check notebook paging, filter recovery, animal saving and Explore row saving with a keyboard. Run automated accessibility checks on the notebook and animal controls, including an emulated phone with a failed map. Spoken screen-reader and physical-device reviews remain open.
-- [ ] Apply accessible names, keyboard/focus behavior, reduced-motion support, contrast and screen-reader status announcements to the complete journeys.
+- [x] Apply accessible names, keyboard/focus behavior, reduced-motion support and live status updates across the saved/discovery journeys; run axe checks on the full Prehistoric Life collection, retry error and mobile list-fallback states. Human spoken screen-reader announcement review remains open.
 
-**Gate:** a first-time visitor can complete each core journey using keyboard and touch, save across routes, leave and reopen in the same browser, and recover from missing data or a failed request.
+**Gate:** automated desktop/narrow-screen journeys, synchronization, keyboard flows and simulated recovery pass. Human spoken screen-reader and physical-device reviews remain before calling Stage 2 fully complete.
 
 ### Stage 3 — Add curated breadth and a low-pressure reason to return
 

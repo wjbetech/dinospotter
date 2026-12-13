@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 test("browse prehistoric life, inspect mapped finds, and return with filters preserved", async ({
   page,
@@ -70,6 +71,40 @@ test("browse prehistoric life, inspect mapped finds, and return with filters pre
   await expect(page.locator(".life-animal")).toHaveCount(1);
   await expect(page.locator(".life-detail")).toBeHidden();
   await expect(page.locator(".life-animal")).toBeFocused();
+});
+
+test("selected locality synchronizes with the URL and restores on browser navigation", async ({
+  page,
+}) => {
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: [
+          { id: "occ:first", lat: 45.5, lng: -110.25, locality: "Hell Creek" },
+          { id: "occ:second", lat: 46.1, lng: -104.2, locality: "Lance Creek" },
+        ],
+        recordsReturned: 2,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life?era=Mesozoic&q=rex");
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
+  await page.getByRole("button", { name: /Lance Creek/ }).click();
+  await expect(page).toHaveURL(/species=tyrannosaurus-rex.*occ=occ%3Asecond/);
+  await expect(page.locator('.life-site-row[data-site-id="occ:second"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(/era=Mesozoic.*q=rex/);
+  await page.goForward();
+  await expect(page).toHaveURL(/occ=occ%3Asecond/);
+  await expect(page.locator('.life-site-row[data-site-id="occ:second"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".life-selected-site")).toContainText("Lance Creek");
 });
 
 test("search empty state offers a clear recovery action", async ({ page }) => {
@@ -250,6 +285,52 @@ test("a focused collection entry opens with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/species=triceratops/);
   await expect(page.locator(".life-map-empty")).toBeVisible();
+});
+
+test("mobile discovery recovery states remain accessible and keyboard operable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let requests = 0;
+  await page.route("**/api/life-occurrences?**", (route) => {
+    requests += 1;
+    if (requests === 1) return route.fulfill({ status: 503, body: "temporarily unavailable" });
+    return route.fulfill({
+      json: {
+        records: [{ id: "occ:mobile", lat: 45, lng: -110, locality: "Hell Creek" }],
+        recordsReturned: 1,
+        capped: false,
+      },
+    });
+  });
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.goto("/prehistoric-life");
+  const collectionViolations = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(collectionViolations.violations).toEqual([]);
+
+  await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".life-map-error")).toContainText("could not be loaded");
+  const errorViolations = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(errorViolations.violations).toEqual([]);
+
+  await page.locator(".life-retry-button").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  const locality = page.getByRole("button", { name: /Hell Creek/ });
+  await locality.focus();
+  await page.keyboard.press("Enter");
+  await expect(locality).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/occ=occ%3Amobile/);
+  await expect(page.locator(".life-selected-site")).toContainText("Hell Creek");
+  const fallbackViolations = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(fallbackViolations.violations).toEqual([]);
 });
 
 test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {

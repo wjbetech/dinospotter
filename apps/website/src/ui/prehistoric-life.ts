@@ -25,7 +25,12 @@ type OccurrenceResponse = { records: LifeOccurrence[]; recordsReturned: number; 
 const eras: LifeEraFilter[] = ["all", "Paleozoic", "Mesozoic", "Cenozoic"];
 const icons = { ArrowLeft, Shuffle, ArrowUpRight, ExternalLink, MapPin, Search, X };
 
-function readState(): { era: LifeEraFilter; query: string; slug: string | null } {
+function readState(): {
+  era: LifeEraFilter;
+  query: string;
+  slug: string | null;
+  occurrence: string | null;
+} {
   const params = new URLSearchParams(location.search);
   const rawEra = params.get("era");
   const era = eras.find((candidate) => candidate.toLowerCase() === rawEra?.toLowerCase());
@@ -34,14 +39,21 @@ function readState(): { era: LifeEraFilter; query: string; slug: string | null }
     era: era ?? "all",
     query: params.get("q") ?? "",
     slug: PREHISTORIC_TAXA.some((taxon) => taxon.slug === slug) ? slug : null,
+    occurrence: params.get("occ"),
   };
 }
 
-function stateUrl(era: LifeEraFilter, query: string, slug: string | null): string {
+function stateUrl(
+  era: LifeEraFilter,
+  query: string,
+  slug: string | null,
+  occurrence: string | null,
+): string {
   const params = new URLSearchParams();
   if (era !== "all") params.set("era", era);
   if (query.trim()) params.set("q", query.trim());
   if (slug) params.set("species", slug);
+  if (slug && occurrence) params.set("occ", occurrence);
   return location.pathname + (params.size ? "?" + params.toString() : "");
 }
 
@@ -239,6 +251,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   let era = initial.era;
   let query = initial.query;
   let selectedSlug = initial.slug;
+  let selectedOccurrenceId = initial.occurrence;
   let activeMap: LifeMap | undefined;
   let activeRequest: AbortController | undefined;
 
@@ -284,9 +297,9 @@ export function mountPrehistoricLife(root: HTMLElement): void {
   search.value = query;
 
   const syncUrl = (push: boolean) => {
-    const url = stateUrl(era, query, selectedSlug);
+    const url = stateUrl(era, query, selectedSlug, selectedOccurrenceId);
     if (push) history.pushState({ fromCollection: !!selectedSlug }, "", url);
-    else history.replaceState(null, "", url);
+    else history.replaceState(history.state, "", url);
   };
 
   const renderEraTabs = () => {
@@ -441,11 +454,19 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       detail.append(siteDetails);
       let selectedSite: string | null = data.records.some((site) => site.id === restoreSiteId)
         ? restoreSiteId
-        : null;
+        : data.records.some((site) => site.id === selectedOccurrenceId)
+          ? selectedOccurrenceId
+          : null;
+      if (selectedOccurrenceId && !selectedSite) {
+        selectedOccurrenceId = null;
+        syncUrl(false);
+      }
       const restoredSite = data.records.find((site) => site.id === selectedSite);
       if (restoredSite) updateSiteDetails(siteDetails, restoredSite);
       const onSelect = (site: LifeOccurrence) => {
         selectedSite = site.id;
+        selectedOccurrenceId = site.id;
+        syncUrl(false);
         updateSiteDetails(siteDetails, site);
         detail.querySelectorAll<HTMLButtonElement>(".life-site-row").forEach((row) => {
           row.setAttribute("aria-pressed", String(row.dataset.siteId === site.id));
@@ -508,6 +529,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
 
   function selectTaxon(taxon: PrehistoricTaxon, push: boolean): void {
     selectedSlug = taxon.slug;
+    selectedOccurrenceId = null;
     syncUrl(push);
     renderList();
     void renderDetail(taxon);
@@ -549,10 +571,10 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     query = next.query;
     search.value = query;
     renderEraTabs();
-    selectedSlug = next.slug ?? selectedSlug;
-    renderList();
+    selectedOccurrenceId = next.occurrence;
     if (next.slug) {
       selectedSlug = next.slug;
+      renderList();
       const taxon = PREHISTORIC_TAXA.find((candidate) => candidate.slug === selectedSlug);
       if (taxon) void renderDetail(taxon);
     } else clearSelection(false);
