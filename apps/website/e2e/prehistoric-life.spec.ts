@@ -333,6 +333,124 @@ test("mobile discovery recovery states remain accessible and keyboard operable",
   expect(fallbackViolations.violations).toEqual([]);
 });
 
+test("Cambrian field trip links map stops and resumes saved progress", async ({ page }) => {
+  const occurrenceByTaxon: Record<
+    string,
+    { id: string; locality: string; lat: number; lng: number }
+  > = {
+    "txn:358348": {
+      id: "occ:801004",
+      locality: "Walcott Quarry",
+      lat: 51.438499,
+      lng: -116.472198,
+    },
+    "txn:490825": {
+      id: "occ:1199798",
+      locality: "Fossil Ridge",
+      lat: 51.433334,
+      lng: -116.466667,
+    },
+    "txn:490826": {
+      id: "occ:800178",
+      locality: "Walcott Quarry",
+      lat: 51.438499,
+      lng: -116.472198,
+    },
+    "txn:311125": {
+      id: "occ:539167",
+      locality: "Wheeler Shale",
+      lat: 39.2,
+      lng: -113.3,
+    },
+  };
+  await page.route("**/api/life-occurrences?**", (route) => {
+    const tid = new URL(route.request().url()).searchParams.get("tid") ?? "";
+    const occurrence = occurrenceByTaxon[tid];
+    return route.fulfill({
+      json: {
+        records: occurrence ? [occurrence] : [],
+        recordsReturned: occurrence ? 1 : 0,
+        capped: false,
+      },
+    });
+  });
+  await page.goto("/prehistoric-life");
+  await expect(page.getByRole("heading", { name: "Follow a fossil story" })).toBeVisible();
+  await expect(page.locator(".life-expedition-card h3")).toHaveText(
+    "A field trip through Cambrian seas",
+  );
+
+  const initialAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(initialAxe.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page).toHaveURL(/trip=cambrian-seas.*stop=0/);
+  await expect(page.locator(".life-expedition-stop")).toContainText("Hallucigenia");
+  const journeyAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(journeyAxe.violations).toEqual([]);
+  await page.getByRole("button", { name: "See mapped fossil finds" }).click();
+  await expect(page).toHaveURL(/species=hallucigenia.*occ=occ%3A801004.*trip=cambrian-seas/);
+  await expect(page.locator(".life-map canvas")).toBeVisible();
+  await page.locator(".life-detail__expedition-next").click();
+  await expect(page).toHaveURL(/species=anomalocaris.*occ=occ%3A1199798/);
+  await expect(page.locator(".life-detail h2")).toHaveText("Anomalocaris");
+  await page.getByRole("button", { name: "Back to field trip" }).click();
+  await expect(page).toHaveURL(/trip=cambrian-seas.*stop=1/);
+  await expect(page.locator(".life-expedition-stop")).toContainText("Anomalocaris");
+  await page.getByRole("button", { name: "Stop 3 · Opabinia" }).click();
+  await expect(page).toHaveURL(/trip=cambrian-seas.*stop=2/);
+  await page.reload();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Opabinia");
+
+  await page.getByRole("button", { name: "Back to animals" }).click();
+  await expect(page.locator(".life-animal")).toHaveCount(10);
+  await expect(page.getByRole("button", { name: "Resume field trip" })).toBeVisible();
+  await expect(page.locator(".life-expedition-card__progress")).toContainText("stop 3 of 4");
+  await page.getByRole("button", { name: "Resume field trip" }).click();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Opabinia");
+  await page.getByRole("button", { name: "Next stop" }).click();
+  await expect(page.locator(".life-expedition-stop")).toContainText("Elrathia trilobite");
+  await page.getByRole("button", { name: "Finish field trip" }).click();
+  await expect(page.getByRole("status")).toContainText("Field trip complete");
+  await expect(page.getByRole("button", { name: "Take this trip again" })).toBeVisible();
+});
+
+test("field trip explains when browser storage cannot save progress", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage disabled", "QuotaExceededError");
+    };
+  });
+  await page.goto("/prehistoric-life");
+  await page.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-route__storage")).toContainText(
+    "Progress saving is unavailable",
+  );
+});
+
+test("field trip remains readable and usable on a phone viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/prehistoric-life");
+  await page.getByRole("button", { name: "Start field trip" }).click();
+  await expect(page.locator(".life-expedition-stop")).toBeVisible();
+  await expect(page.getByRole("button", { name: "See mapped fossil finds" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next stop" })).toBeVisible();
+  await expect(page.locator(".life-expedition-route")).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+  const mobileAxe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(mobileAxe.violations).toEqual([]);
+});
+
 test("Surprise me respects filtered results and returns to the matching card", async ({ page }) => {
   await page.route("**/api/life-occurrences?**", (route) =>
     route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),

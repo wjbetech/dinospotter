@@ -588,9 +588,485 @@
   background: var(--surface-warm);
 }
 
+.life-expedition-surface {
+  margin: 30px 0 12px;
+}
+
+.life-expeditions {
+  display: grid;
+  gap: 16px;
+}
+
+.life-expeditions__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 30px;
+}
+
+.life-expeditions__header h2,
+.life-expedition-view__header h2 {
+  margin: 0;
+  font: 700 var(--text-dialog) / var(--leading-heading) var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.life-expedition__eyebrow {
+  margin: 0 0 5px;
+  color: var(--moss-hover);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.life-expeditions__note {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-label);
+}
+
+.life-expedition-card {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.8fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(120deg, var(--card), var(--surface-warm));
+  box-shadow: var(--shadow-raised);
+}
+
+.life-expedition-card__visual {
+  position: relative;
+  display: grid;
+  min-height: 210px;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 70%, rgb(197 218 195 / 75%), transparent 61%),
+    linear-gradient(160deg, #e0ebe1, #cadbd2 70%, #b8d2d1);
+}
+
+.life-expedition-card__visual::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    168deg,
+    transparent 0 16px,
+    rgb(255 255 255 / 15%) 17px 18px
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.life-expedition-card__tag {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+  padding: 6px 10px;
+  border: 1px solid rgb(25 58 48 / 18%);
+  border-radius: var(--radius-pill);
+  background: rgb(253 253 248 / 88%);
+  color: var(--ink);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.life-expedition-card__art {
+  z-index: 1;
+  width: min(58%, 190px);
+  max-height: 155px;
+  filter: drop-shadow(0 9px 9px rgb(25 58 48 / 18%));
+  transform: translateY(12px) rotate(-4deg);
+}
+
+.life-expedition-card__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.life-expedition-card__copy h3 {
+  margin: 0;
+  font: 700 clamp(1.35rem, 2.3vw, 1.9rem) / var(--leading-heading) var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.life-expedition-card__copy
+  > p:not(.life-expedition-card__subtitle, .life-expedition-card__progress) {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.life-expedition-card__subtitle {
+  margin: 0;
+  color: var(--moss-hover);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.life-expedition-card__progress {
+  margin: 4px 0 0;
+  color: var(--moss-hover);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.life-expedition-card__action,
+.life-expedition-stop__map,
+.life-expedition-controls__next {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: auto;
+  padding: 10px 16px;
+  border: 1px solid var(--moss);
+  border-radius: var(--radius-control);
+  background: var(--moss);
+  color: var(--on-moss);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.life-expedition-card__action:hover,
+.life-expedition-stop__map:hover,
+.life-expedition-controls__next:hover {
+  transform: translateY(-1px);
+  background: var(--moss-hover);
+}
+
+.life-expedition-card__action svg,
+.life-expedition-stop__map svg,
+.life-expedition-controls svg {
+  width: 18px;
+  height: 18px;
+}
+
+.life-expeditions__storage,
+.life-expedition-complete {
+  margin: 0;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-selected);
+  color: var(--ink-soft);
+  font-size: var(--text-label);
+}
+
+.life-expedition-view {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgb(215 230 216 / 70%), transparent 28rem),
+    var(--surface-warm);
+  box-shadow: var(--shadow-raised);
+}
+
+.life-expedition-view__header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px 18px;
+  padding: clamp(18px, 3vw, 30px) clamp(16px, 3vw, 32px) 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgb(253 253 248 / 65%);
+}
+
+.life-expedition-view__header .life-expedition__eyebrow,
+.life-expedition-view__header h2 {
+  grid-column: 2;
+}
+
+.life-expedition-view__back {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.life-expedition-view__back:hover {
+  background: var(--surface-selected);
+}
+
+.life-expedition-view__back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.life-expedition-view__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(220px, 0.75fr);
+  gap: clamp(16px, 2.5vw, 28px);
+  padding: clamp(16px, 3vw, 32px);
+}
+
+.life-expedition-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow:
+    inset 0 1px var(--surface-sheen),
+    var(--shadow-control);
+}
+
+.life-expedition-stop__index {
+  margin: 0;
+  color: var(--moss-hover);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.life-expedition-stop h3 {
+  margin: 0;
+  font: 700 clamp(1.65rem, 3vw, 2.6rem) / var(--leading-heading) var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.life-expedition-stop__scientific {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-label);
+}
+
+.life-expedition-stop__story {
+  max-width: 66ch;
+  margin: 4px 0;
+  font-size: var(--text-record);
+}
+
+.life-expedition-stop__place,
+.life-expedition-stop__formation {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.life-expedition-stop__place {
+  font-weight: 700;
+}
+
+.life-expedition-stop__note {
+  margin: 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--art-trace);
+  background: var(--surface-library);
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+}
+
+.life-expedition-stop__map {
+  margin-top: 6px;
+}
+
+.life-expedition-stop__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 5px 0 10px;
+}
+
+.life-expedition-source {
+  color: var(--moss-hover);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.life-expedition-controls {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.life-expedition-controls__previous {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.life-expedition-controls__previous:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.life-expedition-route {
+  align-self: stretch;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(160deg, var(--surface-library), var(--card));
+}
+
+.life-expedition-route h3 {
+  margin: 0 0 5px;
+  font: 700 1.2rem / var(--leading-heading) var(--font-display);
+}
+
+.life-expedition-route > p {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+}
+
+.life-expedition-route__list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.life-expedition-route__stop {
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.life-expedition-route__stop:hover,
+.life-expedition-route__stop.is-current {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.life-expedition-route__stop.is-current {
+  box-shadow: inset 3px 0 var(--moss);
+  font-weight: 700;
+}
+
+.life-expedition-route__storage {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+}
+
+.life-detail__heading > .life-detail__expedition {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-selected);
+}
+
+.life-detail__expedition p {
+  margin: 0;
+  color: var(--moss-hover);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.life-detail__expedition-next {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--moss);
+  border-radius: var(--radius-control);
+  background: var(--moss);
+  color: var(--on-moss);
+  font-weight: 700;
+}
+
+.life-detail__expedition-next:hover {
+  background: var(--moss-hover);
+}
+
+@media (max-width: 760px) {
+  .life-expedition-card {
+    grid-template-columns: 1fr;
+  }
+
+  .life-expedition-card__visual {
+    min-height: 145px;
+  }
+
+  .life-expedition-card__art {
+    width: min(40%, 145px);
+    max-height: 110px;
+  }
+
+  .life-expedition-view__header {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .life-expedition-view__header .life-expedition__eyebrow,
+  .life-expedition-view__header h2,
+  .life-expedition-view__back {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .life-expedition-view__body {
+    grid-template-columns: 1fr;
+  }
+
+  .life-expedition-route {
+    order: -1;
+  }
+
+  .life-expedition-route__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .life-detail__expedition {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .life-animal,
-  .life-animal__arrow {
+  .life-animal__arrow,
+  .life-expedition-card__action,
+  .life-expedition-stop__map,
+  .life-expedition-controls__next {
     transition: none;
   }
 

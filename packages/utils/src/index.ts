@@ -10,3 +10,4 @@ export * from "./countries.ts";
 export * from "./cities.ts";
 export * from "./place-callouts.ts";
 export * from "./prehistoric-life.ts";
+export * from "./expeditions.ts";
