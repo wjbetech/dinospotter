@@ -83,6 +83,7 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [x] Audit automated recovery coverage and add regression checks for specimen history navigation and late responses. See [Stage 2 recovery audit](stage-2-recovery-audit.md) for remaining gaps.
 - [x] Keep country selection, map focus and filters synchronized through Back and Forward, and ignore late results after returning to the globe. Verify with browser regression tests.
 - [x] Preserve unavailable filters from shared URLs as visible, clearable selections, and recover from malformed fossil response structures with a retry state.
+- [x] Make every returned Prehistoric Life locality available in the list and retain the selected locality through map failure and retry.
 - [x] Check notebook paging, filter recovery, animal saving and Explore row saving with a keyboard. Run automated accessibility checks on the notebook and animal controls, including an emulated phone with a failed map. Spoken screen-reader and physical-device reviews remain open.
 - [ ] Apply accessible names, keyboard/focus behavior, reduced-motion support, contrast and screen-reader status announcements to the complete journeys.
 

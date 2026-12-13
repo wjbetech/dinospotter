@@ -150,12 +150,53 @@ test("keeps localities selectable after the species map loses its WebGL context"
   await page.goto("/prehistoric-life");
   await page.locator('.life-animal[data-species="tyrannosaurus-rex"]').click();
   await expect(page.locator(".life-map")).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: /Hell Creek/ }).click();
+  await expect(page.getByRole("button", { name: /Hell Creek/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.locator(".life-map canvas").evaluate((canvas) => {
     canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
   });
   await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
-  await page.getByRole("button", { name: /Hell Creek/ }).click();
+  await expect(page.getByRole("button", { name: /Hell Creek/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator(".life-map-error").getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".life-map")).toHaveAttribute("data-ready", "true");
+  await expect(page.getByRole("button", { name: /Hell Creek/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(page.locator(".life-selected-site")).toContainText("Hell Creek");
+});
+
+test("every returned locality remains selectable when the map is unavailable", async ({ page }) => {
+  await page.route("**/geo/countries.geojson", (route) => route.fulfill({ status: 503 }));
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({
+      json: {
+        records: Array.from({ length: 12 }, (_, index) => ({
+          id: `occ:${index}`,
+          lat: 40 + index,
+          lng: -100,
+          locality: `Locality ${index + 1}`,
+        })),
+        recordsReturned: 12,
+        capped: false,
+      },
+    }),
+  );
+  await page.goto("/prehistoric-life?species=tyrannosaurus-rex");
+  await expect(page.locator(".life-map-error")).toContainText("Map unavailable");
+  await expect(page.locator(".life-site-row")).toHaveCount(12);
+  await page.getByRole("button", { name: "Locality 12 Recorded fossil occurrence" }).click();
+  await expect(page.locator(".life-selected-site")).toContainText("Locality 12");
+  await expect(page.locator('.life-site-row[data-site-id="occ:11"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("selected species map remains usable on a narrow screen", async ({ page }) => {

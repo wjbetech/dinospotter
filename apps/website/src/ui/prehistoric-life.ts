@@ -166,6 +166,7 @@ function renderSiteList(
   sites: LifeOccurrence[],
   lifeMap: LifeMap | undefined,
   onSelect: (site: LifeOccurrence) => void,
+  selectedId: string | null = null,
 ): HTMLElement {
   const section = document.createElement("section");
   section.className = "life-sites-list";
@@ -174,13 +175,14 @@ function renderSiteList(
   section.append(heading);
   const list = document.createElement("ul");
   list.className = "life-sites-list__items";
-  sites.slice(0, 8).forEach((site) => {
+  sites.forEach((site) => {
     const row = document.createElement("li");
     row.className = "life-site-row-item";
     const item = document.createElement("button");
     item.type = "button";
     item.className = "life-site-row";
     item.dataset.siteId = site.id;
+    item.setAttribute("aria-pressed", String(site.id === selectedId));
     const marker = document.createElement("span");
     marker.className = "life-site-row__marker";
     marker.setAttribute("aria-hidden", "true");
@@ -201,13 +203,6 @@ function renderSiteList(
     list.append(row);
   });
   section.append(list);
-  if (sites.length > 8) {
-    const note = document.createElement("p");
-    note.className = "life-sites-list__note";
-    note.textContent =
-      "The map shows " + sites.length + " mapped finds; the list highlights the first 8.";
-    section.append(note);
-  }
   return section;
 }
 
@@ -382,7 +377,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     createIcons({ icons, root });
   };
 
-  const renderDetail = async (taxon: PrehistoricTaxon) => {
+  const renderDetail = async (taxon: PrehistoricTaxon, restoreSiteId: string | null = null) => {
     collection.hidden = intro.hidden = true;
     back.hidden = detail.hidden = false;
     showLoading(taxon);
@@ -444,13 +439,19 @@ export function mountPrehistoricLife(root: HTMLElement): void {
       siteDetails.textContent =
         "Select a point on the map or a locality below to inspect a fossil find.";
       detail.append(siteDetails);
+      let selectedSite: string | null = data.records.some((site) => site.id === restoreSiteId)
+        ? restoreSiteId
+        : null;
+      const restoredSite = data.records.find((site) => site.id === selectedSite);
+      if (restoredSite) updateSiteDetails(siteDetails, restoredSite);
       const onSelect = (site: LifeOccurrence) => {
+        selectedSite = site.id;
         updateSiteDetails(siteDetails, site);
         detail.querySelectorAll<HTMLButtonElement>(".life-site-row").forEach((row) => {
           row.setAttribute("aria-pressed", String(row.dataset.siteId === site.id));
         });
       };
-      const placeholderList = renderSiteList(data.records, undefined, onSelect);
+      const placeholderList = renderSiteList(data.records, undefined, onSelect, selectedSite);
       detail.append(placeholderList);
       const showMapFailure = () => {
         if (selectedSlug !== taxon.slug || controller.signal.aborted || !mapFrame.isConnected)
@@ -458,7 +459,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         activeMap?.destroy();
         activeMap = undefined;
         const currentList = detail.querySelector(".life-sites-list");
-        currentList?.replaceWith(renderSiteList(data.records, undefined, onSelect));
+        currentList?.replaceWith(renderSiteList(data.records, undefined, onSelect, selectedSite));
         const failed = document.createElement("div");
         failed.className = "life-map-error";
         failed.setAttribute("role", "status");
@@ -467,7 +468,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         const copy = document.createElement("p");
         copy.textContent = "The fossil localities are still available in the list below.";
         const retry = makeButton("Try again", "life-retry-button");
-        retry.addEventListener("click", () => void renderDetail(taxon));
+        retry.addEventListener("click", () => void renderDetail(taxon, selectedSite));
         failed.append(title, copy, retry);
         mapFrame.replaceWith(failed);
         mapNote.remove();
@@ -484,7 +485,8 @@ export function mountPrehistoricLife(root: HTMLElement): void {
         return;
       }
       activeMap = mapController;
-      placeholderList.replaceWith(renderSiteList(data.records, activeMap, onSelect));
+      placeholderList.replaceWith(renderSiteList(data.records, activeMap, onSelect, selectedSite));
+      if (selectedSite) activeMap.focus(selectedSite);
       activeMap.map.on("webglcontextlost", showMapFailure);
       mapElement.dataset.ready = "true";
       createIcons({ icons, root });
