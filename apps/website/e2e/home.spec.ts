@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("development startup never requests analytics", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route(/analytics/i, (route) => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto("/");
+  await expect(page.locator("#home")).toBeVisible();
+  await page.getByRole("link", { name: "Get started" }).click();
+  await expect(page.getByLabel("Country", { exact: true })).toBeAttached();
+  expect(requests).toEqual([]);
+});
+
 test("a failed startup never shows Explore on the homepage and can be retried", async ({
   page,
 }) => {

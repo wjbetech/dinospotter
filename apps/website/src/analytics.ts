@@ -15,8 +15,6 @@ export function redactAnalyticsEvent(event: BeforeSendEvent): BeforeSendEvent | 
 }
 
 export function startAnalytics(): void {
-  if (!import.meta.env.PROD || __DINOSPOTTER_VERCEL_ENV__ !== "production") return;
-
   inject({
     mode: "production",
     disableAutoTrack: true,

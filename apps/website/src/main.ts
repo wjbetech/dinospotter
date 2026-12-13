@@ -28,11 +28,9 @@ import { renderHeader } from "./ui/shell/header.ts";
 import { renderFooter } from "./ui/shell/footer.ts";
 import { selectFind } from "./ui/selection.ts";
 import { renderStatePanel } from "./ui/state-panel.ts";
-import { startAnalytics } from "./analytics.ts";
 
 const isHome = location.pathname === "/" && !parseUrl(location.search).countryCode;
 const isPrehistoricLife = location.pathname === "/prehistoric-life";
-startAnalytics();
 renderHeader(isHome, isPrehistoricLife);
 renderFooter(isHome, isPrehistoricLife);
 createIcons({ icons: { ArrowLeft, ArrowUp, ArrowUpRight } });
@@ -305,4 +303,13 @@ if (isPrehistoricLife) {
 
   store.setState({ countryCode: init.countryCode, era: init.era });
   if (init.countryCode && location.hash !== "#field-guide") void selectEra(init.era);
+}
+
+// Optional measurement must never gate rendering or navigation.
+if (import.meta.env.PROD && __DINOSPOTTER_VERCEL_ENV__ === "production") {
+  void import("./analytics.ts")
+    .then(({ startAnalytics }) => startAnalytics())
+    .catch(() => {
+      // Respect blocked or unavailable analytics without retrying.
+    });
 }
