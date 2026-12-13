@@ -16,8 +16,13 @@ test("development startup never requests analytics", async ({ page }) => {
 test("a failed startup never shows Explore on the homepage and can be retried", async ({
   page,
 }) => {
+  const failed = page.waitForEvent(
+    "requestfailed",
+    (request) => new URL(request.url()).pathname === "/src/main.ts",
+  );
   await page.route("**/src/main.ts*", (route) => route.abort(), { times: 1 });
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "commit" });
+  await failed;
   await expect(page.locator("#startup")).toBeVisible();
   await expect(page.locator("#drawer")).toBeHidden();
   await page.getByRole("link", { name: "Reload page" }).click({ timeout: 12000 });
