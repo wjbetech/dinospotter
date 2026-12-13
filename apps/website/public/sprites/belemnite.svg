@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor">
+  <g transform="rotate(43 50 50)" fill-rule="evenodd">
+    <path d="M50 -7C34 12 35 56 35 95Q50 86 65 95C65 56 66 12 50 -7ZM48 7Q37 32 42 82Q43 38 48 7Z"/>
+    <path d="M35 99Q50 90 65 99Q50 112 35 99ZM42 99Q50 97 58 99Q50 104 42 99Z"/>
+  </g>
+</svg>

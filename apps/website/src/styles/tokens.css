@@ -618,6 +618,10 @@ button:hover {
 :is(.taxon-art, .callout-art):is(
   [data-kind="ostracod"],
   [data-kind="cone-shell"],
+  [data-kind="belemnite"],
+  [data-kind="barnacle"],
+  [data-kind="sea-cucumber"],
+  [data-kind="stalked-echinoderm"],
   [data-kind="cap-shell"],
   [data-kind="graptolite"],
   [data-kind="decapod"]

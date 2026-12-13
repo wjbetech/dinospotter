@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor">
+  <g transform="rotate(-30 50 50)">
+    <path fill-rule="evenodd" d="M3 51Q-5 31 19 33L23 27 29 32 43 30 49 24 54 30 68 31 75 26 78 33Q97 34 98 48C99 66 83 69 68 67L63 73 57 67 44 68 38 74 33 68 21 66 16 70 12 63Q5 61 3 51ZM13 48Q40 30 81 42Q40 37 13 48ZM21 54Q45 46 72 53Q43 51 21 54Z"/>
+    <path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M7 47L-2 40M5 51L-4 52M8 55L1 62"/>
+  </g>
+</svg>

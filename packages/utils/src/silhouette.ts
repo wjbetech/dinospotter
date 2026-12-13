@@ -61,6 +61,10 @@ export type SvgId =
   | "bird"
   | "ammonite"
   | "cone-shell"
+  | "belemnite"
+  | "barnacle"
+  | "sea-cucumber"
+  | "stalked-echinoderm"
   | "cap-shell"
   | "spider"
   | "bivalve"
@@ -230,9 +234,6 @@ export function spriteFor(
     return "diatom";
   // Shared microscopic forms. Do not infer a particular organism from a cell outline.
   if (
-    ["cyanobacteria", "dinozoa", "haptophyta", "ciliophora", "chrysophyceae"].includes(
-      phylum ?? "",
-    ) ||
     ((klass === "rhizopodea" || phylum === "rhizopodea") && /(?:chitina|kitina)$/.test(genus)) ||
     (kind === "fallback" &&
       !phylum &&
@@ -257,6 +258,10 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   const order = (hints?.taxonOrder ?? "").trim().toLowerCase();
   const family = (hints?.taxonFamily ?? "").trim().toLowerCase();
   const name = taxonName.toLowerCase();
+  // Prevent incidental matches such as "cerat" in Pseudoceratium.
+  if (["cyanobacteria", "dinozoa", "haptophyta", "ciliophora", "chrysophyceae"].includes(phylum))
+    return "microfossil";
+  if (/^pityophyllum(?:\s|$)/.test(name)) return "leaf";
 
   // Trace taxa describe evidence of an animal, rather than the animal itself.
   if (
@@ -347,6 +352,8 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   )
     return "cone-shell";
   if (klass === "ostracoda") return "ostracod";
+  if (order === "belemnitida") return "belemnite";
+  if (order === "balanomorpha") return "barnacle";
   if (klass === "tergomya" || order === "helcionellida" || order === "patellogastropoda")
     return "cap-shell";
   if (order === "araneae" || order === "trigonotarbida") return "spider";
@@ -403,6 +410,8 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   if (phylum === "cnidaria" && (klass === "anthozoa" || /rugosa|tabulata|scleractinia/.test(order)))
     return "coral";
   if (phylum === "echinodermata") {
+    if (klass === "holothuroidea") return "sea-cucumber";
+    if (klass === "blastoidea" || order === "rhombifera") return "stalked-echinoderm";
     if (klass === "echinoidea") return "echinoid";
     if (klass === "crinoidea" || klass === "eocrinoidea") return "crinoid";
     if (klass === "asteroidea" || klass === "ophiuroidea") return "starfish";

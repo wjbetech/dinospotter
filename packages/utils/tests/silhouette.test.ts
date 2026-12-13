@@ -1,6 +1,11 @@
 import { expect, test } from "vite-plus/test";
 import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 
+test("specific leaf artwork survives broad plant classification and plankton are not dinosaurs", () => {
+  expect(spriteFor("Pityophyllum nordenskioeldi", { phylum: "Pteridospermophyta" })).toBe("leaf");
+  expect(artworkFor("Pseudoceratium", { phylum: "Dinozoa" })).toBe("microfossil");
+});
+
 test("plant ranks cover fossil stems without assuming every -phyton is a plant", () => {
   expect(spriteFor("Psilophyton princeps", { phylum: "Psilophytophyta" })).toBe("plant");
   expect(spriteFor("Spirophyton", {})).not.toBe("plant");
@@ -53,7 +58,17 @@ test("diagnostic fossil orders reuse shared silhouettes without guessing from br
   const cephalopod = { phylum: "Mollusca", taxonClass: "Cephalopoda" };
   for (const taxonOrder of ["Ceratitida", "Lytoceratida"])
     expect(spriteFor("Sample", { ...cephalopod, taxonOrder })).toBe("ammonite");
-  expect(spriteFor("Sample", { ...cephalopod, taxonOrder: "Belemnitida" })).toBe("fallback");
+  expect(spriteFor("Sample", { ...cephalopod, taxonOrder: "Belemnitida" })).toBe("belemnite");
+  expect(spriteFor("Sample", cephalopod)).toBe("fallback");
+});
+
+test("specific marine groups stay distinct from unidentified echinoderms and crustaceans", () => {
+  const base = { phylum: "Echinodermata" };
+  expect(spriteFor("Sample", base)).toBe("fallback");
+  expect(spriteFor("Sample", { ...base, taxonClass: "Holothuroidea" })).toBe("sea-cucumber");
+  expect(spriteFor("Sample", { ...base, taxonOrder: "Rhombifera" })).toBe("stalked-echinoderm");
+  expect(spriteFor("Sample", { taxonOrder: "Balanomorpha" })).toBe("barnacle");
+  expect(spriteFor("Sample", { taxonClass: "Thecostraca" })).toBe("fallback");
 });
 
 test("algae use the plant group and tapered shells stay distinct from spirals", () => {
