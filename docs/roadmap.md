@@ -76,6 +76,7 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [x] Save and remove Prehistoric Life animals alongside existing Explore finds in browser-local storage, and reopen both from the Field Notebook.
 - [x] Add save and remove controls to Explore record rows and era/type filters to the notebook.
 - [x] Review and refine notebook entries, filtering and page controls at desktop and emulated phone widths. Confirm keyboard focus after removal and reduced-motion behavior in browser tests. Physical-device and spoken screen-reader reviews remain open.
+- [x] Provide an undo action after removing a notebook entry, including the last entry. Restoring an entry uses an idempotent write to avoid accidentally removing a find restored in another tab.
 - [ ] Make Saved Finds a useful field notebook: group or filter saved items by era/type, reopen their context, remove individual entries, and explain browser-local persistence and storage-unavailable behavior.
 - [ ] Ensure map, selected record, list selection, filters and URL remain synchronized; provide a list-first alternative when map interaction is unavailable.
 - [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.

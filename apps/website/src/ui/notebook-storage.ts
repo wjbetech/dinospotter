@@ -4,7 +4,7 @@ import {
   notebookItemFromTaxon,
   type NotebookItem,
 } from "./notebook-model.ts";
-import { readSavedFinds, toggleSaved } from "./selection.ts";
+import { readSavedFinds, setSaved } from "./selection.ts";
 
 const lifeKey = "dinospotter:notebook:life:v1";
 
@@ -36,9 +36,14 @@ export function readNotebook(): { items: NotebookItem[]; available: boolean } {
 export function toggleLifeSaved(taxon: PrehistoricTaxon): boolean {
   const current = readLife();
   if (!current.available || !readSavedFinds().available) return false;
-  const next = current.slugs.includes(taxon.slug)
-    ? current.slugs.filter((slug) => slug !== taxon.slug)
-    : [...current.slugs, taxon.slug];
+  return setLifeSaved(taxon, !current.slugs.includes(taxon.slug));
+}
+
+function setLifeSaved(taxon: PrehistoricTaxon, shouldSave: boolean): boolean {
+  const current = readLife();
+  if (!current.available || !readSavedFinds().available) return false;
+  const next = current.slugs.filter((slug) => slug !== taxon.slug);
+  if (shouldSave) next.push(taxon.slug);
   try {
     localStorage.setItem(lifeKey, JSON.stringify(next));
   } catch {
@@ -49,9 +54,13 @@ export function toggleLifeSaved(taxon: PrehistoricTaxon): boolean {
 }
 
 export function removeNotebookItem(item: NotebookItem): boolean {
-  if (item.kind === "explore") return toggleSaved(item.find);
+  return setNotebookItem(item, false);
+}
+
+export function setNotebookItem(item: NotebookItem, shouldSave: boolean): boolean {
+  if (item.kind === "explore") return setSaved(item.find, shouldSave);
   const taxon = PREHISTORIC_TAXA.find(
     (entry) => entry.slug === item.slug && entry.tid === item.taxonId,
   );
-  return taxon ? toggleLifeSaved(taxon) : false;
+  return taxon ? setLifeSaved(taxon, shouldSave) : false;
 }

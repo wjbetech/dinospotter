@@ -1,5 +1,5 @@
-import { readNotebook, removeNotebookItem } from "./notebook-storage.ts";
-import { notebookItemUrl } from "./notebook-model.ts";
+import { readNotebook, removeNotebookItem, setNotebookItem } from "./notebook-storage.ts";
+import { notebookItemUrl, type NotebookItem } from "./notebook-model.ts";
 import { renderStatePanel } from "./state-panel.ts";
 import { COUNTRIES } from "utils";
 
@@ -65,6 +65,7 @@ export function renderSavedFinds(): HTMLElement {
   section.append(heading, intro, options, page);
   let index = 0;
   let message = "";
+  let removedItem: NotebookItem | null = null;
   const pageSize = 4;
   const update = () => {
     const { items: allItems, available } = readNotebook();
@@ -115,13 +116,16 @@ export function renderSavedFinds(): HTMLElement {
       remove.textContent = "Remove";
       remove.setAttribute("aria-label", `Remove ${item.displayName} from saved finds`);
       remove.addEventListener("click", () => {
-        message = removeNotebookItem(item)
+        const removed = removeNotebookItem(item);
+        removedItem = removed ? item : null;
+        message = removed
           ? `${item.displayName} removed.`
           : "Browser storage refused the change. Try again.";
         update();
         (
+          context.querySelector<HTMLButtonElement>(".notebook-undo") ??
           list.querySelector<HTMLElement>("a") ??
-          (controls.hidden ? heading : next.disabled ? previous : next)
+          heading
         ).focus();
       });
       row.append(link, remove);
@@ -165,6 +169,33 @@ export function renderSavedFinds(): HTMLElement {
           ],
         }),
       );
+    if (removedItem) {
+      if (!items.length) {
+        const notice = document.createElement("span");
+        notice.textContent = `${message} `;
+        context.prepend(notice);
+      }
+      const undo = document.createElement("button");
+      undo.type = "button";
+      undo.className = "notebook-undo";
+      undo.textContent = "Undo";
+      undo.setAttribute("aria-label", `Restore ${removedItem.displayName} to notebook`);
+      undo.addEventListener("click", () => {
+        const item = removedItem;
+        if (!item) return;
+        if (setNotebookItem(item, true)) {
+          message = `${item.displayName} restored.`;
+          removedItem = null;
+        } else message = "Could not restore this find. Check browser storage and try again.";
+        update();
+        (
+          context.querySelector<HTMLButtonElement>(".notebook-undo") ??
+          list.querySelector<HTMLElement>("a") ??
+          heading
+        ).focus();
+      });
+      context.append(" ", undo);
+    }
   };
   const turnPage = (direction: number) => {
     if (sound.checked) {
@@ -185,6 +216,7 @@ export function renderSavedFinds(): HTMLElement {
     }
     index += direction;
     message = "";
+    removedItem = null;
     update();
     list.classList.remove("notebook-turn");
     void list.offsetWidth;

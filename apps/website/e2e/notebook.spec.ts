@@ -56,7 +56,42 @@ test("turn notebook pages and retain older saved finds", async ({ page }) => {
   await notebook.getByRole("button", { name: "Clear filters" }).click();
   await expect(notebook.getByLabel("Era", { exact: true })).toBeFocused();
   await notebook.getByRole("button", { name: /Remove Hallucigenia/ }).click();
-  await expect(notebook.locator(".saved-list a").first()).toBeFocused();
+  const undo = notebook.getByRole("button", { name: "Restore Hallucigenia to notebook" });
+  await expect(undo).toBeFocused();
+  await undo.click();
+  await expect(notebook).toContainText("Hallucigenia restored");
+});
+
+test("undo restores the final saved animal", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("dinospotter:notebook:life:v1", JSON.stringify(["hallucigenia"])),
+  );
+  await page.goto("/explore#saved-finds");
+  const notebook = page.locator("#saved-finds");
+  await notebook.getByRole("button", { name: /Remove Hallucigenia/ }).click();
+  await expect(notebook).toContainText("No finds saved yet");
+  await notebook.getByRole("button", { name: "Restore Hallucigenia to notebook" }).click();
+  await expect(notebook.getByRole("link", { name: /Hallucigenia/ })).toBeVisible();
+});
+
+test("undo does not remove an animal already restored in another tab", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("dinospotter:notebook:life:v1", JSON.stringify(["hallucigenia"])),
+  );
+  await page.goto("/explore#saved-finds");
+  const notebook = page.locator("#saved-finds");
+  await notebook.getByRole("button", { name: /Remove Hallucigenia/ }).click();
+  const other = await context.newPage();
+  await other.goto("/prehistoric-life?species=hallucigenia");
+  await other.evaluate(() =>
+    localStorage.setItem("dinospotter:notebook:life:v1", JSON.stringify(["hallucigenia"])),
+  );
+  await notebook.getByRole("button", { name: "Restore Hallucigenia to notebook" }).click();
+  await expect(notebook.getByRole("link", { name: /Hallucigenia/ })).toHaveCount(1);
+  await other.close();
 });
 
 test("notebook controls fit a narrow screen and respect reduced motion", async ({ page }) => {

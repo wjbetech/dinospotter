@@ -1465,10 +1465,19 @@ button:hover {
   font-size: 0.875rem;
   color: #496454;
 }
-.notebook-clear {
+.notebook-clear,
+.notebook-undo {
   color: #155d48;
   text-decoration: underline;
   cursor: pointer;
+}
+.notebook-undo {
+  font-weight: 700;
+  margin-left: 0.35rem;
+}
+.notebook-undo:focus-visible {
+  outline: 3px solid #287d68;
+  outline-offset: 3px;
 }
 .notebook-controls span {
   white-space: nowrap;
