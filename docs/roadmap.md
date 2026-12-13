@@ -70,14 +70,14 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 
 **Outcome:** visitors can move between maps, species and saved finds without losing context or hitting dead ends.
 
-- [ ] Define one saved-item model that can represent both Explore records and Prehistoric Life taxa, including source identity, display and accepted names, era, country/context and a safe reopen destination.
+- [x] Define a shared saved-item model for Explore records and Prehistoric Life taxa, including source identity, display and scientific names, era, country/context and a safe reopen destination. Legacy Explore storage remains readable.
 - [x] Add notebook-style pages with keyboard-operable controls, reduced-motion support and optional page sounds off by default. Further visual and physical-device review remains part of the notebook work.
-- [ ] Add save/remove actions consistently to Explore record rows, specimen details and Prehistoric Life species details; provide clear confirmation and undo or recovery where practical.
+- [x] Add save/remove actions to Explore record rows, specimen details and Prehistoric Life species details, with confirmation and notebook undo.
 - [x] Save and remove Prehistoric Life animals alongside existing Explore finds in browser-local storage, and reopen both from the Field Notebook.
 - [x] Add save and remove controls to Explore record rows and era/type filters to the notebook.
 - [x] Review and refine notebook entries, filtering and page controls at desktop and emulated phone widths. Confirm keyboard focus after removal and reduced-motion behavior in browser tests. Physical-device and spoken screen-reader reviews remain open.
 - [x] Provide an undo action after removing a notebook entry, including the last entry. Restoring an entry uses an idempotent write to avoid accidentally removing a find restored in another tab.
-- [ ] Make Saved Finds a useful field notebook: group or filter saved items by era/type, reopen their context, remove individual entries, and explain browser-local persistence and storage-unavailable behavior.
+- [x] Make Saved Finds a field notebook with era/type filters, context reopening, individual removal, undo and explanations of browser-local persistence and unavailable storage.
 - [ ] Ensure map, selected record, list selection, filters and URL remain synchronized; provide a list-first alternative when map interaction is unavailable.
 - [ ] Audit every loading, empty, no-map-data, error, retry and reset path across desktop and mobile.
 - [x] Audit automated recovery coverage and add regression checks for specimen history navigation and late responses. See [Stage 2 recovery audit](stage-2-recovery-audit.md) for remaining gaps.

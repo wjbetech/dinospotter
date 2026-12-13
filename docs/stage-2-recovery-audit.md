@@ -14,4 +14,6 @@ Country-switch tests also check that Back and Forward restore the picker, map fo
 
 `notebook-accessibility.spec.ts` checks keyboard paging and focus at page boundaries, filter recovery, animal saving and Explore row saving when the map is unavailable on an emulated phone. Automated axe checks cover the notebook and animal detail heading. These checks do not establish what a screen reader announces.
 
+The combined saving journey was exercised in Chromium and Firefox with controlled data: save an Explore record and an animal, filter the notebook, reopen the record and confirm its saved state. The animal detail also tracks save and remove changes from another tab. Notebook, navigation and targeted accessibility scenarios passed in Firefox, including an emulated phone viewport.
+
 The simulated scenarios cover desktop browsers and selected narrow viewports. A saved Explore record absent from the current sample now offers a return to available records. Continue broader keyboard, physical-device and spoken screen-reader review, including announcements during history changes. Map and URL synchronization remains open until those cases are assessed.

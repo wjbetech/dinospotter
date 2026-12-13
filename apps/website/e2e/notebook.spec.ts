@@ -1,5 +1,72 @@
 import { expect, test } from "@playwright/test";
 
+test("save across both pages, filter and reopen an Explore record", async ({ page }) => {
+  await page.route("**/api/occs?*", (route) =>
+    route.fulfill({
+      json: {
+        cc: "KR",
+        era: "Mesozoic",
+        cards: [
+          { tid: "txn:1", tna: "Theropoda", eag: 100, lag: 90, sites: [{ lat: 35, lng: 128 }] },
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/taxon?*", (route) =>
+    route.fulfill({ json: { tid: "txn:1", tna: "Theropoda" } }),
+  );
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),
+  );
+  await page.goto("/explore?cc=KR&era=Mesozoic");
+  const row = page.locator('.record-row:has(.card[data-tid="txn:1"])');
+  await row.locator(".record-save").click();
+  await expect(row.locator(".record-save")).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/prehistoric-life?species=hallucigenia");
+  await page.getByRole("button", { name: "Save to notebook" }).click();
+  await page.goto("/explore#saved-finds");
+  const notebook = page.locator("#saved-finds");
+  await expect(notebook).toContainText("2 saved finds");
+  await notebook.getByLabel("Find type").selectOption("explore");
+  await expect(notebook).not.toContainText("Hallucigenia");
+  await notebook.getByRole("link", { name: /Theropod/ }).click();
+  await expect(page).toHaveURL(/cc=KR.*era=Mesozoic.*txn=/);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove saved find" })).toBeVisible();
+});
+
+test("animal detail reflects saves and removals made in another tab", async ({ page, context }) => {
+  await context.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),
+  );
+  await page.goto("/prehistoric-life?species=hallucigenia");
+  await expect(page.getByRole("button", { name: "Save to notebook" })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/prehistoric-life?species=hallucigenia");
+  await other.getByRole("button", { name: "Save to notebook" }).click();
+  await expect(page.getByRole("button", { name: "Remove from notebook" })).toBeVisible();
+  await other.getByRole("button", { name: "Remove from notebook" }).click();
+  await expect(page.getByRole("button", { name: "Save to notebook" })).toBeVisible();
+  await other.close();
+});
+
+test("animal save explains an unreadable notebook without overwriting it", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dinospotter:notebook:life:v1", "invalid"));
+  await page.route("**/api/life-occurrences?**", (route) =>
+    route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),
+  );
+  await page.goto("/prehistoric-life?species=hallucigenia");
+  await expect(page.getByRole("button", { name: "Saving unavailable" })).toBeDisabled();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Browser storage is unavailable" }),
+  ).toBeVisible();
+  await page.goto("/explore#saved-finds");
+  await expect(page.locator("#saved-finds")).toContainText("Saved finds unavailable");
+  expect(await page.evaluate(() => localStorage.getItem("dinospotter:notebook:life:v1"))).toBe(
+    "invalid",
+  );
+});
+
 test("save an animal, reopen it from the notebook and remove it", async ({ page }) => {
   await page.route("**/api/life-occurrences?**", (route) =>
     route.fulfill({ json: { records: [], recordsReturned: 0, capped: false } }),

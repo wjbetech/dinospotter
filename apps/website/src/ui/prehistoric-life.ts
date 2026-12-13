@@ -79,7 +79,7 @@ function locationLabel(site: LifeOccurrence): string {
   );
 }
 
-function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
+function detailHeading(taxon: PrehistoricTaxon, signal: AbortSignal): HTMLElement {
   const heading = document.createElement("header");
   heading.className = "life-detail__heading";
   const copy = document.createElement("div");
@@ -118,8 +118,15 @@ function detailHeading(taxon: PrehistoricTaxon): HTMLElement {
         : "Save to notebook"
       : "Saving unavailable";
     save.setAttribute("aria-pressed", String(saved));
+    if (!notebook.available)
+      status.textContent =
+        "Browser storage is unavailable. This animal cannot be saved or removed.";
+    else if (status.textContent?.startsWith("Browser storage is unavailable"))
+      status.textContent = "";
   };
   updateSave();
+  window.addEventListener("storage", updateSave, { signal });
+  window.addEventListener("saved-finds-change", updateSave, { signal });
   save.addEventListener("click", () => {
     if (toggleLifeSaved(taxon)) {
       updateSave();
@@ -363,9 +370,10 @@ export function mountPrehistoricLife(root: HTMLElement): void {
 
   const showLoading = (taxon: PrehistoricTaxon) => {
     activeRequest?.abort();
+    activeRequest = new AbortController();
     activeMap?.destroy();
     activeMap = undefined;
-    detail.replaceChildren(detailHeading(taxon));
+    detail.replaceChildren(detailHeading(taxon, activeRequest.signal));
     const loading = document.createElement("div");
     loading.className = "life-map-skeleton";
     loading.setAttribute("role", "status");
@@ -382,8 +390,7 @@ export function mountPrehistoricLife(root: HTMLElement): void {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
-    const controller = new AbortController();
-    activeRequest = controller;
+    const controller = activeRequest!;
     try {
       const response = await fetch("/api/life-occurrences?tid=" + encodeURIComponent(taxon.tid), {
         signal: controller.signal,
