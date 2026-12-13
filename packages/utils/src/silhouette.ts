@@ -1,4 +1,14 @@
+import { iconEvidence } from "./icon-evidence.ts";
+
+const sparseTaxa = new Map(
+  Object.entries(iconEvidence).flatMap(([kind, ids]) =>
+    ids.map((id) => [id, kind as keyof typeof iconEvidence] as const),
+  ),
+);
+
 export type SvgId =
+  | "microfossil"
+  | "trail"
   | "diplodocus"
   | "anomalocaris"
   | "opabinia"
@@ -84,6 +94,7 @@ export type SvgId =
   | "fallback";
 
 export interface TaxonHints {
+  tid?: string;
   plantPart?: string;
   phylum?: string;
   taxonClass?: string;
@@ -209,9 +220,28 @@ export function spriteFor(
   const klass = hints.taxonClass?.trim().toLowerCase();
   if (klass === "conodonta" || order === "conodontophorida") return "conodont";
   if (klass === "osteostraci") return "cephalaspis";
-  if (klass === "eurypterida") return "eurypterus";
+  if (klass === "eurypterida" || order === "eurypterida") return "eurypterus";
   if (klass === "myriapoda") return "arthropleura";
-  if (klass === "bacillariophyceae") return "diatom";
+  if (
+    klass === "bacillariophyceae" ||
+    klass === "mediophyceae" ||
+    hints.taxonFamily?.toLowerCase() === "biddulphiaceae"
+  )
+    return "diatom";
+  // Shared microscopic forms. Do not infer a particular organism from a cell outline.
+  if (
+    ["cyanobacteria", "dinozoa", "haptophyta", "ciliophora", "chrysophyceae"].includes(
+      phylum ?? "",
+    ) ||
+    ((klass === "rhizopodea" || phylum === "rhizopodea") && /(?:chitina|kitina)$/.test(genus)) ||
+    (kind === "fallback" &&
+      !phylum &&
+      !klass &&
+      !order &&
+      !hints.taxonFamily &&
+      /^[a-z]+(?:sporites|triletes|spora)$/.test(genus))
+  )
+    return "microfossil";
   if (phylum === "foraminifera" || order === "foraminifera") return "foram";
   if (phylum === "radiolaria" || phylum === "radiozoa" || klass === "polycystinea")
     return "radiolarian";
@@ -453,5 +483,12 @@ export function silhouetteFor(taxonName: string, hints?: TaxonHints): SvgId {
   )
     return "theropod";
 
+  // A suffix alone is unsafe (e.g. Spirophyton is an ichnofossil).
+  if (!phylum && !klass && !order && !family) {
+    const evidence = sparseTaxa.get(hints?.tid ?? "");
+    if (evidence) return evidence;
+    const genus = name.trim().split(/\s+/)[0]!;
+    if (/^[a-z]+pteris$/.test(genus)) return "plant";
+  }
   return "fallback";
 }

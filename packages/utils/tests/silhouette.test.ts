@@ -4,6 +4,11 @@ import { spriteFor, artworkFor, silhouetteFor } from "../src/silhouette.ts";
 test("plant ranks cover fossil stems without assuming every -phyton is a plant", () => {
   expect(spriteFor("Psilophyton princeps", { phylum: "Psilophytophyta" })).toBe("plant");
   expect(spriteFor("Spirophyton", {})).not.toBe("plant");
+  expect(spriteFor("Spirophyton", { tid: "txn:83917" })).toBe("trail");
+  expect(spriteFor("Krithodeophyton", { tid: "txn:417604" })).toBe("plant");
+  expect(spriteFor("Symopteris lunzensis", {})).toBe("plant");
+  expect(spriteFor("Symopteris", { phylum: "Arthropoda" })).not.toBe("plant");
+  expect(spriteFor("Sample", { phylum: "Cyanobacteria" })).toBe("microfossil");
   expect(spriteFor("Gordonophyton", { phylum: "Cyanobacteria" })).not.toBe("plant");
 });
 
@@ -55,7 +60,11 @@ test("algae use the plant group and tapered shells stay distinct from spirals", 
   for (const phylum of ["Chlorophyta", "Rhodophyta", "Charophyta", "Magnoliophyta"])
     expect(spriteFor("Sample", { phylum })).toBe("plant");
   expect(spriteFor("Sample", { phylum: "Hyolitha" })).toBe("cone-shell");
-  expect(spriteFor("Sample", { phylum: "Cyanobacteria" })).toBe("fallback");
+  expect(spriteFor("Sample", { phylum: "Cyanobacteria" })).not.toBe("plant");
+  expect(spriteFor("Eisenackitina", { taxonClass: "Rhizopodea" })).toBe("microfossil");
+  expect(spriteFor("Dibolisporites sp.", {})).toBe("microfossil");
+  expect(spriteFor("Example sporites", {})).toBe("fallback");
+  expect(spriteFor("Adelophthalmus", { taxonOrder: "Eurypterida" })).toBe("eurypterus");
 });
 
 test("higher ranks cover fossil groups without matching individual genus names", () => {

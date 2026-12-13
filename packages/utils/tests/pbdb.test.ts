@@ -48,7 +48,9 @@ test("plant evidence survives grouping without treating ambiguous material as a 
   expect(spriteFor(spore.tna, callout!)).toBe("plant");
   expect(taxonCategory(spore)).toBe("plant");
   const unknown = grouped({ pl1: "marine palyn" }, { pl1: "unassigned" });
-  expect(spriteFor(unknown.tna, unknown)).toBe("fallback");
+  expect(unknown.plantPart).toBeUndefined();
+  expect(spriteFor(unknown.tna, unknown)).toBe("microfossil");
+  expect(spriteFor("Unclassified", unknown)).toBe("fallback");
   const shell = grouped({}, {}, { phl: "Mollusca", cll: "Bivalvia", pl1: "microspore" });
   expect(spriteFor(shell.tna, shell)).toBe("bivalve");
 });

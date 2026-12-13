@@ -17,10 +17,11 @@ export const fossilCategories = [
 
 export type FossilCategory = (typeof fossilCategories)[number];
 
-type TaxonClassification = Pick<
-  TaxonCard,
-  "tna" | "verifiedGroup" | "phylum" | "taxonClass" | "taxonOrder" | "taxonFamily" | "taxonFlags"
->;
+type TaxonClassification = Partial<Pick<TaxonCard, "tid" | "plantPart">> &
+  Pick<
+    TaxonCard,
+    "tna" | "verifiedGroup" | "phylum" | "taxonClass" | "taxonOrder" | "taxonFamily" | "taxonFlags"
+  >;
 
 const mammalFamilies = new Set([
   "antilocapridae",
@@ -102,7 +103,7 @@ function categoryForArtwork(kind: SvgId): FossilCategory {
     return "invertebrate";
   if (["horse", "deer", "bovid", "rhino", "pig", "rodent", "primate", "synapsid"].includes(kind))
     return "mammal";
-  if (kind === "trace") return "trace";
+  if (kind === "trace" || kind === "trail") return "trace";
   if (kind === "bird") return "bird";
   if (kind === "pterosaur") return "pterosaur";
   if (kind === "amphibian") return "amphibian";

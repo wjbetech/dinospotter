@@ -644,6 +644,7 @@ button:hover {
 }
 :is(.callout-art, .taxon-art):is(
   [data-kind="radiolarian"],
+  [data-kind="microfossil"],
   [data-kind="radiolarian-frame"],
   [data-kind="diatom"]
 ) {
@@ -661,6 +662,7 @@ button:hover {
   --art-color: var(--art-plant);
 }
 
+:is(.taxon-art, .callout-art)[data-kind="trail"],
 .callout-art[data-kind="trace"] {
   --art-color: var(--art-trace);
 }
