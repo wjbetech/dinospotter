@@ -10,7 +10,7 @@ export function renderFooter(isHome: boolean, isPrehistoricLife = false): void {
   footer.className =
     "mt-auto flex flex-col gap-4 border-t border-boundary bg-footer px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-x-16 md:px-6 lg:gap-x-28";
   footer.innerHTML = `
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-col gap-1 sm:max-w-xs lg:max-w-sm">
       <strong class="font-[var(--font-display)] text-lg text-ink">DinoSpotter</strong>
       <p class="m-0 max-w-xl text-xs leading-relaxed text-muted">Anonymous, aggregated analytics help improve the site. Saved finds stay in this browser.</p>
     </div>
