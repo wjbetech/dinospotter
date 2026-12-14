@@ -99,13 +99,13 @@ The owner approved the production domain, browser-local saves, GitHub Issues for
 - [x] Include at least 10 species per era with individual silhouettes and [PBDB location evidence](collection-evidence.md).
 - [x] Build the first short expedition: a four-stop Cambrian seas trip with PBDB-backed occurrences, museum/university interpretation, uncertainty notes and a clear next action.
 - [x] Add the Mesozoic expedition: six familiar dinosaurs with PBDB-verified fossil records across Jurassic and Cretaceous landscapes, with museum/park references.
-- [ ] Add the final short expedition for the Cenozoic, with evidence-backed interpretation.
-- [x] Connect the first two trips’ stops to matching species details and fossil map contexts; save progress locally with pause, resume, completion and an unavailable-storage fallback.
-- [ ] Repeat the stop-to-map and local-progress workflow for the Cenozoic trip.
+- [x] Add the Cenozoic expedition: six familiar Ice Age mammals with PBDB-verified fossil records across four continents, museum interpretation and explicit coordinate caveats.
+- [x] Connect all three trips’ stops to matching species details and fossil map contexts; save progress locally with pause, resume, completion and an unavailable-storage fallback.
+- [ ] Review the mobile and desktop field-trip experience end to end for all three expeditions, including progress recovery and route exit.
 - [ ] Keep direct search, browse and map exploration available; expeditions remain optional and should not gate the catalogue.
 - [ ] Review content for readable common display names alongside accepted scientific names, accurate age language, source citations and honest uncertainty.
 
-**Gate:** content review signs off the taxonomy and source for every entry; all three expeditions can be completed on mobile and desktop, saved/resumed, and exited into another useful route.
+**Gate:** content review signs off taxonomy and sources for every entry; all three expeditions can be completed on mobile and desktop, saved/resumed, and exited into another useful route. Automated route coverage is in place; full cross-device review remains open.
 
 ### Stage 4 — Establish a professional, coherent interface direction
 

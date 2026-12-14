@@ -168,4 +168,91 @@ export const PREHISTORIC_EXPEDITIONS: readonly PrehistoricExpedition[] = [
       },
     ],
   },
+  {
+    id: "cenozoic-ice-age",
+    era: "Cenozoic",
+    title: "Meet the giants of the Ice Age",
+    subtitle: "Six fossil stops · four continents · one changing world",
+    introduction:
+      "Meet six familiar mammals found in Pleistocene fossil records from North and South America, Asia and Australia. Their records cover different parts of the Pleistocene, so these animals did not all live at the same time. Map pins follow documented fossil collections at present-day coordinates, not ancient ranges.",
+    stops: [
+      {
+        taxonSlug: "woolly-mammoth",
+        occurrenceId: "occ:199325",
+        place: "Limestone River, Manitoba, Canada",
+        formation: "Hudson Bay Lowland · Late Pleistocene",
+        age: "About 129,000–11,700 years ago",
+        story:
+          "Start in the Hudson Bay Lowland with a woolly mammoth record from Limestone River. Mammoths were a diverse group of elephant relatives; the woolly mammoth is the familiar cold-adapted species of the late Ice Age.",
+        interpretationUrl: "https://www.nhm.ac.uk/discover/were-all-mammoths-woolly.html",
+        interpretationLabel: "Natural History Museum · Were all mammoths woolly?",
+        mapNote: "PBDB plots a regional coordinate for Limestone River in the Hudson Bay Lowland.",
+      },
+      {
+        taxonSlug: "saber-toothed-cat",
+        occurrenceId: "occ:197049",
+        place: "Cumberland Bone Cave, Maryland, United States",
+        formation: "Cumberland Cave · Irvingtonian",
+        age: "About 1.4 million–210,000 years ago",
+        story:
+          "A saber-toothed cat fossil brings a predator into the journey. The Cumberland Bone Cave record names the cave and gives nearby landmarks, making this one of the more precisely described stops.",
+        interpretationUrl:
+          "https://www.floridamuseum.ufl.edu/florida-vertebrate-fossils/species/smilodon-fatalis/",
+        interpretationLabel: "Florida Museum · Smilodon fatalis",
+        mapNote:
+          "The locality description places the cave northwest of Cumberland and south of Corriganville.",
+      },
+      {
+        taxonSlug: "giant-ground-sloth",
+        occurrenceId: "occ:598077",
+        place: "Sauce Grande River, Buenos Aires, Argentina",
+        formation: "Bajo San José · Middle Pleistocene",
+        age: "About 774,000–129,000 years ago",
+        story:
+          "Near the Sauce Grande River, this record brings in Megatherium, one of South America’s giant ground sloths. Its huge body and long claws make a striking contrast with the smaller sloths alive today.",
+        interpretationUrl: "https://www.nhm.ac.uk/discover/what-was-megatherium.html",
+        interpretationLabel: "Natural History Museum · What was Megatherium?",
+        mapNote: "PBDB describes the site as near the bridge carrying Route 51 over the river.",
+      },
+      {
+        taxonSlug: "glyptodon",
+        occurrenceId: "occ:662142",
+        place: "Garrincho, Piauí, Brazil",
+        formation: "Toca do Gordo do Garrincho · Late Pleistocene",
+        age: "About 129,000–11,700 years ago",
+        story:
+          "Glyptodon was an armored mammal related to armadillos. At Garrincho, a cave locality in northeastern Brazil, its fossil record adds a distinctive, shell-covered animal to the South American part of the trip.",
+        interpretationUrl: "https://www.horniman.ac.uk/story/specimen-of-the-month-the-glyptodon/",
+        interpretationLabel: "Horniman Museum · Specimen of the month: Glyptodon",
+        mapNote:
+          "PBDB says Garrincho is about 17 km from São Raimundo Nonato and that the coordinate comes from the cited study.",
+      },
+      {
+        taxonSlug: "woolly-rhino",
+        occurrenceId: "occ:379917",
+        place: "Houshuigou, Inner Mongolia, China",
+        formation: "Houshuigou · Late Pleistocene, bed 4",
+        age: "About 129,000–11,700 years ago",
+        story:
+          "The route crosses into Eurasia for the woolly rhinoceros, a cold-adapted grazer of Pleistocene steppe grasslands. This record identifies Houshuigou bed 4 in Inner Mongolia.",
+        interpretationUrl:
+          "https://research.amnh.org/paleontology/perissodactyl/environment/interval4",
+        interpretationLabel: "American Museum of Natural History · The woolly rhino",
+        mapNote: "PBDB gives a rounded coordinate for Houshuigou in Baotou, Inner Mongolia.",
+      },
+      {
+        taxonSlug: "thylacoleo",
+        occurrenceId: "occ:866451",
+        place: "Henschke’s Quarry, Naracoorte, Australia",
+        formation: "Henschke’s Quarry cave fills · Pleistocene",
+        age: "About 2.58 million–11,700 years ago",
+        story:
+          "Finish in Australia with Thylacoleo, the marsupial lion. Fossils from caves and fissures at Henschke’s Quarry preserve this unusual predator in the Naracoorte region.",
+        interpretationUrl: "https://australian.museum/learn/animals/mammals/thylacoleo-carnifex/",
+        interpretationLabel: "Australian Museum · Thylacoleo carnifex",
+        mapNote:
+          "The coordinate marks the quarry, about 3 km southeast of Naracoorte; the collection includes multiple cave sublocalities.",
+      },
+    ],
+  },
 ];
